@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "latest": {
+    "stable": "0.97.15"
+  },
+  "versions": [
+    {
+      "version": "0.97.15",
+      "date": "2026-12-13",
+      "file": "dist/gm.js",
+      "sha256": "4e4645c1db66a7f3609478491e701bfda926ba7cbbe855c73e4a30faf652e0e9",
+      "size": 1430487,
+      "notes": [
+        "首个自动更新版本：以后有新版会在这里提示，点「现在更新」即可，不用再手动导入。"
+      ],
+      "minLoader": 1
+    }
+  ]
+}
