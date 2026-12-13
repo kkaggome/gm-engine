@@ -534,7 +534,7 @@
         保留不动：暂停态的高亮色（琥珀 / --warn）仍是「状态」语义 —— 状态用颜色表达，动作用图标表达。
 
 */
-const GM_ENGINE_VERSION = '0.97.15';
+const GM_ENGINE_VERSION = '0.97.16';
 console.log('[GM引擎] GM 调度引擎 v' + GM_ENGINE_VERSION + ' 加载');
 
 /* ══════════ ⓪ 环形错误缓冲（v0.75.3 · review 建议④）══════════
@@ -6787,6 +6787,18 @@ function gmUiRenderSettingsPage() {
     + '<div class="note" style="color:var(--dim);font-size:10.5px">你自己的偏好用法。点进去是独立视图，左上角可返回。</div>'
     + '', false);
 
+  // ④b 版本与更新（v0.97.16）：加载器版才有自动更新；内联版（老的整份导入）只显示版本号。
+  {
+    const _ver = (typeof GM_ENGINE_VERSION !== 'undefined') ? GM_ENGINE_VERSION : '?';
+    const _ld = gmUiLoader();
+    h += foldCard('set_update', '版本与更新', 'v' + _ver + (_ld ? ' · 自动更新已开启' : ' · 手动导入版'),
+      _ld
+        ? '<div class="mv" style="margin-top:2px"><button class="ghost" data-gm-click="gmUiCheckUpdate">检查更新</button></div>'
+          + '<div class="note" style="color:var(--dim);font-size:10.5px">每次打开酒馆会自动查一次；这里可以随时手动查。跳过过的版本这里也会提示。事件库和设置不受更新影响。</div>'
+        : '<div class="note" style="color:var(--dim);font-size:10.5px">当前是整份导入的老版本，不会自动更新。导入「GM调度引擎-加载器.json」后，以后有新版会自动提示。</div>',
+      false);
+  }
+
   // ⑤ 自定义提示词：先串上现有的「文案页」（含引擎协议卡）
   page.innerHTML = '';
   try { if (typeof gmTplRenderPage === 'function') { gmTplRenderPage(); } } catch (e) { console.warn('[GM引擎] 文案页渲染失败：', e); }
@@ -7074,6 +7086,23 @@ function gmUiOpenCalPage() {
 }
 // 内联 onclick 在【父窗口】执行 → 必须挂过去，否则点了没反应
 try { if (typeof gmEvExpose === 'function') { gmEvExpose('gmUiOpenCalPage', gmUiOpenCalPage); } } catch (e) {}
+
+/* v0.97.16：加载器（loader-src.js）在同一个 iframe 里挂了 window.GM_LOADER = { version, check, state }。
+   没有它 = 老的内联整份导入版，不显示「检查更新」按钮。 */
+function gmUiLoader() {
+  try { const L = globalThis.GM_LOADER; return (L && typeof L.check === 'function') ? L : null; } catch (e) { return null; }
+}
+async function gmUiCheckUpdate() {
+  const L = gmUiLoader();
+  if (!L) { gmUiStatus('当前是手动导入版，不支持自动更新'); return; }
+  gmUiStatus('正在检查更新…');
+  try {
+    const r = await L.check();
+    gmUiStatus(r === 'none' ? '已是最新版' : r === 'offline' ? '检查失败：网络连不上' : r === 'updated' ? '已下载新版，刷新后生效'
+      : r === 'skipped' ? '已跳过这个版本' : r === 'later' ? '好的，下次再说' : '检查完成');
+  } catch (e) { gmUiStatus('检查更新出错：' + ((e && e.message) || e)); }
+}
+try { if (typeof gmEvExpose === 'function') { gmEvExpose('gmUiCheckUpdate', gmUiCheckUpdate); } } catch (e) {}
 
 /* ★ v0.82.0：在册暗线页（独立视图，左上角返回跑团）。
    存在原因：v0.81.0 删掉 <mise-en-scene> 里的 DL 段后，暗线只剩 <GM变量> 里那份给

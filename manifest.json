@@ -1,9 +1,20 @@
 {
   "schema": 1,
   "latest": {
-    "stable": "0.97.15"
+    "stable": "0.97.16"
   },
   "versions": [
+    {
+      "version": "0.97.16",
+      "date": "2026-12-13",
+      "file": "dist/gm.js",
+      "sha256": "bf25dd47fddefb610e6538bf8140eeba2d9b9dcb15784a1b97a5dfd4b33ebf19",
+      "size": 1432514,
+      "notes": [
+        "设置页新增「版本与更新」：可以随时手动检查新版本。"
+      ],
+      "minLoader": 1
+    },
     {
       "version": "0.97.15",
       "date": "2026-12-13",
