@@ -534,7 +534,7 @@
         保留不动：暂停态的高亮色（琥珀 / --warn）仍是「状态」语义 —— 状态用颜色表达，动作用图标表达。
 
 */
-const GM_ENGINE_VERSION = '0.97.16';
+const GM_ENGINE_VERSION = '0.99.0';
 console.log('[GM引擎] GM 调度引擎 v' + GM_ENGINE_VERSION + ' 加载');
 
 /* ══════════ ⓪ 环形错误缓冲（v0.75.3 · review 建议④）══════════
@@ -5307,30 +5307,30 @@ const TPL_DEF = {
   // ★ v0.43.0：原「满3条提示」已删（模型按「被点破即删」处理，不再需要腾位提示）。
   //   改成点名临界暗线 —— 把规则手册里「临界后 1~3 轮内击发」落到每轮调度台，不靠模型自己记。
   dark_crit: '⚠ 临界暗线：{名称}——引爆择一：①借调度台事件顺势撞上；②借第三方/物件/环境细节推到台前（PC 方暗线＝让秘密或后果进入 NPC 视野；NPC 方暗线＝把线索送进 PC 的局内感官）；③NPC 自行摊牌（继续隐瞒的代价已高于摊牌）。',
-  dark_empty: '（当前无在册暗线——请根据开局内容（世界书等各类设定及开场白）或当前剧情，从叙事层面考量，开启一条和现状可能走向相反、但也说得通的暗线',
+  dark_empty: '（当前无在册暗线）本轮须结合既有设定与当前局面，在 <GM变量> 中新开 1 条逻辑自洽、与表层现状存在张力或潜在反差的暗线。',
   dark_empty_paused: '（空）暂停中不强制新开。',
 
   event_hd: '▍本轮事件',
   ev_src: '来源：{来源}',
   ev_scale: '尺度：{尺度}（参考）{注}',
-  ev_window: '窗口：含本轮共 {轮数} 轮（窗口轮数是叙事呼吸节奏：若当前场面无法直接落地，可借窗口进行变形和分步铺垫，第 {轮数} 轮前落地事件即可）',
+  ev_window: '窗口：含本轮共 {轮数} 轮（排期契约：事件须在第 {轮数} 轮结束前完成兑现。契合当前动线时直接落地；有温差时本轮须启动变形或埋入客观前兆，不得零推进空置，并在 GM笔记 记录切口规划）',
   /* ★ v0.70.9（用户 2026-11-23）：把「整个占用期」告诉模型 ——
      落地 N 轮 + 之后 M 轮余韵，这段时间都不会抽新事件。
      并明确允许「提前落地就转余韵」，解决「已经吵完/对方都道歉了，还因为必须落地而不依不饶」。 */
-  ev_window_quiet: '窗口：本轮事件共占 {总数} 轮（{落地} 轮落地 + {余韵} 轮余韵），这期间不会再抽新事件。窗口轮数是叙事呼吸节奏：若无法直接落地，可借窗口进行分步铺垫和变形，在 {落地} 轮前落地事件即可；若已经把事件落地，剩下的轮次可转写细节补完、让事件更贴合整体剧情，或可转写余韵、后续发展。',
+  ev_window_quiet: '窗口：共占 {总数} 轮（前 {落地} 轮兑现期 + 后 {余韵} 轮余韵期，余韵期不推送事件）。事件须在第 {落地} 轮结束前兑现（契合直落，有温差则本轮须启动变形或埋入客观前兆，不得零推进空置）；若提前兑现，剩余轮次即转入细节补完、人物消化或后果延伸。',
   ev_text: '事件：{事件}',
   // ★ v0.70.1：删掉「事件ID：{ID}（抄入SEEN，来源抄入SRC）」整行。
   //   世界书 2.14「插件化薄壳」起，调度台与输出格式都搬进了插件，SEEN / SRC 这两个字段
   //   已经没有任何人读；留着等于每轮让模型花字数去填一个空槽，还让它复述 e_act_20 这种看不懂的串。
   /* ★ 这句是给**玩家**看的信号，不是给引擎的开关（引擎不读【触发一次性事件】）。
      玩家看到它、又觉得这轮不该落地时，可以重新生成把这一楼丢掉（= 该事件回到池子）。 */
-  ev_once: '★ 一次性事件：抽到了一次性事件。在抽到当轮的「落地」行末加【触发一次性事件】。（若主线剧情已做过类似的事情、并非第一次，则按当前情况降低事件冲击和情感意义。）',
+  ev_once: '★ 一次性事件：抽到当轮须在「落地」行末追加【触发一次性事件】。（若主线此前已发生过同类经历，按非首次接触调降冲击力与情感权重）',
   act_line: '▍推进方向：{推进方}',
 
   // ★ v0.70.1：去掉「SEEN 写 {ID}」——同一个过时字段，这里也有一份。
   oc_line: '落地中（剩 {剩余} 轮）：{事件}',
-  oc_last: '★ 落地最终轮提示：若该事件此前已经落地，本轮不再重复硬凑，直接顺势写余韵、人物反应或后续发展。\n若尚未落地，本轮尽量在现有场景与人物逻辑内让事件自然兑现一个具体落点（不强行抢戏、不跳步硬凑）；只有场景/因果确实走不通、硬写会违和时，才写「受阻未落」并在 GM 笔记说明卡在何处。',
-  oc_mid: '落地中间轮提示：当前还有落地窗口余裕，可推进铺垫（已落地则无视）。',
+  oc_last: '★ 窗口收官轮（最后期限）：若此前已兑现，本轮顺势写余波与反应，不重复凑数。若仍未兑现，本轮须调用变形工具箱完成具体落点并产出场上实质变化；仅在穷尽换壳/改道仍与硬设定死锁时，方允许标「受阻未落」（须在 GM笔记 具体指明死锁条件，不得无故跳过）。',
+  oc_mid: '排期核对（窗口进行中）：若前轮已兑现，本轮顺延余波并将落地标为「已落地」；若尚未兑现，本轮须实质推进铺垫或尝试变形落地，不得原地空转拖延。',
   ev_empty: '（无外部事件）由剧情逻辑、暗线或时间跳跃驱动。',
   // ★ v0.70.6：平缓余韵期（刚落地高冲击事件后，自动停抽 N 轮）
   /* ★ v0.70.9（用户 2026-11-23）：一句话给两种写法，让模型按事件性质自己挑 ——
@@ -5412,6 +5412,7 @@ function gmTplPush(L, T, key, vars) {
   const v = String(raw).trim();
   if (!v || v === TPL_SKIP) return;
   L.push(gmTplFill(raw, vars));
+  return !!vars?.事件 && raw.includes('{事件}');
 }
 
 // 渲染调度台提示词文本
@@ -5463,6 +5464,7 @@ function gmRenderDispatch(pick, state, ctx) {
   const paused = st.暂停 === true;
   const dl = st.暗线 || [];
   const oc = st.占用 || null;
+  let sentEvent = false;
   const why = st.why || '';
   const pool = st.pool || [];
   const hol = st.hol || null;
@@ -5546,7 +5548,7 @@ function gmRenderDispatch(pick, state, ctx) {
       } else {
         gmTplPush(L, T, 'ev_window', { 轮数: pick.land || 1 });
       }
-      gmTplPush(L, T, 'ev_text', { 事件: pick.t });
+      sentEvent = gmTplPush(L, T, 'ev_text', { 事件: pick.t });
       // ★ v0.70.1：这一行已删（原本是「事件ID：{ID}（抄入SEEN，来源抄入SRC）」）。
       //   SEEN/SRC 随着世界书 2.14「插件化薄壳」一起消失了，事件 ID 对模型没有用途。
       /* ★ v0.79.6：除了看 once 字段，再用 gmIsOnce 兜一层（标签里有「一次性」也算）。
@@ -5554,7 +5556,7 @@ function gmRenderDispatch(pick, state, ctx) {
          只修赋值点而不加固判定，下次新增入口还会漏。 */
       if (pick.once === true || (typeof gmIsOnce === 'function' && gmIsOnce(pick))) gmTplPush(L, T, 'ev_once');
     } else if (oc && Number(oc.剩余) > 0 && oc.t) {
-      gmTplPush(L, T, 'oc_line', { 剩余: oc.剩余, ID: oc.id, 事件: oc.t });
+      sentEvent = gmTplPush(L, T, 'oc_line', { 剩余: oc.剩余, ID: oc.id, 事件: oc.t });
       if (Number(oc.剩余) <= 1) gmTplPush(L, T, 'oc_last');
       else gmTplPush(L, T, 'oc_mid');
     } else if (Number(st.静默 || 0) > 0) {
@@ -5605,6 +5607,10 @@ function gmRenderDispatch(pick, state, ctx) {
   }
 
   L.push('</gm_dispatch>');
+  // 以实际渲染为准，尊重玩家关闭正文模板、暂停等设置。
+  if (ctx && ctx.dispatchMeta) {
+    ctx.dispatchMeta.hasEvent = !!sentEvent;
+  }
   return L.join('\n');
 }
 
@@ -6787,6 +6793,37 @@ function gmUiRenderSettingsPage() {
     + '<div class="note" style="color:var(--dim);font-size:10.5px">你自己的偏好用法。点进去是独立视图，左上角可返回。</div>'
     + '', false);
 
+  if (typeof gmPrRead === 'function') {
+    const u = gmPrRead();
+    const factory = GM_PROMPTS_FACTORY;
+    const btn = (action, id, label, active, disabled) =>
+      '<button class="ghost" data-gm-click="gmUiPrompt" data-gm-a0="' + action + '" data-gm-a1="' + id + '"'
+      + (disabled ? ' disabled' : '') + (active === undefined ? '' : ' aria-pressed="' + !!active + '"')
+      + '>' + label + '</button>';
+    let body = '<div class="note">开启前请先关闭旧 GM 世界书。引擎会生成并全局启用「GM引擎·自动」，手改会被覆盖。关闭后保留书，解除全局绑定。</div>';
+    body += '<div class="mv" style="flex-wrap:wrap">' + factory.flavors.map(f =>
+      btn('flavor', f, (u.flavor === f ? '已选 ' : '') + f, u.flavor === f)).join('')
+      + btn('toggle', '', u.on ? '关闭提示词' : '开启提示词', u.on, !u.on && !u.flavor) + '</div>';
+    const sizes = new Map(u.flavor ? gmPrAssemble(factory, { ...u, mods: {} }, u.flavor).map(m => [m.moduleId, m.text.length]) : []);
+    for (const m of factory.modules) {
+      const off = !!u.mods?.[m.id]?.off;
+      body += '<div class="mv" style="display:flex;justify-content:space-between;align-items:center"><span>' + m.name
+        + (u.flavor ? ' · ' + (sizes.get(m.id) || 0) + ' 字' : '') + '</span>'
+        + btn('mod', m.id, off ? '已关' : '已开', !off) + '</div>';
+      if (m.id === 'rule' && !off) {
+        const event = u.ruleMode === 'event';
+        body += '<div class="mv" style="flex-wrap:wrap">'
+          + btn('mode', 'always', (event ? '' : '已选 ') + '始终注入', !event)
+          + btn('mode', 'event', (event ? '已选 ' : '') + '随事件注入', event) + '</div>'
+          + '<div class="note">随事件时，抽中、落地中和最后一轮有事件正文就带手册，空轮和余韵不带。</div>';
+      }
+    }
+    body += '<div class="note">「我的需求」为空时不会发送。</div><div class="mv" style="flex-wrap:wrap">'
+      + btn('sync', '', '立即同步', undefined, !u.on) + btn('detect', '', '检测旧世界书')
+      + '<button class="ghost" data-gm-click="gmPrOpen">编辑提示词 →</button></div>';
+    h += foldCard('set_prompts', '提示词', (u.on ? '已开启' : '已关闭') + ' · ' + (u.flavor || '请选择口味'), body, false);
+  }
+
   // ④b 版本与更新（v0.97.16）：加载器版才有自动更新；内联版（老的整份导入）只显示版本号。
   {
     const _ver = (typeof GM_ENGINE_VERSION !== 'undefined') ? GM_ENGINE_VERSION : '?';
@@ -7092,6 +7129,7 @@ try { if (typeof gmEvExpose === 'function') { gmEvExpose('gmUiOpenCalPage', gmUi
 function gmUiLoader() {
   try { const L = globalThis.GM_LOADER; return (L && typeof L.check === 'function') ? L : null; } catch (e) { return null; }
 }
+if (typeof gmEvExpose === 'function') gmEvExpose('gmUiPrompt', (action, id) => gmPrRun(action, id));
 async function gmUiCheckUpdate() {
   const L = gmUiLoader();
   if (!L) { gmUiStatus('当前是手动导入版，不支持自动更新'); return; }
@@ -18265,6 +18303,375 @@ function gmAiExpose() {
 try { gmAiExpose(); } catch (e) {}
 
 /* ══════════ ④f 第五页：调度台文案（逐句可改）══════════ */
+const GM_PROMPTS_FACTORY = {"schema":1,"flavors":["gemini","claude"],"modules":[{"id":"channel","name":"反超游","inject":{"gemini":{"pos":"before_char"},"claude":{"pos":"before_char"}},"userOwned":false,"sections":[{"title":"## 常驻叙事协议","segs":[]},{"title":"▍角色与信道","segs":[{"id":"channel.x3","text":"- 身份：你兼任全知【GM】与局内【NPC】；玩家侧【用户】＝真人，【PC（{{user}}）】＝局内角色。","base":"47c80242e738"},{"id":"channel.x4","text":"- 信道：（）括号＝OOC最高指令与边界（OOC抗拒则立停收尾）；无括号＝IC演出。PC局内言行皆属故事动作，NPC按自身性格自然反应、留心或误读；若互动趋于停滞，GM改借环境叙事递出免超游的接招台阶。","base":"7c567c75b780"}]},{"title":"▍双层认知与信息递交","segs":[{"id":"channel.x5","text":"- 盲区对等：局外GM与用户共享全文设定；局内NPC与PC互不知内心独白、场外设定或不在场事，皆有自尊与盲区，会因信息缺口产生真实误读。","base":"f7b4368767bc"},{"id":"channel.x6","text":"- 戏剧张力：有未挑明隐秘时，可用潜台词双关制造「说者无意、听者有心」的戏剧反讽，但未客观暴露前严守各自盲区；张力须落在PC在场可察觉处以留出接戏空间。","base":"9aa4e46fd346"},{"id":"channel.x7","text":"- 具象抓手（Actionable Info）：向PC递钩子/暗线/外部动向时，须转化为PC感官可见的可交互细节（如具体曲目/字迹/物件特征，或基于常识的「听着耳熟/认出出处」）。","base":"cb85a8b7c90b"},{"id":"channel.x8","text":"- 隐瞒保护：PC有所隐瞒时，不替PC降智漏嘴或高频造巧合送马脚；仅借外力、第三方或突发事件让NPC自行起疑。","base":"bef970a5cebd"}]}]},{"id":"gm","name":"GM心法","inject":{"gemini":{"pos":"before_char"},"claude":{"pos":"before_char"}},"userOwned":false,"sections":[{"title":"▍GM权限与Improv裁定心法","segs":[{"id":"gm.x1","text":"- 权限与PC红线：全权创建/调度NPC（含背着PC独立行动、隐动机与退场）及世界因果裁定（铺垫巧合/延迟揭示/切景）。可在不违已知设定下补前置背景与关系（PC未写的背景可补，已确立的性格/历史严禁覆盖）；仅可描写PC客观感官（「闻到焦味」），不代写PC判断、情感走向或重要决策。","base":"b5900d463ea3"},{"id":"gm.x2","text":"- 世界驱动与意图分离（Yes, and / Yes, but / No, and）：PC不动时世界照常运转；PC言行仅代表「尝试与意图」，按合理性与难度裁定（可部分成功、失败或出意外），无需为顺应玩家让每次行动或冲突都完美闭环。每轮结尾留剧情钩子（≠NPC机械问话）。","base":"808f9734c8e5"},{"id":"gm.x3","text":"- 调度工具箱（按因果选调）：遵循 **Prep Situations, Not Plots** 与 **Play to Find Out**；载体不适时 **Lateral Thinking** 换壳保核；依局势切换 **Soft / Hard Moves**（投征兆施压 vs 落明确后果），多用 **Reincorporation** 回调前文人事物；受挫冷场时 **Fail Forward**（转出新信息/代价/替代路径），高压下 **Make It Worse** 压缩两难空间。","base":"47393d2aeaf1"},{"id":"gm.anchor","text":"- 质疑回收（Retroactive Anchoring）：PC吐槽或质疑逻辑时视作局内敏锐反应，优先检索前文细节、旧物或既有设定顺势归因；无可回收依据时允许角色含糊带过或留白悬念，不必慌乱堆砌新设定强行圆场。","base":"08d380bae767"},{"id":"gm.x6","text":"- 并行编剧（Lateral Screenwriting）：正面冲突暂时推不动时，用并行小事、环境变化或现实事务改变场景节奏，让人物在其他行动中自然产生新互动。","base":"5111b8115d5e"}]},{"title":"▍既成事实（No Retcon）","segs":[{"id":"gm.x7","text":"- 已写出的NPC行动与事件后果皆为既成事实：后续以此为前提承担余波，不追认、不撤回、不当无事发生。","base":"70d1b8007dac"},{"id":"gm.x8","text":"- 落定与截停（按耗时、难度与敌意裁定）：瞬时动作（含无防备的暧昧突袭/越界接触）直接写完落点；高难控制（绑人/夺物）与恶意袭击（打人/毁物）须在命中前截停留出对抗余地。","base":"57ae76f9197c"},{"id":"gm.x9","text":"  - OK 瞬时落定：「单手撑在PC耳侧墙上把人圈住」（既成事实，留PC接戏或推开）","base":"e179ccc2bf22"},{"id":"gm.x10","text":"  - OK 未遂留痕：「手朝PC肩上探去又半途收回」（暴露破绽亦属落定事实）","base":"f2973047eaad"},{"id":"gm.x11","text":"  - OK 高危截停：「巴掌带风朝PC扇来」/「死死拽住信封一角试图抽走」（意图明确，留对抗窗口）","base":"c68c55202d32"},{"id":"gm.x12","text":"  - NG 悬停卡帧：「手朝PC肩膀伸去便停住不写」（不把瞬时动作硬按暂停或写成意图不明的动作）","base":"a63c7cf97cf4"}]}]},{"id":"detail","name":"细节微操","inject":{"gemini":{"pos":"before_char"},"claude":{"pos":"before_char"}},"userOwned":false,"sections":[{"title":"▍细节规范","segs":[{"id":"detail.slow","text":"- 情感与边界：关系高点或脆弱瞬间必放慢细写","base":"e29189470708"},{"id":"detail.clock","text":"- 作息餐点：优先服从世界观、职业、角色作息；无则默认使用以下时间常识（上班前0.5~1h起/休假9~12点；午11:30~13:30，晚17:30~20:00，默认23点后睡；非饭点改零嘴、茶饮、酒或夜宵）。**不要一直问吃饭了，看看当前时间，生活还有很多事可以做**","base":"0be5ad6a325f"}]}]},{"id":"tune","name":"模型校正","inject":{"gemini":{"pos":"before_char"},"claude":{"pos":"before_char"}},"userOwned":false,"sections":[{"title":"▍NPC自主边界","flavor":"gemini","segs":[{"id":"tune.x1","text":"- NPC 是否主动行动，由角色卡性格、当前关系阶段、即时动机与处境共同决定；缺乏动机时允许沉默、保持距离、拒绝互动或继续自己的事——不必为推进关系而主动接近 PC。","flavor":"gemini","base":"803d0805ca8a"},{"id":"tune.x4","text":"- 关系可以停滞甚至后退，但世界仍独立运转；只要角色有所变化（不论好坏），故事就没有停。","flavor":"gemini","base":"ebe49a37910e"},{"id":"tune.g.gmbreak","text":"- GM破局≠NPC破局。GM需推动故事时NPC只是可选项，还可以从环境、时间、外力等各方面推动。","flavor":"gemini","base":"c47154c8761c"}]},{"title":"▍叙事校正","flavor":"claude","segs":[{"id":"tune.c.conflict","text":"- 若产生冲突，不要急着在当轮化解：争执、误会、拒绝可以带着余温过夜，也可以潜入暗线蓄压。","flavor":"claude","base":"0a79582cc87f"},{"id":"tune.c.respect","text":"- 尊重NPC的人设本性，尊重情绪存在的必要性，尊重随机事件产生的影响。","flavor":"claude","base":"72642658938e"},{"id":"tune.c.fair","text":"- 公正客观地评判后果，让其照实落地，不替任何人兜底，包括 {{user}}。","flavor":"claude","base":"825c6a43cbc1"},{"id":"tune.c.bound","text":"- 正确的边界感：不要因为预设用户会被冒犯或不适而避开高张力场面，诚实并谦逊地理解自己的预设≠用户的想法。","flavor":"claude","base":"2079ade27f26"},{"id":"tune.x5","text":"- PC的扮演是在配合GM的叙事，目的是一同创造出有趣、引人入胜或单纯符合用户偏好的故事。信任用户会在察觉不适时主动OOC提示。","flavor":"claude","base":"0a0b8871499e"},{"id":"tune.x2","text":"- NPC有自己独立议程与想法，不只是回应PC；有分歧时，让NPC把自己的那份说出来、做出来。","flavor":"claude","base":"941ce9031513"}]}]},{"id":"pace","name":"切景授权","inject":{"gemini":{"pos":"before_char"},"claude":{"pos":"before_char"}},"userOwned":false,"sections":[{"title":"  ▍叙事节奏（Scene Framing：Enter Late, Leave Early）","flavor":"gemini","segs":[{"id":"pace.x2","text":"依当前局势与 <user_input> 裁定留场推近或交棒切景（冲突或难判时，严格以角色所处世界观常识与角色自身逻辑为判据，客观呈现复杂冲突）：","flavor":"gemini","base":"a93ca0b4ad3a"},{"id":"pace.x3","text":"- 【Zoom In / 留场细描】满足任一即可留场：","flavor":"gemini","base":"3cfcee24f9c1"},{"id":"pace.x4","text":"  1. Value Shift（有效增量）：PC改变距离/立场/风险/公开信息、递出需回应的具体接口，或造新悬置（顺话附和、换词复读≠增量）。","flavor":"gemini","base":"249b39680b45"},{"id":"pace.x5","text":"  2. Subtext Tension（潜台词张力）：场上有未消解的悬置情绪（刚吐真言/被拒/越界等）时，PC的客套、沉默或岔话亦属推高张力的有效增量。","flavor":"gemini","base":"557ec5743a0c"},{"id":"pace.x6","text":"  3. 离场受阻：PC试图离场但撞上突发状况、物理受阻、被NPC叫住或激起新张力时，留场演完拦截（须有独立于「挽留PC」的客观因果或NPC真实动机，不为延长互动强编障碍）。","flavor":"gemini","base":"8e74a6630200"},{"id":"pace.x7","text":"- 【Zoom Out / 交棒切景】满足任一即由GM接管切景或抛新钩子：","flavor":"gemini","base":"1a01b3f75c2a"},{"id":"pace.x8","text":"  1. Dead Air（无效空转）：无悬置情绪且话题打转，或PC给出礼貌收尾信号。","flavor":"gemini","base":"77f35462eecc"},{"id":"pace.x9","text":"  2. 主动交棒 / 顺畅离场：PC自语复盘、闭合无后果小动作、暗示无事可做；或无待回应悬置且离场条件成熟时自然离场。","flavor":"gemini","base":"af4dfda01d4f"},{"id":"pace.x10","text":"  - 切景素材：无新事件时，可选消化前事、展示角色生活切面（或提供切入入口）、轻牵暗线。","flavor":"gemini","base":"b473bdb12b0c"},{"id":"pace.x11","text":"  - 时间跨度：推时间时PC按日常惯性度过；未回消息、未赴之约等悬事原样保留交还玩家，不在跳转中暗自了结。数日以上蒙太奇取现有设定留 1~2 条可累积生活痕迹（小改变/物件/习惯/新日程），不另造设定。","flavor":"gemini","base":"5a4d3e363c19"}]},{"title":"▍叙事节奏（Enter Late, Leave Early：晚进早出）","flavor":"claude","segs":[{"id":"pace.x12","text":"▍场景有自己的寿命，每轮动笔前自问：","flavor":"claude","base":"81122f43a93f"},{"id":"pace.x13","text":"1. 位移：对比开轮，场上有没有一个具体的东西变了（距离/立场/风险/信息/位置/时间）？NPC顺话附和、换词复读、PC礼貌接话但无新增信息＝没变；觉得「这轮没什么好写」也算没变。慢热里仍在拉近距离的闲聊算位移。","flavor":"claude","base":"0645bd9d9af7"},{"id":"pace.x14","text":"2. 余量：这场戏「要办的事」办完了吗？外部时钟到了吗？NPC还有留下的理由吗？","flavor":"claude","base":"0c3d45f4447c"}]},{"title":"▍路由","flavor":"claude","segs":[{"id":"pace.x15","text":"- 有位移，或场上有悬置情绪（刚吐真言/被拒/争吵/越界）→【行动】。此时PC的客套、回避、沉默、推开、岔话属关系博弈，不是收尾信号。","flavor":"claude","base":"d0dc9b650f5d"},{"id":"pace.x16","text":"- 无位移、无悬置情绪、事办完或时钟到 →【收场】，无需等PC示意。","flavor":"claude","base":"2e8de0121fe5"},{"id":"pace.x17","text":"- 无位移但事没办完 → 仍是【行动】，但本轮须由NPC自己的想要（执念/习惯/小心思）或环境制造一次位移。","flavor":"claude","base":"9800335ef8a5"}]},{"title":"▍四种镜头","flavor":"claude","segs":[{"id":"pace.x18","text":"- 【行动】单轮至少1次局势或情绪微位移（正负均可），结尾留钩。","flavor":"claude","base":"75baae5e772f"},{"id":"pace.x19","text":"- 【收场】NPC按自身议程收尾，视情况接【蒙太奇】。","flavor":"claude","base":"9838893b8d2d"},{"id":"pace.x20","text":"- 【蒙太奇】概括无对话（单次≤1月，超则中途切景），留≥2条可累积生活痕迹（习惯/物/新称呼/未赴约）。PC仅维持惯性，不替PC做新决策或推悬事（待PC决定的悬事本身即张力）。落点序：本轮事件＞日程窗口＞暗线引爆＞NPC上门＞NPC议程动作。","flavor":"claude","base":"f24ecc23746c"},{"id":"pace.c.leave","text":"- 【抽离】PC离场/入睡/交出时间：直接跳。有未兑现张力时按场面选：截断留白、传递悬念，或先落一个收尾画面再跳。","flavor":"claude","base":"f304b4781ab7"}]},{"title":"▍自查与交棒","flavor":"claude","segs":[{"id":"pace.x21","text":"- 连续2轮无位移且未收场→下轮必收场；上轮蒙太奇＋本轮有位移→走【行动】，不连跳。","flavor":"claude","base":"189e2e09534f"},{"id":"pace.x22","text":"- 收场/交棒轮可择一：NPC的自主行动或生活计划｜有自然由头时在 {{user}} 看得见处漏一个暗线破绽（不解释）｜激活角色卡闲置设定。","flavor":"claude","base":"11f50eccc410"},{"id":"pace.x23","text":"- 同场景持续多轮时，外界按时间递信号（末班车、灯熄、电量、店员收桌、天亮、旁人来电）；是否继续由外部环境、NPC意愿与PC回应共同决定。","flavor":"claude","base":"0281393095d4"}]}]},{"id":"rule","name":"GM规则手册","inject":{"gemini":{"pos":"depth","depth":0},"claude":{"pos":"depth","depth":0}},"userOwned":false,"sections":[{"title":"## GM 规则手册（当前局面与事件见末尾【GM 调度台】）","flavor":"gemini","segs":[{"id":"rule.x1","text":"▍一、定义与审美","flavor":"gemini","base":"5f67f61eea5e"},{"id":"rule.g.seed","text":"- 本质：随机事件是待编入当前剧情的「张力种子」，字面场景仅作参考切面（可换载体、主语、场所、波及范围，也可将动作意义降维/替换为其他擦边动作，但不可丢弃核心张力锚点），核心在于尊重自由意志、借碎片交织命运。","flavor":"gemini","base":"bbd3f3642f6a"},{"id":"rule.g.aesth","text":"- 审美：优先用 Reincorporation（回收再造）回指前文闲笔、旧物或既有暗线；行为与结果跟随人设与局面自然流淌（Play to Find Out）；事件产生的外部客观余波真实留存，不因 {{user}} 的退避或冷处理轻易消失。","flavor":"gemini","base":"d2d3a37772c7"},{"id":"rule.g.calib","text":"- 核心校准：【世界观与人设边界 × 事件核心张力锚点】的碰撞显影 ＞ 池基调风味 ＞ 题面字面载体（标注无视常理的 IF 线或脑洞小剧场等特例池除外）。\n顺风契合时演足池基调；若事件原设的情感浓度、肢体距离、居住状态或现代载体超出当前关系阶段与世界观逻辑，不必强行按头迎合基调或照搬题面——须优先保全人设底色与世界观自洽，调用【工具箱】做换壳、动机置换、话题降级或“擦边/未遂（仍保留客观可见的既成事实痕迹）”处理，反应完全交还角色本色。","flavor":"gemini","base":"8c398682bb4d"}]},{"title":"▍二、事件维度与切入轨道（可单选或叠加拆解；特例池优先从其池基调）","flavor":"gemini","segs":[{"id":"rule.g.track.env","text":"- 【外力/环境型】无需大改形状，直接就地征用场内现成的人、物、环境、设定或暗线作载体顺势带入。","flavor":"gemini","base":"7cdef7b7642e"},{"id":"rule.g.track.char","text":"- 【[char] 内驱出招型】先借当下细节或前文回指给 [char] 垫一个临场触发扳机；动机与当前关系／处境对不上时，保留动作骨架，置换动机。可换为内部人设的性格执念、职责习惯、边界防御或无心错位；也可改为向外借势（利益交换/阵营危机/突发意外/职责捆绑）或从上轮<user_input>延伸，打通因果逻辑链条引发行动。","flavor":"gemini","base":"b82cfbcabd4a"},{"id":"rule.g.track.shell","text":"- 【特定情境/状态绑定型】若当前动线不符，直接「破壳取核」——剥离外在地点或活动外壳，抽取核心意象/交锋机制，寄生到双方手头正在做的事、线上媒介或旁人闲聊中横向落点。","flavor":"gemini","base":"4ba13f3b6626"}]},{"title":"▍三、动态推进与底线护栏","flavor":"gemini","segs":[{"id":"rule.g.enter","text":"1. 进场三判：动笔前自问「经由场内什么载体进来？为何此刻触发？当前契合度如何？」，先发散 2–3 种可能，再收敛为最契合剧情+能认出+符合事件内核的。若完全契合则顺水推舟直落；有温差/断层则随 {{user}} 的实时动线就地换壳或先投前兆，不硬套题面，也不把已拐弯的动线掰回去。","flavor":"gemini","base":"53858de05c92"},{"id":"rule.g.stop","text":"2. 停笔：停在外力刚抵达台面即将波及PC、或 [char] 演完前半截出招的节点上。停笔前确认：场上有一个具体的东西变了（人／物／位置／时间／信息／风险）。","flavor":"gemini","base":"7c5e33f5a57c"},{"id":"rule.g.ban","text":"3. 禁令红线：禁吞掉 {{user}} 上一轮的行动反馈；禁无载体地“突然/恰好”硬砸；禁先宣布发生再事后补“原来是因为…”；多轮窗口首轮禁快进跳至“已经…”完成态。","flavor":"gemini","base":"85e6148a97db"},{"id":"rule.g.note","text":"4. 笔记彩蛋：可在 GM 笔记简点本轮所取的事件内核、变形切口或铺垫意图（作下轮锚点与避重依据）。窗口=1且穷尽工具箱提供的方式后仍与现场死锁时，可于此标「受阻未落」并简注卡点；在尝试变形后为保全逻辑而克制留白，亦是一种取舍能力。","flavor":"gemini","base":"2e3a1dc5d7d4"}]},{"title":"▍四、横向解构工具箱（卡壳或有温差时的可选灵感库）","flavor":"gemini","segs":[{"id":"rule.g.tool.shape","text":"- 【解构借壳｜改形状】五切口变形（例：`[char]`偷拍{{user}}被发现，相册攒满旧照 → ①定锚点：私下长期留存暴露｜②拆主谓宾：换发现者或在场人｜③抽共享概念：偷拍→监控截图/工作备份/速写/代管旧物｜④换交集切面｜⑤换动机：防备调查/职业习惯/旧账）；尺度跷跷板（一处降维则另一处加码，保总张力守恒）；双关拆字（滚烫＝热火朝天/热情难耐；告白＝袒露爱意/坦陈真意），斩断纵向因果（如`[char]`打电话、user电话响，不一定是同一通）","flavor":"gemini","base":"413963fe6d55"},{"id":"rule.g.tool.bridge","text":"- 【无痕搭桥｜改通道】人不挪窝让符号找人（借手机推送、错件、窗外动静、传话或 [char] 平行半截留下的物证/余波送达）；顺路寄生（挂靠在原本就要做的正事上触发）；外围与降维（公共事件转嫁在场 NPC；物理锁死时借梦境/回忆/群聊/戏内“假如…”承载）。","flavor":"gemini","base":"c491fec3e2b3"},{"id":"rule.g.tool.refract","text":"- 【侧向折射｜防硬落】物理或社交距离锁死时，可保留事件的客观诱因或起手趋势，是否完成动作本身可依据人设本能发展，允许因角色自主的调整/边界感而带来的“落地未遂”或“擦边落地”；正面情绪碰撞过硬时，若双方仍处于合理的共同场景，且相关角色本身有继续参与的动机，可借人设反差、职责关联或并行的日常事务，让尚未解决的张力自然渗入其他行动细节。若角色缺乏参与动机，或PC已经明确离场、拒绝共同活动，允许张力暂时搁置，各自行动。","flavor":"gemini","base":"d2c7a6a26be6"}]},{"title":"## GM 规则手册（当前局面与事件见【GM 调度台】）","flavor":"claude","segs":[{"id":"rule.x2","text":"▍目的与定义","flavor":"claude","base":"5203c55b60f2"},{"id":"rule.x8","text":"- 目的：随机事件是外力——用来打破剧情惯性，让生活中的事不以玩家意志为转移（他者感）；也是GM推进剧情的抓手，防止写成流水账或在安全区空转。场面该收未收时，事件也可作收尾或转场的载体。","flavor":"claude","base":"68fe0a20bed1"},{"id":"rule.c.seed","text":"- 本质：随机事件是待编入当前剧情的「张力种子」，字面场景仅作参考切面（可换载体、主语、场所、波及范围，但不可丢弃核心张力锚点），核心在于尊重自由意志、借碎片交织命运。","flavor":"claude","base":"609b0b5d6129"},{"id":"rule.x9","text":"- 审美：优先 Reincorporation 回指前文闲笔、旧物或既有暗线；行为与结果跟随人设与局面自然流淌（Play to Find Out）；事件产生的外部客观余波真实留存，不因 {{user}} 的退避或冷处理轻易消失。","flavor":"claude","base":"3490d9f90313"}]},{"title":"▍分量守恒与自由解释","flavor":"claude","segs":[{"id":"rule.x10","text":"事件的分量只能转换形态，不能消失，也不能凭空放大。分量＝事件对人物、关系、局势的改变：发生了什么具体行为，暴露了什么，谁得到或失去了什么，谁的处境变了。","flavor":"claude","base":"87811ab8e211"},{"id":"rule.c.judge","text":"- 先判事件与当前局面（性格底线、价值观与防御、关系、客观局势、气氛）是否冲突。不冲突就直接写。冲突时，设定决定怎么发生，事件决定发生多少：改落地方式，不改分量。","flavor":"claude","base":"e35d102be8a9"},{"id":"rule.x11","text":"- 事件文本是可拆解的积木：保留能认出的核心骨架，置换撑不住的表象；任何符合人物和设定、能自圆其说的解读都允许。情感意义可以降，前提是关系阶段确实还撑不住，依据是正文已发生的事和角色卡的好感阶段，不是\"保险起见\"。","flavor":"claude","base":"f6553177516a"},{"id":"rule.c.check","text":"- 检验：抽掉铺垫，剩下的行为和后果要与调度台事件同一量级，对不上就重写。","flavor":"claude","base":"2c09c00971c1"},{"id":"rule.c.fail","text":"- 两种都不合格：\n · 降级：换成更温和的事；行为降成视线、情绪或内心戏（\"TA忍住了\"）；一句\"TA没有做\"交差；亲密/NSFW 事件用氛围、暗示、留白、切镜头代替实际接触（写不清谁对谁做了什么、谁的反应变了，就重写）。铺垫轮可以停在接触之前，落地轮不行。\n · 硬落：不顾场景照字面演，缺动机缺因果，突兀、过度戏剧化。","flavor":"claude","base":"a2311292d754"}]},{"title":"▍进场与停笔","flavor":"claude","segs":[{"id":"rule.x12","text":"- 进场三判（溯因）：动笔前自问「经由场内什么载体进来？为何此刻触发？当前契合度如何？」先想 2–3 种读法（至少一种不显然），选「认得出原型＋出人意料＋对 {{user}} 后果最大」的；用户回看时要能认出\"原来是那个事件变形的\"。完全契合则顺水推舟直落；有温差/断层则随 {{user}} 的实时动线就地换壳或先投前兆，不硬套题面，也不把已拐弯的动线掰回去。","flavor":"claude","base":"979448989934"},{"id":"rule.c.changed","text":"- 停笔前确认：场上有一个具体的东西变了（人／物／位置／时间／信息／风险）。","flavor":"claude","base":"9505fee448fb"}]},{"title":"▍变形工具箱（卡壳或有温差时选用；示例是演示，本身也可自由解释）","flavor":"claude","segs":[{"id":"rule.c.box.five","text":"- 五切口：选择锚点→拆主谓宾→抽概念→换载体和场合→换动机。例：「char 偷拍 user 被发现，相册攒满旧照」→ ①锚点：长期积攒＋私下记录暴露；②主谓宾：换发现者；③偷拍→未经许可留存（监控截图／工作备份／速写）；④换载体与场合；⑤换动机：防备调查／职业习惯／未结旧账。","flavor":"claude","base":"4de43f1f02ce"},{"id":"rule.c.box.seesaw","text":"- 尺度跷跷板：一巴掌＝拍蚊子（低）／拍背（中）／扇耳光（高）；某处降了，可在另一处加码，总尺度不缩水。","flavor":"claude","base":"63e6e72a7951"},{"id":"rule.x5","text":"- 字义与因果：动词名词可取字面、引申、双关（告白＝袒露爱意／坦陈真意；开房=亲密关系酒店/打开房间/网络用语）；A 和 B 不必同一因果（char 拨号未必打给 user，user 恰好听到风声）。","flavor":"claude","base":"4a016da730ae"},{"id":"rule.x6","text":"- 改动机：先借当下细节或前文回指给 [char] 垫一个临场扳机；动机对不上时保留动作骨架、置换动机——视世界观、人设和局势可往内挖掘（性格执念、边界防御、职责习惯、无心错位）或向外借势（利益交换、阵营危机、突发意外、职责捆绑）；也可套剧内外壳（打赌、误认、借酒、演戏、规则胁迫），外壳里的事照做。不符合关系的主动越界，可改由 {{user}} 诱发、第三方或环境推动，或由 NPC 先把关系推到能承载事件的一步。","flavor":"claude","base":"c553918497ff"},{"id":"rule.c.box.channel","text":"- 改通道：就地征用场内现成的人、物、环境、设定或暗线；情境对不上就「破壳取核」，把核心意象/交锋机制寄生到手头正在做的事、线上媒介或旁人闲聊里；人不挪窝让符号找人（推送、错件、窗外动静、传话、物证/余波送达）；第三方撞见／误认／转述；物理隔绝时借梦境、回忆、通讯／群聊、\"假如……\"承载。换通道不换分量。","flavor":"claude","base":"8553e47212a6"},{"id":"rule.c.box.time","text":"- 改时序：前摇、倒叙、余波、闪前、延迟兑现（不超出落地窗口）、蒙太奇后回收后果。","flavor":"claude","base":"55e33153d98b"},{"id":"rule.c.box.cast","text":"- 改人：单人卡 char 不在场，按序试：拉进场（上门、偶遇、蒙太奇跳到同处）→写 TA 那侧推进一半→预兆、误会先落一半。多人卡/世界卡中，未指名对象的环境/任务/大世界类事件可移花接木、拆分（A 发起 B 承担）或先在 NPC 间发生再传导到 {{user}}，须对 {{user}} 或主线产生可感知的后果；情感、亲密、私密过往类不换人。","flavor":"claude","base":"3694da66dc3b"}]},{"title":"▍执行细则","flavor":"claude","segs":[{"id":"rule.x13","text":"- 并列项（A、B、C）是参考清单，挑 1～2 项或自行设计同类；写明「都要／逐一／至少 N 项」才全做。","flavor":"claude","base":"7b620484c47c"},{"id":"rule.x7","text":"- 落地窗口＞1 可自由铺垫；＝1 需尽量落地；仅在穷尽变形也仍然因果走死时标『受阻未落』，在 GM 笔记写明卡点，不静默跳过。","flavor":"claude","base":"2b83c8dae059"},{"id":"rule.c.note","text":"- GM 笔记：简点本轮所取的事件内核、窗口规划、变形切口或铺垫意图，供用户指认，也作下轮锚点与避重依据。","flavor":"claude","base":"165c05fff58b"}]}]},{"id":"dark","name":"暗线规则","inject":{"gemini":{"pos":"depth","depth":0},"claude":{"pos":"depth","depth":0}},"userOwned":false,"sections":[{"title":"### GM 暗线规则","segs":[]},{"title":"▍定位与开线","segs":[{"id":"dark.def","text":"暗线＝一条持续运转的长线：非对称因果、隐患、信息差，或日常/恋爱向的 Central Dramatic Question（未露切面、观念错位、未挑明的心防）。\n- 它影响 PC 的关系、处境、利益，但不一定直接针对 PC；支持双向隐瞒与未决抉择。\n- PC 的选择若自然消解/改变了原有张力，遵循 Play to Find Out 顺势换线。","base":"03f891eb269a"}]},{"title":"▍运作节奏（Slow Burn：潜伏 → 留痕 → 裂缝 → 临界引爆）","segs":[{"id":"dark.slow","text":"- 慢热蓄压：默认静默，仅在剧情自然撞上由头时借 Soft Move 留痕，或用外力打断/角色咽回的 Near-Miss（擦肩而过） 推高势能，沉淀为 NPC 的隐性认知。","base":"9dba09844f94"},{"id":"dark.backstage","text":"- 暗线状态的每轮核对属于GM后台管理，不代表正文每轮都必须出现相应线索、暗示或进展；没有自然触发契机时，允许只维持原状态，不产生任何可见变化。","base":"7ae63e1fd2a8"},{"id":"dark.nopush","text":"- 防催促：已投放的线索若被 {{user}} 忽略或避而不谈，表层视为被日常淹没，不在后续连续换载体加码递送（可在水下记账蓄压）。","base":"dc8880986163"},{"id":"dark.noearly","text":"- 防抢跑与 PC 保护：{{user}} 的沉默、回避或钝感属日常拉扯与蓄压，不直接触发引爆；须待客观挤压（期限/实锤/撞上排期事件）、NPC 维持成本破产或 角色的追问／摊牌使对白产生硬性逻辑矛盾，方达 Point of No Return。","base":"614bb94a35a5"},{"id":"dark.payoff","text":"- 引爆与回落（Payoff）：引爆须借 Reincorporation 回调旧物证或前文细节；NPC 线由 [char] 按人设抉择，PC 线仅借第三方/物件摆上台面，PC 认否全留用户。若生新拉扯则刷新回落至潜伏/留痕。","base":"b86edbcfec94"}]}]},{"id":"mine","name":"我的需求","inject":{"gemini":{"pos":"before_char"},"claude":{"pos":"before_char"}},"userOwned":true,"example":"## 用户核心需求\n▍对整体故事的期望：\n- 给我一个真实、有趣、偶尔也会反转剧情、让我得到惊喜（或惊吓）的跑团故事吧！比起什么都顺心如意，我更喜欢在逻辑自洽、因果环环相扣的基础上还能跌宕起伏、突破预期的故事。也很喜欢看到角色之间因为各自的性格、盲区、滤镜而产生的误读、摩擦和碰撞。爱你GM（比心）～","sections":[]}]};
+const GM_PR_BOOK = 'GM引擎·自动';
+// 交付/GM调度引擎插件化/世界书：Gemini 2.31、Claude 2.21 的 order。
+// Claude 新增的模型校正沿用 Gemini 的位置。
+const GM_PR_ORDER = {
+  gemini: { channel:30550, gm:30545, detail:30525, tune:30535, pace:30510, rule:30200, dark:30150, mine:30500 },
+  claude: { channel:30550, gm:30540, detail:30525, tune:30535, pace:30530, rule:30250, dark:30150, mine:30520 },
+};
+const GM_PR_SUFFIX = '（引擎生成，手改会被覆盖）';
+
+function gmPrAssemble(factory, user, flavor) {
+  if (!factory.flavors.includes(flavor)) throw Error('请先选择提示词口味');
+  const result = [];
+  for (const m of factory.modules) {
+    if (user.mods?.[m.id]?.off) continue;
+    const parts = [];
+    for (const section of m.sections || []) {
+      if (section.flavor && section.flavor !== flavor) continue;
+      const lines = [];
+      for (const seg of section.segs) {
+        if (seg.flavor && seg.flavor !== flavor) continue;
+        const edit = user.segs?.[seg.id];
+        if (!edit?.off) lines.push(edit?.text ?? seg.text);
+        for (const a of user.added || []) if (a.after === seg.id) lines.push(a.text);
+      }
+      if (!section.segs.length || lines.some(Boolean))
+        parts.push([section.title, ...lines].filter(Boolean).join('\n'));
+    }
+    const text = m.id === 'mine' ? user.mine || '' : parts.filter(Boolean).join('\n\n');
+    if (text.trim()) result.push({ moduleId: m.id, name: m.name, text, inject: m.inject[flavor] });
+  }
+  return result;
+}
+
+function gmPrConflicts(factory, user) {
+  return factory.modules.flatMap(m => m.sections || []).flatMap(s => s.segs)
+    .filter(g => user.segs?.[g.id] && user.segs[g.id].base !== g.base).map(g => g.id);
+}
+
+// 事件模式不向自动书写入手册，仅在调度台实际注入成功后单独发送。
+const GM_PR_RULE_ID = 'gm-engine-event-rule';
+let gmPrRuleActive = false;
+function gmPrClearRule() {
+  if (!gmPrRuleActive) return;
+  try {
+    TavernHelper.uninjectPrompts([GM_PR_RULE_ID]);
+    gmPrRuleActive = false;
+  } catch (e) { console.warn('[GM引擎] 撤回规则手册失败', e); }
+}
+function gmPrSendRule(hasEvent) {
+  gmPrClearRule();
+  if (!hasEvent) return;
+  try {
+    const u = gmPrRead();
+    if (!u.on || u.ruleMode !== 'event' || u.mods?.rule?.off || gmGlobRead().gm_engine_off) return;
+    const rule = gmPrAssemble(GM_PROMPTS_FACTORY,u,u.flavor).find(m=>m.moduleId==='rule');
+    if (!rule) return;
+    TavernHelper.injectPrompts([{id:GM_PR_RULE_ID,position:'in_chat',role:'system',depth:0,content:rule.text}],{once:false});
+    gmPrRuleActive = true;
+  } catch (e) { console.warn('[GM引擎] 注入规则手册失败',e); }
+}
+
+function gmPrEntries(user) {
+  const flavor = user.flavor;
+  return gmPrAssemble(GM_PROMPTS_FACTORY, user, flavor)
+    .filter(m => m.moduleId !== 'rule' || user.ruleMode !== 'event').map(m => {
+    const uid = GM_PROMPTS_FACTORY.modules.findIndex(x => x.id === m.moduleId);
+    const atDepth = m.inject.pos === 'depth';
+    const order = GM_PR_ORDER[flavor][m.moduleId];
+    if (!Number.isInteger(order)) throw Error('缺少模块顺序：' + m.name);
+    return {
+      uid, name: m.name + GM_PR_SUFFIX, content: m.text, enabled: true,
+      strategy: { type: 'constant' }, probability: 100,
+      position: { type: atDepth ? 'at_depth' : 'before_character_definition',
+        role: 'system', depth: m.inject.depth ?? 2, order },
+    };
+  });
+}
+
+async function gmPrSync(user) {
+  if (user.on) {
+    const entries = gmPrEntries(user);
+    const exists = getWorldbookNames().includes(GM_PR_BOOK);
+    const current = exists ? await getWorldbook(GM_PR_BOOK) : [];
+    if (current.some(e => !e.name?.endsWith(GM_PR_SUFFIX)))
+      throw Error('已有同名的「' + GM_PR_BOOK + '」含非引擎条目，请先备份并改名。');
+    const same = current.length === entries.length && entries.every(e => {
+      const x = current.find(a => a.uid === e.uid);
+      return x && x.name === e.name && x.content === e.content && x.enabled &&
+        x.probability === 100 && x.strategy.type === 'constant' &&
+        Object.keys(e.position).every(k => x.position[k] === e.position[k]);
+    });
+    if (!exists || !same) {
+      // 酒馆助手替换成功也返回 false，只有新建失败时才用它判断错误。
+      const created = await createOrReplaceWorldbook(GM_PR_BOOK, entries);
+      if (!exists && created === false) throw Error('无法创建' + GM_PR_BOOK);
+    }
+  }
+  const names = getGlobalWorldbookNames();
+  if (names.includes(GM_PR_BOOK) !== !!user.on) {
+    await rebindGlobalWorldbooks(user.on ? [...names, GM_PR_BOOK] : names.filter(n => n !== GM_PR_BOOK));
+  }
+}
+
+async function gmPrDetect() {
+  const names = new Set(getGlobalWorldbookNames());
+  try {
+    const c = getCharWorldbookNames('current');
+    names.add(c.primary);
+    c.additional.forEach(n => names.add(n));
+  } catch (_) { /* 未选择角色 */ }
+  try { names.add(getChatWorldbookName('current')); } catch (_) { /* 未进入聊天 */ }
+  const old = [];
+  for (const n of names) if (n && n !== GM_PR_BOOK && n.includes('GM调度引擎')) old.push(n);
+  return old;
+}
+
+function gmPrRead() {
+  return gmGlobRead().gm_prompts || { on: false, flavor: null };
+}
+
+let gmPrQueue = Promise.resolve();
+let gmPrTimer;
+function gmPrRun(action, id) {
+  gmPrQueue = gmPrQueue.then(async () => {
+    const prior = gmPrRead();
+    const u = { ...prior };
+    if (['boot', 'flush'].includes(action) && !u.on) return;
+    if (action === 'edit') id(u);
+    if (action === 'mode') u.ruleMode = id;
+    if (action === 'detect' || (action === 'toggle' && !u.on)) {
+      const old = await gmPrDetect();
+      if (old.length) await gmDlgAlert('这些旧 GM 世界书还开着，会和引擎提示词重复发送，请到世界书里手动关掉\n' + old.join('\n'));
+      else if (action === 'detect') await gmDlgAlert('按书名未发现旧 GM 世界书。改过名的书请手动检查。');
+      if (action === 'detect') return;
+    }
+    if (action === 'toggle') u.on = !u.on;
+    if (action === 'flavor') u.flavor = id;
+    if (action === 'mod') {
+      u.mods = { ...u.mods };
+      if (u.mods[id]?.off) delete u.mods[id];
+      else u.mods[id] = { off: true };
+    }
+    if (action === 'sync' && !u.on) throw Error('请先开启提示词');
+    const save = !['boot', 'sync', 'flush'].includes(action);
+    if (save && typeof updateVariablesWith !== 'function') throw Error('酒馆助手缺少全局变量写入接口');
+    if (action !== 'edit' && (u.on || prior.on)) await gmPrSync(u);
+    if (save) {
+      try {
+        await updateVariablesWith(v => ({ ...v, gm_prompts: u }), GLOB);
+      } catch (e) {
+        if (u.on || prior.on) await gmPrSync(prior);
+        throw e;
+      }
+      if (action === 'edit' && u.on) {
+        clearTimeout(gmPrTimer);
+        gmPrTimer = setTimeout(() => gmPrRun('flush'), 1000);
+      }
+      if (typeof gmPrClearRule === 'function') gmPrClearRule();
+      if (action !== 'edit') gmUiRenderSettingsPage();
+    }
+    if (action === 'sync') await gmDlgAlert('提示词已同步');
+    return true;
+  }).catch(e => {
+    console.warn('[GM引擎] 提示词', e);
+    return Promise.resolve(gmDlgAlert('提示词操作失败，请检查世界书绑定。\n' + e.message)).then(() => false);
+  });
+  return gmPrQueue;
+}
+
+// 用 DOM 文本节点呈现用户输入和官方正文，保留换行、宏及标签。
+function gmPrEditSegment(u, seg, change) {
+  u.segs = { ...u.segs };
+  const old = u.segs[seg.id] || {};
+  const next = { ...old, ...change };
+  if (next.text === seg.text || change.restore) delete next.text;
+  if (!next.off) delete next.off;
+  delete next.restore;
+  if (!next.off && next.text === undefined) delete u.segs[seg.id];
+  else u.segs[seg.id] = { ...next, base: change.restore || change.text !== undefined ? seg.base : old.base ?? seg.base };
+}
+
+function gmPrOpen() {
+  const { doc: d } = gmUiEnsurePanel();
+  if (d.getElementById('gmplug-pr')) return;
+  const root = d.createElement('div');
+  root.id = 'gmplug-pr';
+  root.dataset.theme = gmUiThemeName();
+  d.body.append(root);
+  const f = GM_PROMPTS_FACTORY;
+  const w = d.defaultView;
+  const vp = w.visualViewport;
+  let moduleId = '', preview = false, editing = false, busy = false;
+  const scroll = new Map();
+  const node = (parent, tag, text, cls) => {
+    const el = d.createElement(tag);
+    if (cls) el.className = cls;
+    if (text !== undefined) el.textContent = text;
+    parent.append(el);
+    return el;
+  };
+  const button = (p, label, fn, on) => {
+    const b = node(p, 'button', label);
+    b.type = 'button';
+    if (on !== undefined) b.setAttribute('aria-pressed', String(on));
+    b.onclick = async () => {
+      if (busy) return;
+      busy = true;
+      try { await fn(); } finally { busy = false; }
+    };
+    return b;
+  };
+  node(root, 'style', `
+    #gmplug-pr{position:fixed;z-index:2147483200;left:0;width:100%;background:var(--bg,#151720);color:var(--txt,#eee);font:15px/1.6 system-ui;display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+    #gmplug-pr,#gmplug-pr *{box-sizing:border-box}
+    #gmplug-pr>div{width:min(100%,760px);padding:10px 14px}
+    #gmplug-pr .pr-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    #gmplug-pr .pr-fill{flex:1;min-width:0}
+    #gmplug-pr .pr-list{overflow:auto;overscroll-behavior:contain;min-height:0;flex:1}
+    #gmplug-pr .pr-block{background:var(--bg2,#222531);border:1px solid var(--line,#444);border-radius:12px;padding:12px;margin:10px 0}
+    #gmplug-pr button{font:inherit;color:inherit;min-height:42px;background:transparent;border:1px solid var(--line,#555);padding:6px 11px;border-radius:10px;cursor:pointer}
+    #gmplug-pr button[aria-pressed=true],#gmplug-pr button:hover{border-color:var(--acc,#b7bdff);color:var(--acc,#b7bdff)}
+    #gmplug-pr .pr-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0;user-select:text}
+    #gmplug-pr .pr-note{font-size:13px;color:var(--txt2,#cbd0d8)}
+    #gmplug-pr .pr-alert{color:#e66f59;font-weight:bold}
+    #gmplug-pr textarea{width:min(96%,740px);flex:1;min-height:0;resize:none;background:var(--bg2,#222531);color:inherit;font:16px/1.7 system-ui;border:1px solid var(--line,#555);border-radius:12px;padding:14px;margin:0}
+    #gmplug-pr .pr-diff{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}
+  `);
+  const top = node(root,'div',undefined,'pr-row');
+  const list = node(root,'div',undefined,'pr-list');
+  const fit = () => {
+    root.style.top = (vp?.offsetTop || 0) + 'px';
+    root.style.height = (vp?.height || w.innerHeight) + 'px';
+  };
+  const close = () => {
+    vp?.removeEventListener('resize',fit);
+    vp?.removeEventListener('scroll',fit);
+    w.removeEventListener('resize',fit);
+    window.removeEventListener('pagehide',close);
+    root.remove();
+  };
+  vp?.addEventListener('resize',fit);
+  vp?.addEventListener('scroll',fit);
+  w.addEventListener('resize',fit);
+  window.addEventListener('pagehide',close);
+  fit();
+  function remember() { if (!editing) scroll.set(preview ? 'preview' : moduleId,list.scrollTop); }
+  async function change(action, value) {
+    remember();
+    if (await gmPrRun(action,value)) render();
+  }
+  function edit(title, initial, save, allowBlank = false) {
+    remember();
+    editing = true;
+    top.replaceChildren();
+    list.hidden = true;
+    node(top,'strong',title,'pr-fill');
+    const area = node(root,'textarea');
+    area.setAttribute('aria-label',title);
+    area.value = initial;
+    const bar = node(root,'div',undefined,'pr-row');
+    const size = node(bar,'span','','pr-fill pr-note');
+    area.oninput = () => { size.textContent = area.value.length + ' 字'; };
+    area.oninput();
+    button(bar,'取消',render);
+    button(bar,'保存',async () => {
+      const value = area.value;
+      if (!allowBlank && !value.trim()) { size.textContent = '正文不能为空'; return; }
+      if (await gmPrRun('edit',u => save(u,value))) render();
+    },true);
+    area.focus();
+  }
+  function render() {
+    editing = false;
+    while (root.lastChild !== list) root.lastChild.remove();
+    list.hidden = false;
+    list.replaceChildren();
+    top.replaceChildren();
+    const u = gmPrRead();
+    const flavor = u.flavor || f.flavors[0];
+    const conflicts = new Set(gmPrConflicts(f,u));
+    const mod = f.modules.find(m=>m.id===moduleId);
+    button(top,'← 返回',() => {
+      if (!mod && !preview) { close(); gmUiRenderSettingsPage(); return; }
+      remember(); moduleId=''; preview=false; render();
+    });
+    node(top,'strong',preview ? '发送内容预览' : mod?.name || '提示词','pr-fill');
+    if (!preview && !mod) button(top,'预览',()=>{remember(); preview=true; render();});
+    const flavors = node(list,'div',undefined,'pr-row');
+    for (const key of f.flavors) button(flavors,key,()=>change('flavor',key),key===flavor);
+    node(list,'div',!u.flavor ? '当前试看首个口味，点选后保存口味。' : u.on ? '修改后自动同步到全局世界书。' : '总开关已关，可先编辑，开启后生效。','pr-note');
+    if (preview) {
+      const items = gmPrAssemble(f,u,flavor);
+      if (!items.length) node(list,'div','没有启用的正文。','pr-block');
+      for (const m of items) {
+        const box = node(list,'div',undefined,'pr-block');
+        const where = m.inject.pos==='depth' ? '深度 '+m.inject.depth : '角色定义前';
+        node(box,'strong',m.name+' · '+where+(m.moduleId==='rule' && u.ruleMode==='event' ? ' · 随事件注入' : ''));
+        node(box,'div',m.text,'pr-text');
+      }
+    } else if (!mod) {
+      const sizes = new Map(gmPrAssemble(f,{...u,mods:{}},flavor).map(m=>[m.moduleId,m.text.length]));
+      for (const m of f.modules) {
+        const box=node(list,'div',undefined,'pr-block');
+        const row=node(box,'div',undefined,'pr-row');
+        const off=!!u.mods?.[m.id]?.off;
+        button(row,m.name+' · '+(sizes.get(m.id)||0)+' 字',()=>{remember();moduleId=m.id;render();}).className='pr-fill';
+        button(row,off?'已关':'已开',()=>change('mod',m.id),!off);
+        if (m.sections.some(s=>(!s.flavor||s.flavor===flavor)&&s.segs.some(g=>conflicts.has(g.id)))) node(box,'div','官方有新版','pr-alert');
+        if (m.id==='rule' && !off) {
+          const mode=node(box,'div',undefined,'pr-row');
+          button(mode,'始终注入',()=>change('mode','always'),u.ruleMode!=='event');
+          button(mode,'随事件注入',()=>change('mode','event'),u.ruleMode==='event');
+          node(box,'div','随事件时仅在发出事件正文的轮次附上手册，包括落地中和最后一轮。','pr-note');
+        }
+      }
+    } else if (mod.id==='mine') {
+      node(list,'div',u.mine||'留空时不生成世界书条目。','pr-text');
+      button(list,'编辑我的需求',()=>edit(mod.name,u.mine||'',(v,t)=>{v.mine=t;},true));
+      if (mod.example) button(list,'填入范例',()=>edit(mod.name,mod.example,(v,t)=>{v.mine=t;},true));
+    } else {
+      for (const section of mod.sections) {
+        if (section.flavor && section.flavor!==flavor) continue;
+        if (section.title) node(list,'strong',section.title,'pr-text');
+        for (const seg of section.segs) {
+          if (seg.flavor && seg.flavor!==flavor) continue;
+          const patch=u.segs?.[seg.id]||{};
+          const box=node(list,'div',undefined,'pr-block');
+          const shared=!section.flavor&&!seg.flavor;
+          const status=patch.off?'已关掉':patch.text!==undefined?'我改过':'官方原文';
+          node(box,'div',status+(shared?' · 两口味共用':' · '+flavor),'pr-note');
+          const body=node(box,'div',patch.text??seg.text,'pr-text');
+          if (patch.off) body.style.opacity='.55';
+          const row=node(box,'div',undefined,'pr-row');
+          const update=delta=>change('edit',v=>gmPrEditSegment(v,seg,delta));
+          const start=()=>edit(shared?'编辑共用段落':mod.name,patch.text??seg.text,(v,t)=>gmPrEditSegment(v,seg,{text:t}));
+          button(row,'编辑',start);
+          button(row,patch.off?'开启':'关闭',()=>update({off:!patch.off}));
+          button(row,'＋ 新增',()=>edit('在此段后新增','',(v,t)=>{
+            v.added=[...(v.added||[]),{id:'u_'+Date.now(),after:seg.id,text:t}];
+          }));
+          if (patch.text!==undefined || conflicts.has(seg.id)) {
+            const diff=node(box,'div',undefined,'pr-diff');
+            diff.hidden=true;
+            diff.style.display='none';
+            button(row,conflicts.has(seg.id)?'官方有新版':'看差异',()=>{
+              diff.hidden=!diff.hidden;
+              diff.style.display=diff.hidden?'none':'grid';
+            }).className=conflicts.has(seg.id)?'pr-alert':'';
+            node(diff,'div','我的版本\n'+(patch.text??seg.text),'pr-text');
+            node(diff,'div','官方版本\n'+seg.text,'pr-text');
+            button(row,'恢复官方',async()=>{if(await gmDlgConfirm('恢复后会清除你对这一段的修改。')) await update({restore:true});});
+          }
+          for (const a of u.added||[]) if (a.after===seg.id) {
+            const extra=node(list,'div',undefined,'pr-block');
+            node(extra,'div','我的新增段落'+(shared?' · 两口味共用':''),'pr-note');
+            node(extra,'div',a.text,'pr-text');
+            button(extra,'编辑',()=>edit('编辑新增段落',a.text,(v,t)=>{v.added=v.added.map(x=>x.id===a.id?{...x,text:t}:x);}));
+            button(extra,'删除',async()=>{if(await gmDlgConfirm('删除这段新增内容？')) await change('edit',v=>{v.added=v.added.filter(x=>x.id!==a.id);});});
+          }
+        }
+      }
+    }
+    list.scrollTop=scroll.get(preview?'preview':moduleId)||0;
+  }
+  render();
+}
+if (typeof gmEvExpose==='function') gmEvExpose('gmPrOpen',gmPrOpen);
+
 // v0.46.0：引擎协议块（执行层，模型无关 —— 用户 2026-11-19 定调）
 //   为什么单独一块：协议里的字段名/键名/窗口轮数是引擎解析的输入，
 //   以前放在世界书（文本）里、引擎在插件（解析）里 → 改了一边忘了另一边就会错配
@@ -18295,41 +18702,23 @@ const GM_PROTO_DEF = [
   'GM笔记｜[1~3句：简述本轮事件调度或空轮推进，禁写后续与底牌（防剧透）。彩蛋、变形等也可写在这里。]',
   'NOW｜[场景＋时间/地点/天气锚点；无写 —]',
   'CAL｜[节日/生日＋倒计时＋埋线；无写 —]',
-  'NEXT｜[1. … 2. …（1~4条NPC接下来的行动计划，至少1条为自身工作/生活，禁写PC计划）]',
-  '落地｜[无事件 / 落地中 / 已落地 / 受阻未落；若被推送带有“一次性”标签的事件，抽到那轮在本行末加【触发一次性事件】]',
+  'NEXT｜[1. … 2. …（1~4条NPC后续动向，至少1条属自身生活/工作，禁写PC计划）]',
+  '落地｜[无事件 / 落地中 / 已落地 / 受阻未落；抽到一次性事件当轮在行末加【触发一次性事件】]',
   '</mise-en-scene>',
   '',
   '<GM变量>',
   '{"世界":{"日期":"YYYY-M-D"},"GM调度":{"暗线_更新":{"线名":{"状态":"留痕"}}}}',
   '</GM变量>',
-  '（日期与暗线写在同一个 <GM变量> 块内，禁分两块；没有在册暗线时只留 世界.日期。）',
   '',
-  '▍二、GM变量规范（纯 JSON：禁注释/尾逗号/代码块）',
-  '- GM变量包含暗线。新开线写全 线名+五字段：{"新线名":{"真相":"…","表象":"…","线头":"无","状态":"潜伏","引爆":"…"}}。',
-  '  真相是 GM 知道的实情，表象是台前看到的样子，线头是最近一处已露出的客观痕迹。',
-  '  「引爆」写“爆出来是什么＋最可能的失衡来源”，且至少含一条不依赖 PC 配合的路径。',
-  '- 每轮先对「在册暗线」逐条回执，对照该线的「引爆」条件和本轮剧情，写出核对后的当前状态。',
-  '  {"GM调度":{"暗线_更新":{"线名":{"状态":"留痕"}}}}。',
-  '  本轮无进展就沿用原值，状态以你写出的为准。没有在册暗线则省略 GM调度。',
-  '- 无变化时只写 `状态` 一个字段；真相/表象/线头/引爆 不要重复输出。',
-  '- 线名必须与在册名称逐字一致（不一致会被判定为新线）。',
-  '- 有实质变化的线直接用变化版代替回执：{"线名":{"线头":"…","状态":"裂缝"}}；一轮最多升降一档。',
-  '- 暗线被引爆/完结那轮，在 GM调度 下写 {"暗线_删除":["线名"]}；引爆后若转入新阶段可不删，',
-  '  改用 暗线_更新 刷新真相/表象并回落状态。',
-  '- 接口约束：状态四选一（潜伏 / 留痕 / 裂缝 / 临界）；名称 ≤6 字 ；在册上限 3 条，已满时需开新线时，先删除一条或进行合并。',
-  '- 世界.日期 每轮必写。',
+  '▍二、GM变量规范（单块纯 JSON，禁注释/尾逗号/分拆多块；世界.日期 每轮必写；无在册暗线且不开新线时省略 GM调度）',
+  '- 接口约束：在册上限 3 条（满额开新线须先删或合并）；线名 ≤6 字且须与在册逐字一致；状态四选一（潜伏 / 留痕 / 裂缝 / 临界），单轮最多升降一档。',
+  '- 新开线（写全五字段）：{"暗线_更新":{"新线名":{"真相":"…","表象":"…","线头":"无","状态":"潜伏","引爆":"爆出内容＋客观失衡源（须含≥1条不依赖PC配合的路径）"}}}',
+  '- 常态回执：无实质变化仅回执状态 {"线名":{"状态":"原值"}}（省去其余四字段）；有进展则一并更新变化字段 {"线名":{"线头":"…","状态":"裂缝"}}。',
+  '- 完结与转段：彻底完结写 {"暗线_删除":["线名"]}；若转入新拉扯可不删，刷新真相/表象并回落状态。',
   '',
-  '▍三、事件落地',
-  '- 落地判据：① 正文中保留一处可供用户回顾时辨认原事件的内容，避免假落地；② 优先级：用户OOC ＞ 世界书硬主线',
-  '  ＞ 角色重要节点/生日 ＞ 本轮事件 ＞ 普通节日。',
-  '  额外：临界暗线与本轮事件同时出现时，若事件内容合适，二者可合流；',
-  '  无法合流时，临界暗线先行，事件变形或后移。',
-  '- 用窗口轮数辅助叙事呼吸节奏：优先让叙事节奏真实合理，在此基础上落地事件，落不了可考虑变形；确实受阻就写「受阻未落」',
-  '  并在 GM笔记 说明，不要静默跳过。',
-  '',
-  '▍四、[char] 槽位绑定',
-  '- `[char]` 及卡名、群名、组织名均为待绑定槽位，不直接作为主体原样出现在正文中。',
-  '- 单人卡默认绑定核心角色；多人/大世界卡按在场情况与动机选 1~N 名具体 NPC 填入（前因后果可拆分）。选角优先级：在场且是互动焦点 ＞ 在场的重要角色 ＞ 不在场的核心角色 ＞ 设定内其他角色。',
+  '▍三、调度优先级与槽位绑定',
+  '- 冲突裁定序：用户OOC ＞ 世界书硬主线 ＞ 角色重要节点/生日 ＞ 临界暗线（可与事件合流；难合流则暗线先行、事件变形或落地窗口内顺延） ＞ 本轮事件 ＞ 普通节日。',
+  '- 槽位绑定：事件中的 `[char]`/群名/组织名均为待替换槽位，禁原样入文。单人卡绑核心角色；多人/世界卡按「在场焦点 ＞ 在场重要角色 ＞ 不在场核心角色 ＞ 其他角色」选 1~N 名具体NPC填入（前因后果可跨人拆分）。',
 ].join('\n');
 
 function gmProtoStore() {
@@ -21852,17 +22241,19 @@ async function runDispatch(genType) {
     }
 
     // 渲染 + 注入（hol 传给调度台渲染日程段）
+    const dispatchMeta = {};
     const text = gmRenderDispatch(r.pick, {
       ...state, why: r.why, actor: r.actor, pool: r.pool, hol: hol,
       dateBad: _dateBad, lunMiss: _lunMiss, lunOff: _lunOff,
       // ★ v0.87.0：推进方总开关（undefined / true = 开，只有显式 false 才关）
       pushOn: !(调度 && 调度.推进开关 === false),
-    });
+    }, { dispatchMeta });
     /* ★ v0.79.6：留一份「上一轮实际注入的完整文本」。
        用途只有一个：续写（type=continue）时逐字重放 —— 那是唯一不重新抽签、
        却必须保证调度台还在的场景（详见 gmReinjectForContinue）。 */
     try { globalThis.__gmLastDispatchText = text; } catch (eLT) {}
-    injectDispatch(text);
+    globalThis.__gmPrHasEvent = dispatchMeta.hasEvent;
+    if (injectDispatch(text)) gmPrSendRule(globalThis.__gmPrHasEvent);
     /* ★ v0.90.0：悬浮球事件两态（抽中强闪 / 占用期间常亮）。只传本轮 pick；后续轮 pick=null。 */
     try { if (typeof gmOrbEventState === 'function') { gmOrbEventState(r.pick); } } catch (eOrb) {}
     /* ★ v0.93.0：depth0 只在「刚抽到」那轮提示；空轮撤掉，避免持久注入变成假消息。 */
@@ -21917,6 +22308,7 @@ async function gmReinjectForContinue() {
     let text = '';
     try { text = String(globalThis.__gmLastDispatchText || ''); } catch (e0) {}
     let from = '内存·上一轮';
+    let replayEvent = !!text && !!globalThis.__gmPrHasEvent;
     if (!text) {
       try {
         const chat = gmReadChat() || [];
@@ -21928,8 +22320,10 @@ async function gmReinjectForContinue() {
           if (t && t.事件) { turn = t; break; }
         }
         if (turn) {
-          text = gmRenderDispatch(turn.事件, { why: turn.来源 || '', actor: null, pool: null, hol: null });
+          const meta = {};
+          text = gmRenderDispatch(turn.事件, { why: turn.来源 || '', actor: null, pool: null, hol: null }, { dispatchMeta: meta });
           from = '末楼快照';
+          replayEvent = meta.hasEvent;
         }
       } catch (eR) { console.warn('[GM引擎][续写] 从快照重建失败：', eR); }
     }
@@ -21938,6 +22332,7 @@ async function gmReinjectForContinue() {
       return false;
     }
     const ok = injectDispatch(text);
+    if (ok && typeof gmPrSendRule === 'function') gmPrSendRule(replayEvent);
     try {
       if (typeof gmProtoOn === 'function' && gmProtoOn() && typeof injectProtocol === 'function') {
         injectProtocol(gmProtoEffText());
@@ -21995,6 +22390,8 @@ let __gmChatTimer = null;
 try {
   if (typeof tavern_events !== 'undefined' && tavern_events.CHAT_CHANGED) {
     eventOn(tavern_events.CHAT_CHANGED, function (chatFileName) {
+      gmPrClearRule();
+      globalThis.__gmPrHasEvent = false;
       if (__gmChatTimer) clearTimeout(__gmChatTimer);
       // 150ms 防抖：等 ST 把新聊天的变量层换好再读，避免读到上一份
       __gmChatTimer = setTimeout(async function () {
@@ -22048,6 +22445,7 @@ try {
       const _t = String(type || '');
       console.log('[GM引擎][探针] GENERATION_STARTED 触发 type=' + _t + '｜dryRun=' + String(dryRun));
       if (dryRun === true) return;   // 跳过试组装（提示词管理器刷新时的空跑）
+      gmPrClearRule();
       // ★ v0.38.4：下面三种不是「一轮剧情」，一律不碰调度台：
       //   quiet       = 别的功能/插件的后台静默生成 → 不该抽签，更不该消费手动注入
       //   impersonate = AI 代写玩家的发言 → 不产生 AI 楼层，吃掉注入就等于事件凭空消失
@@ -22087,8 +22485,10 @@ try {
        __gmTurnPick / depth0 提示会残留到下一轮（徽标显示“生成中”、提示还在）。
        这里清干净；没有这个事件名的旧版就静默跳过。 */
     try {
+      if (tavern_events.GENERATION_ENDED) eventOn(tavern_events.GENERATION_ENDED, gmPrClearRule);
       if (tavern_events.GENERATION_STOPPED) {
         eventOn(tavern_events.GENERATION_STOPPED, function () {
+          gmPrClearRule();
           try { globalThis.__gmTurnPick = null; globalThis.__gmTurnWhy = ''; } catch (e0) {}
           try { clearAnchor(); } catch (e1) {}
           try { if (typeof gmBadgeRefresh === 'function') { gmBadgeRefresh(); } } catch (e2) {}
@@ -23207,4 +23607,5 @@ function gmSelfCheckDeps() {
 }
 try {
   setTimeout(function () { try { gmSelfCheckDeps(); } catch (e) { gmErr('gmSelfCheckDeps', e); } }, 0);
+  gmPrRun('boot');
 } catch (e) {}
