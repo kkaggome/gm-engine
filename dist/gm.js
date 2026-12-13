@@ -534,7 +534,7 @@
         保留不动：暂停态的高亮色（琥珀 / --warn）仍是「状态」语义 —— 状态用颜色表达，动作用图标表达。
 
 */
-const GM_ENGINE_VERSION = '0.99.0';
+const GM_ENGINE_VERSION = '0.99.1';
 console.log('[GM引擎] GM 调度引擎 v' + GM_ENGINE_VERSION + ' 加载');
 
 /* ══════════ ⓪ 环形错误缓冲（v0.75.3 · review 建议④）══════════
@@ -12482,7 +12482,7 @@ function gmSelfCheckHtml(tree, db) {
   try {
     const p = globalThis.__gmTurnPick;
     out.push('本轮暂存：' + (p && (p.id || p.t) ? ('有（' + gmP1Esc(p.id || '?') + '）') : '无')
-      + '｜depth0提示：' + (globalThis.__gmAnchorOn ? '已注入' : '无'));
+      );
   } catch (eP) {}
   /* ★ v0.97.3：上一次下拉弹层的现场尺寸 —— 专门用来定位「下拉只显示一条窄条」。
      手机看不到控制台时，点开任意下拉，再回这一页读这一行即可。 */
@@ -18692,7 +18692,7 @@ const GM_DARK_OFF_LINE = '【系统设置：暗线模块已关闭】本轮起不
   + '请无视世界书、事件基调与任何模板里“记入 / 开启 / 推进 / 保留暗线”的要求。'
   + '<GM变量> 只写 世界.日期。已发生的伏笔留在正文自然演化即可，不必收束成线。';
 const GM_PROTO_INJECT_ID = 'gm_protocol';
-const GM_PROTO_DEPTH = 2;
+const GM_PROTO_DEPTH = 0;   // ★ 2026-12-14：与调度台统一为 0（原 2）
 
 const GM_PROTO_DEF = [
   '【引擎协议·必读】本轮记账与落地指引，每轮生效。',
@@ -19176,7 +19176,7 @@ function gmTplRenderPage() {
       + '<div class="note" style="color:var(--dim);font-size:10.5px;margin:4px 0 2px">'
       + '这两块决定「模型怎么回写」和「它每轮看到什么」，影响<b>所有聊天</b>。改之前建议先用「预览」看一眼效果。</div>'
       + (typeof gmProtoCardHtml === 'function' ? gmProtoCardHtml() : '')
-      + (typeof gmAnchorCardHtml === 'function' ? gmAnchorCardHtml() : '')
+      /* 2026-12-14：锚定注入已停用，编辑卡片一并摘掉 */
       + '<div class="ct foldhead" data-f="tpl_doc" data-gm-click="gmP1ToggleFold" data-gm-a0="@this" style="cursor:pointer;user-select:none;margin-top:10px">'
       + '<span class="ar">' + (_docOpen ? '▾' : '▸') + '</span> <span class="ft-label">调度台文案</span>'
       + '<span class="note">改完点别处（失焦）即保存 · 点标题收起</span></div>'
@@ -21656,8 +21656,10 @@ async function applyModelPatch(messageId) {
 // IN_CHAT = 1（ST extension_prompt_types），depth 越小越靠后
 const IN_CHAT = 1;
 const INJECT_KEY = 'gm_dispatch';
-// 调度台 depth：放得靠后（模型最后读到）。世界书调度中心原本在 depth4。
-const INJECT_DEPTH = 4;
+/* ★ 2026-12-14（泠泠定）：统一改成 depth 0。
+      理由：depth 4/2 会插进聊天记录中间、打断上下文；而新世界书注入、其它插件基本都用 depth 0，放一起不违和。
+      协议块（GM_PROTO_DEPTH）同步改成 0。 */
+const INJECT_DEPTH = 0;
 
 /* ★ v0.93.0（用户 2026-12-04 定）：depth 0 的「抽中提示」——
    只在刚刚抽到事件的那一轮注入一句，纯引导、不催促；空轮/暂停/切聊天/续写必须撤掉。
@@ -21706,27 +21708,11 @@ function gmAnchorSaveFromUi() {
     return gmAnchorSave(ta ? ta.value : '');
   } catch (e) { console.warn('[GM引擎][锚定] 读取输入框失败：', e); return false; }
 }
+/* ★ 2026-12-14（泠泠定）：**停用**。
+   原因：调度台自己已经挪到 depth 0，且协议块也在 depth 0 —— 那句「本轮存在待处理随机事件」成了冗余，
+   多一条注入只会挤占注意力。保留函数签名与 GM_ANCHOR_INJECT_ID（撤注入的清理仍需要它）。 */
 function injectAnchor() {
-  const th = (typeof TavernHelper !== 'undefined' && TavernHelper) ? TavernHelper : null;
-  if (!th || typeof th.injectPrompts !== 'function') {
-    console.warn('[GM引擎][锚定] 找不到 TavernHelper.injectPrompts，无法注入 depth0 提示');
-    return false;
-  }
-  try {
-    th.injectPrompts([{
-      id: GM_ANCHOR_INJECT_ID,
-      position: 'in_chat',
-      depth: GM_ANCHOR_DEPTH,
-      role: 'system',
-      content: gmAnchorText(),
-    }], { once: false });
-    try { globalThis.__gmAnchorOn = true; } catch (eA) {}
-    console.log('[GM引擎][锚定] 抽中 → depth0 已注入');
-    return true;
-  } catch (e) {
-    console.warn('[GM引擎][锚定] depth0 提示注入失败：', e);
-    return false;
-  }
+  return false;
 }
 function clearAnchor() {
   try {
