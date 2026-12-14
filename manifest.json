@@ -2,9 +2,20 @@
   "schema": 1,
   "latest": {
     "stable": "0.99.2",
-    "beta": "0.99.6"
+    "beta": "0.99.8"
   },
   "versions": [
+    {
+      "version": "0.99.8",
+      "date": "2026-12-14",
+      "file": "dist/gm.js",
+      "sha256": "b32aec9e70eaad891384db9bab64ee6ff8b52fb18dbf1b32d2dbab47eef112c2",
+      "size": 1574594,
+      "notes": [
+        "面板「加事件」的默认冷却从 20 改为 60 轮，和独立事件编辑器的新建默认一致。"
+      ],
+      "minLoader": 1
+    },
     {
       "version": "0.99.6",
       "date": "2026-12-14",
