@@ -534,7 +534,7 @@
         保留不动：暂停态的高亮色（琥珀 / --warn）仍是「状态」语义 —— 状态用颜色表达，动作用图标表达。
 
 */
-const GM_ENGINE_VERSION = '0.99.5';
+const GM_ENGINE_VERSION = '0.99.6';
 console.log('[GM引擎] GM 调度引擎 v' + GM_ENGINE_VERSION + ' 加载');
 
 /* ══════════ ⓪ 环形错误缓冲（v0.75.3 · review 建议④）══════════
@@ -5328,8 +5328,8 @@ const TPL_DEF = {
   act_line: '▍推进方向：{推进方}',
 
   // ★ v0.70.1：去掉「SEEN 写 {ID}」——同一个过时字段，这里也有一份。
-  oc_line: '落地中（剩 {剩余} 轮｜依前文《GM 规则手册》保核推进）：{事件}',
-  oc_last: '★ 窗口收官轮（最后期限）：若此前已兑现，本轮顺势写余波与反应，不重复凑数。若仍未兑现，本轮须调用变形工具箱完成具体落点并产出场上实质变化；仅在穷尽换壳/改道仍与硬设定死锁时，方允许标「受阻未落」（须在 GM笔记 具体指明死锁条件，不得无故跳过）。',
+  oc_line: '事件推送中（含本轮还剩 {剩余} 轮｜依前文《GM 规则手册》保核推进）：{事件}',
+  oc_last: '★ 最终轮提醒：本轮为窗口收官轮。若此前已兑现，本轮顺势写余波与反应，不重复凑数。若仍未兑现，本轮须调用变形工具箱完成具体落点并产出场上实质变化；仅在穷尽换壳/改道仍与硬设定死锁时，方允许标「受阻未落」（须在 GM笔记 具体指明死锁条件，不得无故跳过）。',
   oc_mid: '排期核对（窗口进行中）：若前轮已兑现，本轮顺延余波并将落地标为「已落地」；若尚未兑现，本轮须实质推进铺垫或尝试变形落地，不得原地空转拖延。',
   ev_empty: '（无外部事件）由剧情逻辑、暗线或时间跳跃驱动。',
   // ★ v0.70.6：平缓余韵期（刚落地高冲击事件后，自动停抽 N 轮）
@@ -6188,7 +6188,7 @@ function gmDlgPrompt(title, def, opts) {
   const o = opts || {};
   return gmDlg({ title: title, input: { value: def || '', placeholder: o.placeholder || '', multiline: o.multiline === true }, ok: o.ok || '确定', cancel: o.cancel || '取消' });
 }
-const GM_HISTORY = [{"version":"0.99.5","date":"","notes":["设置 → 内容更新可分别选择事件库和提示词的更新方式。首次建立比较依据，日后按字段或段落核对差异，支持保留、采用、待定和撤销。","事件正文修改后保留原 ID。导入时遇到同 ID 不同正文或所属池冲突会停止并提示，避免混入重复事件。","提示词支持单独锁定模块。新版调整结构时，失去原位置的自定义段落可在审阅页查看。"]},{"version":"0.99.3","date":"2026-12-14","notes":["设置页新增「记账与显示」。预设或角色卡已有场景信息、后续动向时，可分别关闭 NOW 和 NEXT。历史楼层与保存的协议原稿不变。","首次点击「安装并同步」可安装命运骰台 StateLink、隐藏 GM 变量、清理旧笔记三条全局正则。此后随引擎同步，可暂停或撤销上次正则改动。","已有其他皮肤、手动停用或修改过的规则会保留。重新打开聊天可刷新已显示的楼层。"]},{"version":"0.99.2","date":"2026-12-14","notes":["引擎现在会自己维护一本叫「GM引擎·自动」的世界书：规则类内容放在角色定义之前，聊天里只留调度台和输出格式。开启前请先关掉旧的 GM 世界书，否则同一套规则会发送两遍。","事件提示改成了指引式（会提醒「按前面的规则手册执行」），事件内容本身没有变。","三种轮次（本轮事件 / 落地中 / 空轮余韵）的提醒文案重写了，指向更明确。"]},{"version":"0.99.1","date":"2026-12-14","notes":["协议块与调度台统一改到注入深度 0（以前分别是 2 和 4），不再插进聊天记录中间打断上下文。","去掉了抽到事件时那句额外提醒（调度台自己已经在深度 0，重复了）。"]},{"version":"0.99.0","date":"2026-12-14","notes":["设置页新增「提示词」，默认关闭。开启前请先关闭旧 GM 世界书，避免重复发送。","可按段编辑、对照官方新版、恢复原文、添加自己的段落，或在「我的需求」里填入范例。选择口味后可预览。","两种口味的暗线和规则手册都放在深度 0。手册默认始终注入，也可选择随事件注入，抽中、落地中和最后一轮有事件正文时才发送。暗线和手册都可以单独关闭。"]},{"version":"0.97.16","date":"2026-12-13","notes":["设置页新增「版本与更新」：可以随时手动检查新版本。"]},{"version":"0.97.15","date":"2026-12-13","notes":["首个自动更新版本：以后有新版会在这里提示，点「现在更新」即可，不用再手动导入。"]}];
+const GM_HISTORY = [{"version":"0.99.6","date":"","notes":["设置 → GM 引擎新增「按需发送 GM 规则手册」，默认常驻。按需模式下空轮和余韵期省去手册，可能影响缓存命中。","继续生成沿用同一楼的事件，刷新后不再跳过空轮找旧事件。","共用调度台明确剩余轮数包含本轮，最后一轮单独提醒收官。"]},{"version":"0.99.5","date":"2026-12-14","notes":["设置 → 内容更新可分别选择事件库和提示词的更新方式。首次建立比较依据，日后按字段或段落核对差异，支持保留、采用、待定和撤销。","事件正文修改后保留原 ID。导入时遇到同 ID 不同正文或所属池冲突会停止并提示，避免混入重复事件。","提示词支持单独锁定模块。新版调整结构时，失去原位置的自定义段落可在审阅页查看。"]},{"version":"0.99.3","date":"2026-12-14","notes":["设置页新增「记账与显示」。预设或角色卡已有场景信息、后续动向时，可分别关闭 NOW 和 NEXT。历史楼层与保存的协议原稿不变。","首次点击「安装并同步」可安装命运骰台 StateLink、隐藏 GM 变量、清理旧笔记三条全局正则。此后随引擎同步，可暂停或撤销上次正则改动。","已有其他皮肤、手动停用或修改过的规则会保留。重新打开聊天可刷新已显示的楼层。"]},{"version":"0.99.2","date":"2026-12-14","notes":["引擎现在会自己维护一本叫「GM引擎·自动」的世界书：规则类内容放在角色定义之前，聊天里只留调度台和输出格式。开启前请先关掉旧的 GM 世界书，否则同一套规则会发送两遍。","事件提示改成了指引式（会提醒「按前面的规则手册执行」），事件内容本身没有变。","三种轮次（本轮事件 / 落地中 / 空轮余韵）的提醒文案重写了，指向更明确。"]},{"version":"0.99.1","date":"2026-12-14","notes":["协议块与调度台统一改到注入深度 0（以前分别是 2 和 4），不再插进聊天记录中间打断上下文。","去掉了抽到事件时那句额外提醒（调度台自己已经在深度 0，重复了）。"]},{"version":"0.99.0","date":"2026-12-14","notes":["设置页新增「提示词」，默认关闭。开启前请先关闭旧 GM 世界书，避免重复发送。","可按段编辑、对照官方新版、恢复原文、添加自己的段落，或在「我的需求」里填入范例。选择口味后可预览。","两种口味的暗线和规则手册都放在深度 0。手册默认始终注入，也可选择随事件注入，抽中、落地中和最后一轮有事件正文时才发送。暗线和手册都可以单独关闭。"]},{"version":"0.97.16","date":"2026-12-13","notes":["设置页新增「版本与更新」：可以随时手动检查新版本。"]},{"version":"0.97.15","date":"2026-12-13","notes":["首个自动更新版本：以后有新版会在这里提示，点「现在更新」即可，不用再手动导入。"]}];
 // 用面板所在文档的顶层对话框。关闭后保留原页、折叠状态和滚动位置。
 function gmUiHistory() {
   const { doc, panel } = gmUiEnsurePanel();
@@ -6795,7 +6795,11 @@ function gmUiRenderSettingsPage() {
     + '关掉后：不抽签、不注入调度台、不写暗线、不后台补货（不花钱）。上一轮留下的注入和协议块会自动撤掉。'
     + '<br>（只是想临时停一轮抽签的话，用第一页右上角的 ⏸，那个只影响当前聊天。）'
     + '<br>格式要求（写 GM 笔记/变量）现在由插件的协议块承担 → 关掉它一起停；'
-    + '<b>除非</b>你的世界书里还留着【GM 输出格式】条目并启用着，那条归世界书管、脚本关不掉。</div>', true);
+    + '<b>除非</b>你的世界书里还留着【GM 输出格式】条目并启用着，那条归世界书管、脚本关不掉。</div>'
+    + '<label class="ck" style="margin:8px 0"><input id="gmplug-rule-demand" type="checkbox"'
+    + (g.gm_rule_on_demand ? ' checked' : '') + '> 按需发送 GM 规则手册</label>'
+    + '<div class="note">默认常驻，有利于缓存和空轮叙事发挥。开启后只在新事件、推送中及对应续写发送。空轮和余韵期可减少输入 Token，缓存命中率可能下降，费用未必更低。仅影响引擎自动世界书，暗线规则独立。</div>'
+    + (globalThis.__gmMounted?.ruleFilter ? '' : '<div class="note">当前环境未挂载按需过滤，仍按常驻发送。</div>'), true);
   // ★ v0.73.2：平缓余韵期已搬到**第一页**「屏蔽标签」上方（它是抽签行为，和概率/暂停同类）。
   //   设置页不再重复出现，避免「单独放一页像是什么重要功能」的误解。
   // ①b 当前配置一览 → v0.64.0 搬到第一页（自检上面），此处不再渲染，见 gmUiConfigCardHtml()
@@ -6919,6 +6923,16 @@ function gmUiRenderSettingsPage() {
 
   // 绑定
   const ek = d.getElementById('gmplug-engineon');
+  const demand = d.getElementById('gmplug-rule-demand');
+  if (demand) demand.onchange = async () => {
+    demand.disabled = true;
+    try {
+      await gmGlobWrite({gm_rule_on_demand:demand.checked});
+      if (gmGlobRead().gm_rule_on_demand !== demand.checked) throw Error();
+      gmUiStatus('手册设置已保存，下次生成生效');
+    } catch (_) { demand.checked = !demand.checked; gmUiStatus('手册设置保存失败'); }
+    finally { demand.disabled = false; }
+  };
   if (ek) ek.onchange = () => { gmUiSetEngineOn(ek.checked); };
   d.querySelectorAll('[data-nav-pick]').forEach(function (b) {
     b.onclick = function () { gmUiSetNavPos(b.getAttribute('data-nav-pick')); };
@@ -18606,6 +18620,21 @@ function gmPrRun(action, id) {
   return gmPrQueue;
 }
 
+// 酒馆在合并各来源前传入本次加载的全局条目。只移除自动书自己的手册。
+function gmPrFilterRule({globalLore} = {}) {
+  try {
+    if (globalThis.__gmRuleNeeded !== false || !Array.isArray(globalLore)) return;
+    const g = gmGlobRead();
+    if (!g.gm_rule_on_demand || !g.gm_prompts?.on) return;
+    const m = gmPrFactory().modules.find(x=>x.id==='rule');
+    if (!m) return;
+    for (let i=globalLore.length-1;i>=0;i--) {
+      const e=globalLore[i];
+      if (e?.world===GM_PR_BOOK && e.comment===m.name+GM_PR_SUFFIX) globalLore.splice(i,1);
+    }
+  } catch(e) { console.warn('[GM引擎] 手册判定失败，保留常驻',e); }
+}
+
 // 用 DOM 文本节点呈现用户输入和官方正文，保留换行、宏及标签。
 function gmPrEditSegment(u, seg, change) {
   u.segs = { ...u.segs };
@@ -22679,6 +22708,13 @@ async function gmWriteTurnSnapshot(messageId, genType) {
       世界: gmClone(tree.世界 || {}) || {},
       时刻: Date.now(),
     };
+    const replay = globalThis.__gmRuleReplay;
+    if (replay && typeof replay.hasEvent === 'boolean') {
+      turn.手册事件 = replay.hasEvent;
+      if (replay.ongoing) turn.推送占用 = replay.ongoing;
+      replay.time = turn.时刻;
+      replay.id = messageId;
+    }
     const ok = await gmWriteTurn(messageId, turn);
     // 回读验证（楼层变量不会被酒馆重建，但仍确认一次）
     const back = (function () {
@@ -23048,17 +23084,23 @@ async function runDispatch(genType) {
     }
 
     // 渲染 + 注入（hol 传给调度台渲染日程段）
+    const dispatchMeta = {};
     const text = gmRenderDispatch(r.pick, {
       ...state, why: r.why, actor: r.actor, pool: r.pool, hol: hol,
       dateBad: _dateBad, lunMiss: _lunMiss, lunOff: _lunOff,
       // ★ v0.87.0：推进方总开关（undefined / true = 开，只有显式 false 才关）
       pushOn: !(调度 && 调度.推进开关 === false),
-    });
+    }, { dispatchMeta });
     /* ★ v0.79.6：留一份「上一轮实际注入的完整文本」。
        用途只有一个：续写（type=continue）时逐字重放 —— 那是唯一不重新抽签、
        却必须保证调度台还在的场景（详见 gmReinjectForContinue）。 */
     try { globalThis.__gmLastDispatchText = text; } catch (eLT) {}
-    injectDispatch(text);
+    const delivered = injectDispatch(text);
+    globalThis.__gmRuleNeeded = delivered ? dispatchMeta.hasEvent : undefined;
+    globalThis.__gmRuleReplay = {
+      hasEvent: globalThis.__gmRuleNeeded,
+      ongoing: !r.pick && dispatchMeta.hasEvent ? gmClone(state.占用) : null
+    };
     /* ★ v0.90.0：悬浮球事件两态（抽中强闪 / 占用期间常亮）。只传本轮 pick；后续轮 pick=null。 */
     try { if (typeof gmOrbEventState === 'function') { gmOrbEventState(r.pick); } } catch (eOrb) {}
     /* ★ v0.93.0：depth0 只在「刚抽到」那轮提示；空轮撤掉，避免持久注入变成假消息。 */
@@ -23113,27 +23155,38 @@ async function gmReinjectForContinue() {
     let text = '';
     try { text = String(globalThis.__gmLastDispatchText || ''); } catch (e0) {}
     let from = '内存·上一轮';
-    if (!text) {
-      try {
-        const chat = gmReadChat() || [];
-        let turn = null;
-        for (let i = chat.length - 1; i >= 0; i--) {
-          const m = chat[i];
-          if (!m || gmIsSysMsg(m) || gmIsUserMsg(m)) { continue; }
-          const t = gmMsgTurn(m);
-          if (t && t.事件) { turn = t; break; }
-        }
-        if (turn) {
-          text = gmRenderDispatch(turn.事件, { why: turn.来源 || '', actor: null, pool: null, hol: null });
-          from = '末楼快照';
-        }
-      } catch (eR) { console.warn('[GM引擎][续写] 从快照重建失败：', eR); }
+    const saved = globalThis.__gmRuleReplay;
+    let turn = null, last = null;
+    try {
+      const chat = gmReadChat() || [];
+      for (let i = chat.length - 1; i >= 0; i--) {
+        const m = chat[i];
+        if (!m || gmIsSysMsg(m)) continue;
+        last = m;
+        if (!gmIsUserMsg(m)) turn = gmMsgTurn(m);
+        break; // 只认续写这一楼，不能跳过空轮去找更早的事件。
+      }
+    } catch (eR) { console.warn('[GM引擎][续写] 读取末楼失败', eR); }
+    if (saved && (saved.id !== last?.message_id || saved.time !== turn?.时刻)) text = '';
+    if (text) globalThis.__gmRuleNeeded = saved?.hasEvent;
+    else {
+      globalThis.__gmLastDispatchText = '';
+      const meta = {};
+      if (turn && (turn.事件 || turn.推送占用)) {
+        text = gmRenderDispatch(turn.事件, { why: turn.来源 || '', actor: null, pool: null, hol: null,
+          占用: turn.推送占用 }, {dispatchMeta:meta});
+        from = '末楼快照';
+      }
+      globalThis.__gmRuleNeeded = meta.hasEvent ?? turn?.手册事件;
+      globalThis.__gmRuleReplay = {hasEvent:globalThis.__gmRuleNeeded,ongoing:turn?.推送占用};
     }
     if (!text) {
+      if(typeof _th.uninjectPrompts==='function') _th.uninjectPrompts([INJECT_KEY, GM_PROTO_INJECT_ID]);
       console.log('[GM引擎][续写] 内存无文本、末楼也无快照 → 不注入（避免塞错内容）');
       return false;
     }
     const ok = injectDispatch(text);
+    if (!ok) globalThis.__gmRuleNeeded = undefined;
     try {
       if (typeof gmProtoOn === 'function' && gmProtoOn() && typeof injectProtocol === 'function') {
         injectProtocol(gmProtoEffText());
@@ -23209,6 +23262,7 @@ try {
             console.log('[GM引擎][切聊天] 已撤掉上一个聊天的调度台/协议/depth0提示注入');
           }
         } catch (eU0) { console.warn('[GM引擎][切聊天] 撤注入失败（不影响状态）：', eU0); }
+        globalThis.__gmRuleReplay = globalThis.__gmRuleNeeded = undefined;
         try { globalThis.__gmLastDispatchText = ''; } catch (eU1) {}
         /* ★ v0.89.0：切聊天后徽标也要按新聊天重画（否则还挂着上一个聊天的“本轮事件”）。 */
         try { if (typeof gmBadgeRefresh === 'function') { gmBadgeRefresh(); } } catch (eUB) {}
@@ -23244,6 +23298,11 @@ try {
       const _t = String(type || '');
       console.log('[GM引擎][探针] GENERATION_STARTED 触发 type=' + _t + '｜dryRun=' + String(dryRun));
       if (dryRun === true) return;   // 跳过试组装（提示词管理器刷新时的空跑）
+      globalThis.__gmRuleNeeded = (_t === 'quiet' || _t === 'impersonate') ? false : undefined;
+      if (!['quiet','impersonate','continue'].includes(_t)) {
+        globalThis.__gmRuleReplay = undefined;
+        globalThis.__gmLastDispatchText = '';
+      }
       // ★ v0.38.4：下面三种不是「一轮剧情」，一律不碰调度台：
       //   quiet       = 别的功能/插件的后台静默生成 → 不该抽签，更不该消费手动注入
       //   impersonate = AI 代写玩家的发言 → 不产生 AI 楼层，吃掉注入就等于事件凭空消失
@@ -23278,6 +23337,12 @@ try {
       await runDispatch(_t);
     });
     gmMarkMounted('gen');
+    try {
+      if (tavern_events.WORLDINFO_ENTRIES_LOADED) {
+        eventOn(tavern_events.WORLDINFO_ENTRIES_LOADED, gmPrFilterRule);
+        gmMarkMounted('ruleFilter');
+      }
+    } catch (e) { console.warn('[GM引擎] 当前环境无法按需过滤，保留常驻手册',e); }
     console.log('[GM引擎] ✅ 已挂载 GENERATION_STARTED（抽签 + 注入）');
     /* ★ v0.94.1：用户点「停止生成」时 MESSAGE_RECEIVED 不会触发 →
        __gmTurnPick / depth0 提示会残留到下一轮（徽标显示“生成中”、提示还在）。
@@ -23285,6 +23350,8 @@ try {
     try {
       if (tavern_events.GENERATION_STOPPED) {
         eventOn(tavern_events.GENERATION_STOPPED, function () {
+          globalThis.__gmRuleNeeded = globalThis.__gmRuleReplay = undefined;
+          globalThis.__gmLastDispatchText = '';
           try { globalThis.__gmTurnPick = null; globalThis.__gmTurnWhy = ''; } catch (e0) {}
           try { clearAnchor(); } catch (e1) {}
           try { if (typeof gmBadgeRefresh === 'function') { gmBadgeRefresh(); } } catch (e2) {}
