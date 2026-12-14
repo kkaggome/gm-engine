@@ -534,7 +534,7 @@
         保留不动：暂停态的高亮色（琥珀 / --warn）仍是「状态」语义 —— 状态用颜色表达，动作用图标表达。
 
 */
-const GM_ENGINE_VERSION = '0.99.2';
+const GM_ENGINE_VERSION = '0.99.3';
 console.log('[GM引擎] GM 调度引擎 v' + GM_ENGINE_VERSION + ' 加载');
 
 /* ══════════ ⓪ 环形错误缓冲（v0.75.3 · review 建议④）══════════
@@ -6826,6 +6826,8 @@ function gmUiRenderSettingsPage() {
     h += foldCard('set_prompts', '提示词', (u.on ? '已开启' : '已关闭') + ' · ' + (u.flavor || '请选择口味'), body, false);
   }
 
+  if (typeof gmRxSettings === 'function') h += gmRxSettings(foldCard, g);
+
   // ④b 版本与更新（v0.97.16）：加载器版才有自动更新；内联版（老的整份导入）只显示版本号。
   {
     const _ver = (typeof GM_ENGINE_VERSION !== 'undefined') ? GM_ENGINE_VERSION : '?';
@@ -11932,6 +11934,7 @@ async function gmResetAllCustom() {
       'gm_pool_writer': {},
       'gm_weight_schemes': {},
       'gm_render_tpl': {},
+      'gm_output': {},
       'gm_calendar_tpls': {},
       'gm_calendar_cur': '',
       'gm_ai_dirs': {},
@@ -18701,6 +18704,227 @@ function gmPrOpen() {
 }
 if (typeof gmEvExpose==='function') gmEvExpose('gmPrOpen',gmPrOpen);
 
+function gmRxSignature(r) {
+  return JSON.stringify([r.scriptName, r.findRegex, r.replaceString, r.trimStrings || [],
+    r.placement, !!r.markdownOnly, !!r.promptOnly, !!r.runOnEdit, r.substituteRegex ?? 0,
+    r.minDepth ?? null, r.maxDepth ?? null, !!r.disabled]);
+}
+const GM_RX_LEGACY = [["c4727704636259beada7da9007477f2a6848e53a59802a14aa30eb5b2a2c9ca7","4f106de64b6c495549f195a4e6a085a1d8c43a846e452aa243986adfa3d83747"],["be7b64fc5bdf192db2b4f1b93c7471a7a4a9517551a4b6b9abbf037349469065","aeb69180bc881a81e52793bd1a92851e23faa7d0d28c8e04107c0f181630e38a"],["d6cd7e0adf4aa796f87f547b5177450ad65a9bbef742dfe308dbe07c40bbb4b2","dc87a12405e59e8e5c558e19064940f261fce0f57d4ca66dddad841d1b61c19a"]];
+const gmRxHash = (() => {
+  const primes = [];
+  for (let n = 2; primes.length < 64; n++) { if (primes.every((p) => n % p)) primes.push(n); }
+  const frac = (x) => ((x - Math.floor(x)) * 0x100000000) >>> 0;
+  const K = primes.map((p) => frac(Math.cbrt(p)));
+  const H0 = primes.slice(0, 8).map((p) => frac(Math.sqrt(p)));
+  const ror = (x, n) => (x >>> n) | (x << (32 - n));
+  return function (str) {
+    const bytes = new TextEncoder().encode(String(str));
+    const len = bytes.length;
+    const total = Math.ceil((len + 9) / 64) * 64;
+    const buf = new Uint8Array(total);
+    buf.set(bytes); buf[len] = 0x80;
+    const dv = new DataView(buf.buffer);
+    dv.setUint32(total - 8, Math.floor(len / 0x20000000));
+    dv.setUint32(total - 4, (len * 8) >>> 0);
+    const H = H0.slice();
+    const W = new Uint32Array(64);
+    for (let off = 0; off < total; off += 64) {
+      for (let i = 0; i < 16; i++) W[i] = dv.getUint32(off + i * 4);
+      for (let i = 16; i < 64; i++) {
+        const x = W[i - 15], y = W[i - 2];
+        const s0 = ror(x, 7) ^ ror(x, 18) ^ (x >>> 3);
+        const s1 = ror(y, 17) ^ ror(y, 19) ^ (y >>> 10);
+        W[i] = (W[i - 16] + s0 + W[i - 7] + s1) >>> 0;
+      }
+      let [a, b, c, d, e, f, g, h] = H;
+      for (let i = 0; i < 64; i++) {
+        const t1 = (h + (ror(e, 6) ^ ror(e, 11) ^ ror(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + W[i]) >>> 0;
+        const t2 = ((ror(a, 2) ^ ror(a, 13) ^ ror(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+      H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+    }
+    return H.map((x) => x.toString(16).padStart(8, '0')).join('');
+  };
+})();
+const GM_RX_PACK = [{"id":"bc56ffb3-15d3-4722-b030-d1f7f9f3f783","scriptName":"GM美化-命运骰台·StateLink（兼容 NOW+NEXT）","findRegex":"/<mise-en-scene>[\\s\\S]*?GM\\s*笔记\\s*[｜|:：]\\s*([\\s\\S]*?)\\s*(?:NOW\\s*[｜|:：]\\s*([\\s\\S]*?)\\s*)?CAL\\s*[｜|:：]\\s*([\\s\\S]*?)\\s*(?:NEXT\\s*[｜|:：]\\s*(?:1[.、．](?!\\d)\\s*)?((?:(?!\\s*[；;，,。]?\\s*[2-4][.、．](?!\\d)|\\s*落地\\s*[｜|:：]|\\s*<\\/?mise-en-scene>)[\\s\\S])*)(?:\\s*[；;，,。]?\\s*2[.、．](?!\\d)\\s*((?:(?!\\s*[；;，,。]?\\s*[2-4][.、．](?!\\d)|\\s*落地\\s*[｜|:：]|\\s*<\\/?mise-en-scene>)[\\s\\S])*))?(?:\\s*[；;，,。]?\\s*3[.、．](?!\\d)\\s*((?:(?!\\s*[；;，,。]?\\s*[2-4][.、．](?!\\d)|\\s*落地\\s*[｜|:：]|\\s*<\\/?mise-en-scene>)[\\s\\S])*))?(?:\\s*[；;，,。]?\\s*4[.、．](?!\\d)\\s*((?:(?!\\s*[；;，,。]?\\s*[2-4][.、．](?!\\d)|\\s*落地\\s*[｜|:：]|\\s*<\\/?mise-en-scene>)[\\s\\S])*))?)?\\s*落地\\s*[｜|:：]\\s*((?:(?![【\\[（(]?\\s*触发一次性事件)[\\s\\S])*?)\\s*([【\\[（(]?\\s*触发一次性事件\\s*[】\\]）)]?)?\\s*<\\/mise-en-scene>(?![\\s\\S]*<\\/think[^>]*>)/g","replaceString":"\r\n\r\n```html\n<body> \n<div class=\"gmm\">\n<style>\n.gmm{\n  all:initial;display:block;position:relative;width:100%;max-width:100%;\n  container-type:inline-size;container-name:gmm;\n  margin:8px 0 12px;padding:0;overflow:visible;box-sizing:border-box;\n  font-family:\"Noto Serif SC\",\"Source Han Serif SC\",\"Songti SC\",\"STSong\",\"SimSun\",serif;\n  font-size:14px;line-height:1.7;color:var(--c-fg);text-align:left;\n  --c-bg0:#10121b;--c-bg1:#1f2336;--c-bg2:#12141e;--c-bg3:#0e1017;--c-bg4:#151826;\n  --c-fg:#e8e2d4;--c-fg2:#d9d3c4;--c-fg3:#efe6cf;--c-mu:#9a937f;\n  --c-gold:#d8b66e;--c-gold2:#f4dea6;--c-gold3:#b48a45;--c-gold4:#5d4a22;\n  --c-line:rgba(216,182,110,.26);\n}\n.gmm *,.gmm *::before,.gmm *::after{box-sizing:border-box;text-shadow:none}\n.gmm br{display:none}\n.gmm p{margin:0;padding:0}\n.gmm q{color:inherit;font-style:inherit}\n.gmm details{display:block;position:relative;width:100%;max-width:100%;margin:0;padding:0}\n.gmm summary{display:flex;align-items:center;list-style:none;cursor:pointer;outline:none;margin:0;-webkit-tap-highlight-color:transparent}\n.gmm summary::-webkit-details-marker{display:none}\n.gmm summary::marker{content:\"\"}\n\n/* 主框与顶栏 */\n.gmm-root{\n  overflow:hidden;border:1px solid var(--c-line);border-radius:12px;\n  background:radial-gradient(130% 160% at 0% 0%,var(--c-bg1) 0%,var(--c-bg2) 46%,var(--c-bg3) 100%),radial-gradient(120% 90% at 100% 0%,rgba(122,82,40,.10),transparent 55%);\n  box-shadow:0 8px 26px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.04);\n  transition:border-color .4s,background .35s,box-shadow .4s;\n}\n.gmm-bar{position:relative;gap:10px;width:100%;min-height:48px;padding:9px 14px 9px 11px;overflow:hidden;user-select:none;-webkit-user-select:none}\n.gmm-bar::after{content:\"\";position:absolute;top:0;left:-45%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(244,222,166,.09),transparent);animation:fate-gmm-sheen 7s ease-in-out infinite;pointer-events:none}\n.gmm-sig{position:relative;flex:0 0 28px;width:28px;height:28px}\n.gmm-sig::before{content:\"\";position:absolute;inset:0;clip-path:polygon(50% 0,93.3% 25%,93.3% 75%,50% 100%,6.7% 75%,6.7% 25%);background:conic-gradient(var(--c-gold),var(--c-gold4),var(--c-gold2),var(--c-gold4),var(--c-gold));animation:fate-gmm-spin 16s linear infinite}\n.gmm-bar:hover .gmm-sig::before{animation-duration:4s}\n.gmm-sig::after{content:\"20\";position:absolute;inset:3px;display:flex;align-items:center;justify-content:center;clip-path:polygon(50% 0,93.3% 25%,93.3% 75%,50% 100%,6.7% 75%,6.7% 25%);background:var(--c-bg4);color:var(--c-gold2);font-family:\"Cinzel\",\"Times New Roman\",serif;font-size:10px;font-weight:700;line-height:1}\n.gmm-ttl{flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;gap:3px;line-height:1.1}\n.gmm-tz{font-size:17px;font-weight:700;letter-spacing:.16em;white-space:nowrap;color:var(--c-gold2);background:linear-gradient(90deg,var(--c-gold2),var(--c-gold) 60%,var(--c-gold3));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}\n.gmm-te{font-family:\"Cinzel\",\"Times New Roman\",serif;font-size:9.5px;font-weight:500;letter-spacing:.32em;color:var(--c-mu);white-space:nowrap}\n.gmm-chev{flex:0 0 auto;width:7px;height:7px;margin:0 2px 0 4px;border-right:1.5px solid var(--c-gold);border-bottom:1.5px solid var(--c-gold);transform:rotate(-45deg);transition:transform .3s ease,opacity .25s}\n.gmm-root[open]>.gmm-bar>.gmm-chev,.gmm-fold[open]>summary>.gmm-chev,.gmm-shadow[open]>summary>.gmm-chev,.gmm-dl[open]>summary>.gmm-chev{transform:rotate(45deg)}\n\n/* ===== 顶栏中段：统一金丝题签（无事件 / 普通事件 / 一次性事件） ===== */\n.gmm-os{display:none}\n.gmm-mid{\n  flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:10px;\n  padding:0 6px;overflow:hidden;\n}\n.gmm-mid::before,.gmm-mid::after{\n  content:\"\";flex:1 1 14px;max-width:58px;height:1px;\n  background:linear-gradient(90deg,transparent,rgba(216,182,110,.18),transparent);\n  transition:background .35s;\n}\n.gmm-mid-txt{\n  flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;\n  font-size:12px;letter-spacing:.2em;white-space:nowrap;\n  color:var(--c-mu);opacity:.62;transition:color .35s,opacity .35s;\n}\n.gmm-mid-txt::after{content:\"本轮无签\"}\n\n.gmm-mid[data-ev-state=\"has\"]::before,.gmm-mid[data-ev-state=\"has\"]::after{\n  background:linear-gradient(90deg,transparent,rgba(216,182,110,.55),transparent);\n}\n.gmm-mid[data-ev-state=\"has\"] .gmm-mid-txt{color:var(--c-gold2);opacity:1;font-weight:600}\n.gmm-mid[data-ev-state=\"has\"] .gmm-mid-txt::before{content:\"✦\";font-size:10.5px;color:var(--c-gold)}\n.gmm-mid[data-ev-state=\"has\"] .gmm-mid-txt::after{content:\"命运已抽签 ✦\"}\n\n.gmm-mid:has(.gmm-os:not(:empty))::before{\n  background:linear-gradient(90deg,transparent,rgba(236,91,80,.78) 65%,rgba(244,222,166,.7));\n}\n.gmm-mid:has(.gmm-os:not(:empty))::after{\n  background:linear-gradient(90deg,rgba(244,222,166,.7),rgba(236,91,80,.78) 35%,transparent);\n}\n.gmm-mid:has(.gmm-os:not(:empty)) .gmm-mid-txt{\n  padding:2px 11px;border-radius:999px;\n  border:1px solid rgba(255,168,152,.42);\n  background:linear-gradient(90deg,rgba(148,30,24,.45),rgba(208,68,58,.32),rgba(148,30,24,.45));\n  color:#ffe6e0;opacity:1;font-weight:700;letter-spacing:.14em;\n  animation:fate-gmm-pulse 2s ease-out infinite;\n}\n.gmm-mid:has(.gmm-os:not(:empty)) .gmm-mid-txt::before{\n  content:\"✦\";display:inline-block;font-size:11px;color:#ffd0c4;\n  animation:fate-gmm-spin 3.2s linear infinite;\n}\n.gmm-mid:has(.gmm-os:not(:empty)) .gmm-mid-txt::after{content:\"命运骰已掷出\"}\n\n.gmm-root:has(.gmm-os:not(:empty)){border-color:rgba(236,91,80,.62);animation:fate-gmm-alarm 2.6s ease-in-out infinite}\n.gmm-root:has(.gmm-os:not(:empty)) .gmm-bar{background:radial-gradient(60% 120% at 50% 50%,rgba(236,91,80,.15),transparent 75%)}\n.gmm-root:has(.gmm-os:not(:empty)) .gmm-sig::before{background:conic-gradient(#ff8d7f,#6d1712,#ffd2c7,#6d1712,#ff8d7f);animation-duration:2.4s}\n\n/* 暂停按钮 & 主题切换 */\n.gmm-pause{flex:0 0 28px;width:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--c-line);border-radius:6px;background:var(--c-bg2);color:var(--c-gold2);font-size:0;cursor:pointer}\n.gmm-pause:hover{background:var(--c-bg3)}\n.gmm-pause::before{content:\"\";display:block;width:8px;height:11px}\n.gmm-pause[data-paused=\"1\"]::before{width:0;height:0;margin-left:2px;border-top:5.5px solid transparent;border-bottom:5.5px solid transparent;border-left:8.5px solid currentColor}\n.gmm-pause[data-paused=\"0\"]::before{border-left:2px solid currentColor;border-right:2px solid currentColor}\n.gmm-pause:focus-visible{outline:2px solid var(--c-gold);outline-offset:2px}\n.gmm-pause:disabled{opacity:.55;cursor:not-allowed}\n.gmm-sw{position:absolute;opacity:0;width:0;height:0;pointer-events:none}\n.gmm-swbtn{position:relative;flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;border:1px solid rgba(216,182,110,.34);background:rgba(16,18,27,.62);color:#f4dea6;font-size:14px;line-height:1;cursor:pointer;user-select:none;-webkit-user-select:none;transition:background .35s,color .35s,border-color .35s,transform .35s}\n.gmm-swbtn:hover{transform:rotate(18deg);border-color:rgba(244,222,166,.62)}\n.gmm-swbtn::before{content:\"☾\"}\n\n/* 内容区 */\n.gmm-bd{\n  display:flex;flex-direction:column;gap:10px;width:100%;max-width:100%;overflow:hidden;\n  padding:12px 14px 14px;border-top:1px solid var(--c-line);\n  background-image:linear-gradient(180deg,rgba(255,255,255,.015),transparent 40%);\n  animation:fate-gmm-in .35s ease-out;\n}\n.gmm-tip{padding:8px 12px;border-radius:8px;border:1px dashed rgba(236,91,80,.55);background:rgba(236,91,80,.08);color:#ffb4aa;font-size:0;line-height:1.6}\n.gmm-tip:empty{display:none}\n.gmm-tip::after{content:\"✦ 本轮已落地一次性事件。不满意的话，现在可以重roll换一个。\";font-size:12.5px}\n\n/* 天时 / 骰落 */\n.gmm-cell{position:relative;min-width:0;padding:9px 12px 10px;border:1px solid rgba(216,182,110,.15);border-radius:9px;background:rgba(255,255,255,.025)}\n.gmm-k{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--c-gold)}\n.gmm-k::before{content:\"\";flex:0 0 auto;width:5px;height:5px;transform:rotate(45deg);background:var(--c-gold)}\n.gmm-k>span{font-family:\"Cinzel\",\"Times New Roman\",serif;font-size:9.5px;font-weight:500;letter-spacing:.26em;color:var(--c-mu)}\n.gmm-v{min-width:0;font-size:14px;line-height:1.75;color:var(--c-fg);overflow-wrap:anywhere;word-break:break-word}\n.gmm-v:empty::before{content:\"—\";color:var(--c-mu)}\n.gmm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;width:100%}\n\n/* 骰落 4 状态胶囊 */\n.gmm-land{display:inline-flex;align-items:center;gap:6px;padding:2px 11px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--c-mu);border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);letter-spacing:.06em;white-space:nowrap}\n.gmm-land::before{content:\"⬢\";font-size:9px}\n.gmm-land:empty::before{content:\"—\"}\n.gmm-land[data-land*=\"落地中\"]{color:#c4b8ff;border-color:rgba(163,149,255,.48);background:rgba(163,149,255,.12)}\n.gmm-land[data-land*=\"已落地\"]{color:#1a1408;border-color:var(--c-gold2);background:linear-gradient(90deg,var(--c-gold2),var(--c-gold));box-shadow:0 0 12px rgba(216,182,110,.32)}\n.gmm-land[data-land*=\"受阻\"]{color:#ffb4aa;border-color:rgba(236,91,80,.5);background:rgba(236,91,80,.14)}\n\n/* ===== 独立模块 1：本轮签文（双框烫金签牌） ===== */\n.gmm-slip{\n  position:relative;overflow:hidden;padding:13px 16px 14px;border-radius:10px;\n  border:1px solid rgba(216,182,110,.34);\n  background:radial-gradient(110% 130% at 100% 0%,rgba(216,182,110,.12) 0%,transparent 58%),linear-gradient(165deg,rgba(28,31,48,.72) 0%,rgba(16,18,28,.86) 100%);\n  box-shadow:0 4px 16px rgba(0,0,0,.22),inset 0 1px 0 rgba(244,222,166,.12);\n}\n.gmm-slip::before{content:\"\";position:absolute;inset:4px;border-radius:6px;border:1px solid rgba(216,182,110,.15);pointer-events:none}\n.gmm-slip::after{content:\"✧\";position:absolute;right:10px;bottom:-8px;font-size:56px;line-height:1;color:var(--c-gold);opacity:.065;pointer-events:none;user-select:none}\n.gmm-slip-hd{position:relative;z-index:1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:8px;margin-bottom:9px}\n.gmm-slip-hd::after{content:\"\";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,rgba(216,182,110,.36),rgba(216,182,110,.12) 65%,transparent)}\n.gmm-slip-k{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;letter-spacing:.18em;color:var(--c-gold2);white-space:nowrap}\n.gmm-slip-k::before{content:\"◈\";font-size:11px;color:var(--c-gold)}\n.gmm-slip-k>span{font-family:\"Cinzel\",\"Times New Roman\",serif;font-size:9px;font-weight:500;letter-spacing:.28em;color:var(--c-mu)}\n.gmm-slip-stamp{margin-left:auto;display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:4px;font-size:11.5px;font-weight:600;letter-spacing:.12em;color:var(--c-gold2);border:1px solid rgba(216,182,110,.4);background:rgba(216,182,110,.1);box-shadow:inset 0 0 0 1px rgba(16,18,27,.45)}\n.gmm-slip-stamp:empty{display:none}\n.gmm-slip-stamp::before{content:\"「\";opacity:.55;margin-right:-2px}\n.gmm-slip-stamp::after{content:\"」\";opacity:.55;margin-left:-2px}\n.gmm-slip-body{position:relative;z-index:1;font-size:13.8px;line-height:1.82;color:var(--c-fg3);white-space:pre-wrap;overflow-wrap:anywhere}\n.gmm-slip[data-state=\"empty\"],.gmm-slip[data-state=\"pending\"],.gmm-slip[data-state=\"error\"]{padding:8px 13px;border-color:rgba(216,182,110,.14);border-style:dashed;background:rgba(255,255,255,.012);box-shadow:none}\n.gmm-slip[data-state=\"empty\"]::before,.gmm-slip[data-state=\"empty\"]::after,.gmm-slip[data-state=\"pending\"]::before,.gmm-slip[data-state=\"pending\"]::after,.gmm-slip[data-state=\"error\"]::before,.gmm-slip[data-state=\"error\"]::after{display:none}\n.gmm-slip[data-state=\"empty\"] .gmm-slip-hd,.gmm-slip[data-state=\"pending\"] .gmm-slip-hd,.gmm-slip[data-state=\"error\"] .gmm-slip-hd{padding-bottom:0;margin-bottom:0;flex-wrap:nowrap}\n.gmm-slip[data-state=\"empty\"] .gmm-slip-hd::after,.gmm-slip[data-state=\"pending\"] .gmm-slip-hd::after,.gmm-slip[data-state=\"error\"] .gmm-slip-hd::after{display:none}\n.gmm-slip[data-state=\"empty\"] .gmm-slip-k,.gmm-slip[data-state=\"pending\"] .gmm-slip-k,.gmm-slip[data-state=\"error\"] .gmm-slip-k{color:var(--c-mu);font-weight:500}\n.gmm-slip[data-state=\"empty\"] .gmm-slip-k::before,.gmm-slip[data-state=\"pending\"] .gmm-slip-k::before,.gmm-slip[data-state=\"error\"] .gmm-slip-k::before{color:var(--c-mu);opacity:.5}\n.gmm-slip-quiet{margin-left:auto;min-width:0;font-size:12px;color:var(--c-mu);letter-spacing:.08em;opacity:.85;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.gmm-slip[data-state=\"error\"] .gmm-slip-quiet{color:#e69b92;opacity:.92}\n\n/* 执骰人手记折叠栏 */\n.gmm-fold{border:1px solid rgba(216,182,110,.16);border-radius:9px;background:rgba(255,255,255,.02);overflow:hidden}\n.gmm-fs{gap:9px;padding:9px 12px;transition:background .25s}\n.gmm-fs:hover{background:rgba(216,182,110,.06)}\n.gmm-fi{flex:0 0 auto;width:20px;text-align:center;color:var(--c-gold);font-size:13px;font-family:\"Segoe UI Symbol\",\"Noto Sans Symbols 2\",serif}\n.gmm-ft{flex:0 0 auto;font-size:14.5px;font-weight:700;letter-spacing:.16em;color:var(--c-fg3)}\n.gmm-fe{flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-family:\"Cinzel\",\"Times New Roman\",serif;font-size:9.5px;letter-spacing:.28em;color:var(--c-mu)}\n.gmm-hint{flex:0 0 auto;margin-left:auto;font-size:11.5px;color:var(--c-mu)}\n.gmm-hint::after{content:\"揭开\"}\n.gmm-fold[open]>summary>.gmm-hint::after{content:\"合上\"}\n.gmm-fold[open]>summary{border-bottom:1px solid rgba(216,182,110,.14);background:rgba(216,182,110,.05)}\n.gmm-fb{padding:10px 12px 12px;animation:fate-gmm-in .3s ease-out}\n\n/* ===== 独立模块 2：暗流（沉底内凹暗格 + 暗丝脉搏） ===== */\n.gmm-shadow{\n  margin-top:2px;border:1px solid rgba(216,182,110,.13);border-radius:9px;\n  background:rgba(6,7,12,.56);box-shadow:inset 0 3px 12px rgba(0,0,0,.48);\n  overflow:hidden;transition:border-color .35s,background .35s;\n}\n.gmm-shadow:hover{border-color:rgba(216,182,110,.24)}\n.gmm-shadow[open]{border-color:rgba(216,182,110,.26);background:rgba(7,8,14,.68)}\n.gmm-sh-bar{gap:9px;padding:9px 12px;transition:background .25s}\n.gmm-sh-bar:hover{background:rgba(255,255,255,.025)}\n.gmm-sh-ic{flex:0 0 auto;width:20px;text-align:center;font-size:12px;color:var(--c-mu);opacity:.78;transition:color .25s,opacity .25s}\n.gmm-sh-bar:hover .gmm-sh-ic,.gmm-shadow[open]>.gmm-sh-bar .gmm-sh-ic{color:var(--c-gold);opacity:1}\n.gmm-sh-t{flex:0 0 auto;font-size:13.5px;font-weight:600;letter-spacing:.22em;color:rgba(220,214,198,.78);transition:color .25s}\n.gmm-sh-bar:hover .gmm-sh-t,.gmm-shadow[open]>.gmm-sh-bar .gmm-sh-t{color:var(--c-fg3)}\n.gmm-sh-e{flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-family:\"Cinzel\",\"Times New Roman\",serif;font-size:9px;letter-spacing:.3em;color:var(--c-mu);opacity:.62}\n\n.gmm-threads{margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:2px 4px}\n.gmm-threads:empty::before{content:\"静谧\";font-size:11px;letter-spacing:.12em;color:var(--c-mu);opacity:.65}\n.gmm-th{display:block;width:14px;height:2.5px;border-radius:2px}\n.gmm-th[data-st=\"潜伏\"]{background:rgba(165,158,146,.42)}\n.gmm-th[data-st=\"留痕\"]{background:rgba(216,182,110,.78);box-shadow:0 0 6px rgba(216,182,110,.35)}\n.gmm-th[data-st=\"裂缝\"]{background:#e6924a;box-shadow:0 0 7px rgba(230,146,74,.55)}\n.gmm-th[data-st=\"临界\"]{background:#e8564a;box-shadow:0 0 8px rgba(232,86,74,.85);animation:fate-gmm-th-crit 1.8s ease-in-out infinite}\n.gmm-shadow>summary>.gmm-chev{border-color:var(--c-mu);opacity:.6}\n.gmm-sh-bar:hover>.gmm-chev,.gmm-shadow[open]>summary>.gmm-chev{border-color:var(--c-gold);opacity:1}\n\n.gmm-sh-bd{border-top:1px solid rgba(216,182,110,.12);padding:2px 0;animation:fate-gmm-in .3s ease-out}\n.gmm-sh-empty{padding:11px 14px;font-size:12.5px;color:var(--c-mu);opacity:.82}\n.gmm-sh-empty.is-err{color:#e69b92;opacity:.92}\n\n.gmm-dl{border:0;border-radius:0;background:transparent}\n.gmm-dl+.gmm-dl{border-top:1px solid rgba(255,255,255,.06)}\n.gmm-dls{gap:9px;padding:10px 13px;transition:background .25s}\n.gmm-dls:hover{background:rgba(255,255,255,.025)}\n.gmm-dl[open]>summary{background:rgba(255,255,255,.02)}\n\n.gmm-dl-mark{flex:0 0 auto;width:6px;height:6px;border-radius:50%;background:rgba(165,158,146,.45)}\n.gmm-dl[data-st=\"留痕\"] .gmm-dl-mark{background:#d8b66e;box-shadow:0 0 6px rgba(216,182,110,.5)}\n.gmm-dl[data-st=\"裂缝\"] .gmm-dl-mark{background:#e6924a;box-shadow:0 0 7px rgba(230,146,74,.65)}\n.gmm-dl[data-st=\"临界\"] .gmm-dl-mark{background:#e8564a;box-shadow:0 0 8px rgba(232,86,74,.9);animation:fate-gmm-th-crit 1.8s ease-in-out infinite}\n\n.gmm-dl-name{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13.5px;font-weight:600;letter-spacing:.1em;color:var(--c-fg3)}\n.gmm-dl-st{flex:0 0 auto;margin-left:auto;font-size:11.5px;letter-spacing:.1em;white-space:nowrap;color:var(--c-mu)}\n.gmm-dl[data-st=\"留痕\"] .gmm-dl-st{color:#d8b66e}\n.gmm-dl[data-st=\"裂缝\"] .gmm-dl-st{color:#eba05c}\n.gmm-dl[data-st=\"临界\"] .gmm-dl-st{color:#f4887e;font-weight:600}\n.gmm-m{flex:0 0 auto;display:flex;gap:2.5px;align-items:center}\n.gmm-m>span{display:block;width:8px;height:3px;border-radius:1.5px;background:rgba(255,255,255,.1)}\n.gmm-dl[data-st=\"潜伏\"] .gmm-m>span:nth-child(1){background:rgba(180,174,162,.6)}\n.gmm-dl[data-st=\"留痕\"] .gmm-m>span:nth-child(-n+2){background:#d8b66e}\n.gmm-dl[data-st=\"裂缝\"] .gmm-m>span:nth-child(-n+3){background:#e6924a}\n.gmm-dl[data-st=\"临界\"] .gmm-m>span{background:#e8564a;box-shadow:0 0 5px rgba(232,86,74,.55)}\n.gmm-dl>summary>.gmm-chev{border-color:var(--c-mu);opacity:.55;width:6px;height:6px}\n\n.gmm-dl-bd{padding:2px 14px 13px 26px;animation:fate-gmm-in .25s ease-out}\n.gmm-notes{display:flex;flex-direction:column;gap:8px;padding-left:12px;border-left:1px solid rgba(216,182,110,.18)}\n.gmm-row{display:flex;flex-direction:column;gap:1px}\n.gmm-rk{font-size:11px;font-weight:700;letter-spacing:.16em;color:var(--c-mu)}\n.gmm-row.is-a .gmm-rk{color:#a8b4c8}\n.gmm-row.is-c .gmm-rk{color:var(--c-gold)}\n.gmm-row.is-x .gmm-rk{color:#e6a164}\n.gmm-rv{font-size:13px;line-height:1.75;color:var(--c-fg2);white-space:pre-wrap;overflow-wrap:anywhere}\n.gmm-row.is-c[data-v=\"无\"] .gmm-rv,.gmm-row.is-c[data-v=\"无。\"] .gmm-rv,.gmm-row.is-c[data-v=\"—\"] .gmm-rv{color:var(--c-mu);font-style:italic;opacity:.75}\n\n/* ===== 真相（隐墨同列 · 极小占位 + 缓慢浮现） ===== */\n.gmm-tr{padding-top:3px}\n.gmm-tr-cb{position:absolute;opacity:0;width:0;height:0;pointer-events:none}\n.gmm-tr-bar{\n  display:inline-flex;align-items:center;gap:7px;cursor:pointer;\n  user-select:none;-webkit-user-select:none;\n  font-size:11px;letter-spacing:.16em;color:rgba(154,147,127,.68);\n  transition:color .4s ease;\n}\n.gmm-tr-bar::before{\n  content:\"\";width:5px;height:5px;border-radius:50%;\n  border:1px solid rgba(196,120,112,.45);background:transparent;\n  transition:background .7s ease,border-color .7s ease,box-shadow .7s ease;\n}\n.gmm-tr-bar:hover{color:rgba(216,182,110,.88)}\n.gmm-tr-cue{font-weight:400;letter-spacing:.12em;font-size:11px;opacity:.7;transition:opacity .35s ease}\n.gmm-tr-cue::after{content:\"· 隐于墨下\"}\n\n.gmm-tr-wrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .38s cubic-bezier(.4,0,.2,1)}\n.gmm-tr-clip{overflow:hidden}\n.gmm-tr-tx{\n  padding-top:5px;font-size:13px;line-height:1.78;color:#ebd8d1;\n  white-space:pre-wrap;overflow-wrap:anywhere;\n  opacity:0;filter:blur(9px);transform:translateY(4px);letter-spacing:.06em;user-select:none;\n  transition:opacity .28s ease,filter .28s ease,transform .28s ease,letter-spacing .28s ease;\n}\n.gmm-tr:has(.gmm-tr-cb:checked) .gmm-tr-bar{color:#e89b91;font-weight:700}\n.gmm-tr:has(.gmm-tr-cb:checked) .gmm-tr-bar::before{background:#d65b4f;border-color:#f2a69e;box-shadow:0 0 8px rgba(214,91,79,.75)}\n.gmm-tr:has(.gmm-tr-cb:checked) .gmm-tr-cue::after{content:\"· 已显影\"}\n.gmm-tr:has(.gmm-tr-cb:checked) .gmm-tr-wrap{grid-template-rows:1fr;transition:grid-template-rows .78s cubic-bezier(.16,1,.3,1)}\n.gmm-tr:has(.gmm-tr-cb:checked) .gmm-tr-tx{\n  opacity:1;filter:blur(0);transform:none;letter-spacing:0;user-select:text;\n  transition:opacity 1.15s ease .16s,filter 1.25s ease .1s,transform .95s cubic-bezier(.16,1,.3,1) .1s,letter-spacing 1.1s ease .1s;\n}\n\n/* ================= 浅色主题：白金白日账房 ================= */\n.gmm:has(.gmm-sw:checked) .gmm-swbtn{background:rgba(255,255,255,.78);border-color:rgba(160,125,56,.42);color:#8a6a2c}\n.gmm:has(.gmm-sw:checked) .gmm-swbtn::before{content:\"☀\"}\n.gmm:has(.gmm-sw:checked){\n  --c-bg0:#faf6ec;--c-bg1:#fffdf8;--c-bg2:#faf4e6;--c-bg3:#f2ead8;--c-bg4:#fffefb;\n  --c-fg:#3a3226;--c-fg2:#4d4436;--c-fg3:#241f16;--c-mu:#8a7a5c;\n  --c-gold:#a07d38;--c-gold2:#c9a45c;--c-gold3:#7d5f26;--c-gold4:#eaddc0;\n  --c-line:rgba(160,125,56,.3);\n}\n.gmm:has(.gmm-sw:checked) .gmm-root{\n  background:radial-gradient(130% 160% at 0% 0%,#fffdf8 0%,#faf3e4 46%,#f1e8d5 100%),radial-gradient(110% 90% at 0% 0%,rgba(178,198,212,.16),transparent 55%);\n  box-shadow:0 10px 30px rgba(90,70,35,.14),inset 0 1px 0 #fff;\n}\n.gmm:has(.gmm-sw:checked) .gmm-bar::after{background:linear-gradient(100deg,transparent,rgba(200,168,100,.16),transparent)}\n.gmm:has(.gmm-sw:checked) .gmm-bd{background-image:linear-gradient(180deg,rgba(200,168,100,.05),transparent 42%)}\n.gmm:has(.gmm-sw:checked) .gmm-sig::after{background:#fbf7ee}\n.gmm:has(.gmm-sw:checked) .gmm-sig::before{background:conic-gradient(#a07d38,#eaddc0,#c9a45c,#eaddc0,#a07d38)}\n.gmm:has(.gmm-sw:checked) .gmm-chev{border-color:var(--c-gold3)}\n.gmm:has(.gmm-sw:checked) .gmm-cell,.gmm:has(.gmm-sw:checked) .gmm-fold{background:rgba(255,255,255,.64);border-color:rgba(160,125,56,.22)}\n.gmm:has(.gmm-sw:checked) .gmm-fold .gmm-fi{color:#a07d38}\n.gmm:has(.gmm-sw:checked) .gmm-tip{background:rgba(184,67,47,.06);border-color:rgba(184,67,47,.4);color:#8a2f1f}\n\n.gmm:has(.gmm-sw:checked) .gmm-mid[data-ev-state=\"has\"] .gmm-mid-txt{color:#846222}\n.gmm:has(.gmm-sw:checked) .gmm-mid:has(.gmm-os:not(:empty))::before{background:linear-gradient(90deg,transparent,rgba(188,52,42,.62) 65%,rgba(196,154,74,.65))}\n.gmm:has(.gmm-sw:checked) .gmm-mid:has(.gmm-os:not(:empty))::after{background:linear-gradient(90deg,rgba(196,154,74,.65),rgba(188,52,42,.62) 35%,transparent)}\n.gmm:has(.gmm-sw:checked) .gmm-mid:has(.gmm-os:not(:empty)) .gmm-mid-txt{\n  border-color:rgba(184,54,44,.48);\n  background:linear-gradient(90deg,rgba(184,54,44,.12),rgba(216,74,62,.18),rgba(184,54,44,.12));\n  color:#9c2219;\n}\n.gmm:has(.gmm-sw:checked) .gmm-mid:has(.gmm-os:not(:empty)) .gmm-mid-txt::before{color:#c43428}\n.gmm:has(.gmm-sw:checked) .gmm-root:has(.gmm-os:not(:empty)) .gmm-bar{background:radial-gradient(60% 120% at 50% 50%,rgba(196,58,46,.1),transparent 75%)}\n\n.gmm:has(.gmm-sw:checked) .gmm-land{color:var(--c-mu);border-color:rgba(130,110,76,.28);background:rgba(255,255,255,.5)}\n.gmm:has(.gmm-sw:checked) .gmm-land[data-land*=\"落地中\"]{color:#5a4a9a;border-color:rgba(120,100,180,.5);background:rgba(120,100,180,.08)}\n.gmm:has(.gmm-sw:checked) .gmm-land[data-land*=\"已落地\"]{color:#2a2419;border-color:#c9a45c;background:linear-gradient(90deg,#f4e6c4,#e8d3a4);box-shadow:0 0 12px rgba(200,168,100,.4)}\n.gmm:has(.gmm-sw:checked) .gmm-land[data-land*=\"受阻\"]{color:#a43226;border-color:rgba(184,67,47,.45);background:rgba(184,67,47,.08)}\n\n.gmm:has(.gmm-sw:checked) .gmm-slip{border-color:rgba(160,125,56,.42);background:radial-gradient(110% 130% at 100% 0%,rgba(204,168,96,.18) 0%,transparent 58%),linear-gradient(165deg,#fffef9 0%,#f8f0df 100%);box-shadow:0 4px 14px rgba(105,82,38,.08),inset 0 1px 0 #fff}\n.gmm:has(.gmm-sw:checked) .gmm-slip::before{border-color:rgba(160,125,56,.2)}\n.gmm:has(.gmm-sw:checked) .gmm-slip::after{opacity:.09}\n.gmm:has(.gmm-sw:checked) .gmm-slip-k{color:#8a6a2c}\n.gmm:has(.gmm-sw:checked) .gmm-slip-stamp{color:#7d5d22;border-color:rgba(160,125,56,.45);background:rgba(200,168,100,.15);box-shadow:none}\n.gmm:has(.gmm-sw:checked) .gmm-slip-body{color:#2d251b}\n.gmm:has(.gmm-sw:checked) .gmm-slip[data-state=\"empty\"],.gmm:has(.gmm-sw:checked) .gmm-slip[data-state=\"pending\"],.gmm:has(.gmm-sw:checked) .gmm-slip[data-state=\"error\"]{background:rgba(255,255,255,.35);border-color:rgba(160,125,56,.22);box-shadow:none}\n.gmm:has(.gmm-sw:checked) .gmm-slip[data-state=\"error\"] .gmm-slip-quiet{color:#a83228}\n\n.gmm:has(.gmm-sw:checked) .gmm-shadow{border-color:rgba(110,96,74,.24);background:rgba(76,66,52,.055);box-shadow:inset 0 2px 9px rgba(72,58,38,.09)}\n.gmm:has(.gmm-sw:checked) .gmm-shadow[open]{background:rgba(76,66,52,.075);border-color:rgba(110,96,74,.32)}\n.gmm:has(.gmm-sw:checked) .gmm-sh-bar:hover{background:rgba(110,96,74,.05)}\n.gmm:has(.gmm-sw:checked) .gmm-sh-t{color:#5a4e3d}\n.gmm:has(.gmm-sw:checked) .gmm-sh-bar:hover .gmm-sh-t,.gmm:has(.gmm-sw:checked) .gmm-shadow[open]>.gmm-sh-bar .gmm-sh-t{color:#2c2419}\n.gmm:has(.gmm-sw:checked) .gmm-sh-bd{border-top-color:rgba(110,96,74,.16)}\n.gmm:has(.gmm-sw:checked) .gmm-sh-empty.is-err{color:#a83228}\n.gmm:has(.gmm-sw:checked) .gmm-dl+.gmm-dl{border-top-color:rgba(110,96,74,.14)}\n.gmm:has(.gmm-sw:checked) .gmm-dls:hover{background:rgba(255,255,255,.38)}\n.gmm:has(.gmm-sw:checked) .gmm-dl[open]>summary{background:rgba(255,255,255,.3)}\n.gmm:has(.gmm-sw:checked) .gmm-dl[data-st=\"留痕\"] .gmm-dl-st{color:#8f6d25}\n.gmm:has(.gmm-sw:checked) .gmm-dl[data-st=\"裂缝\"] .gmm-dl-st{color:#b35f1d}\n.gmm:has(.gmm-sw:checked) .gmm-dl[data-st=\"临界\"] .gmm-dl-st{color:#b52f24}\n.gmm:has(.gmm-sw:checked) .gmm-m>span{background:rgba(80,68,52,.14)}\n.gmm:has(.gmm-sw:checked) .gmm-notes{border-left-color:rgba(130,110,76,.28)}\n.gmm:has(.gmm-sw:checked) .gmm-row.is-a .gmm-rk{color:#506480}\n.gmm:has(.gmm-sw:checked) .gmm-row.is-c .gmm-rk{color:#947028}\n.gmm:has(.gmm-sw:checked) .gmm-row.is-x .gmm-rk{color:#b35f1d}\n.gmm:has(.gmm-sw:checked) .gmm-tr-bar{color:rgba(110,96,74,.72)}\n.gmm:has(.gmm-sw:checked) .gmm-tr-bar:hover{color:#8a6a2c}\n.gmm:has(.gmm-sw:checked) .gmm-tr:has(.gmm-tr-cb:checked) .gmm-tr-bar{color:#a82e24}\n.gmm:has(.gmm-sw:checked) .gmm-tr-tx{color:#462520}\n\n@keyframes fate-gmm-sheen{0%,60%{left:-45%}100%{left:120%}}\n@keyframes fate-gmm-spin{to{transform:rotate(360deg)}}\n@keyframes fate-gmm-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}\n@keyframes fate-gmm-pulse{0%{box-shadow:0 0 0 0 rgba(236,91,80,.48)}70%{box-shadow:0 0 0 8px rgba(236,91,80,0)}100%{box-shadow:0 0 0 0 rgba(236,91,80,0)}}\n@keyframes fate-gmm-alarm{0%,100%{box-shadow:0 8px 26px rgba(0,0,0,.38),0 0 0 0 rgba(236,91,80,0)}50%{box-shadow:0 8px 26px rgba(0,0,0,.38),0 0 18px 1px rgba(236,91,80,.35)}}\n@keyframes fate-gmm-th-crit{0%,100%{opacity:1}50%{opacity:.4}}\n\n/* ================= 窄屏容器适配（不缩短标题文案，保留暗线指示条） ================= */\n@container gmm (max-width:500px){\n  .gmm{font-size:12.5px;margin:5px 0 8px}\n  .gmm-root{border-radius:10px}\n  .gmm-bar{gap:6px;min-height:40px;padding:6px 9px}\n  .gmm-sig{flex-basis:22px;width:22px;height:22px}\n  .gmm-sig::after{inset:2.5px;font-size:8.5px}\n  .gmm-ttl{gap:2px}\n  .gmm-tz{font-size:14px;letter-spacing:.08em}\n  .gmm-te{font-size:7.5px;letter-spacing:.12em}\n  .gmm-fe,.gmm-sh-e{font-size:8px;letter-spacing:.18em}\n  .gmm-mid{padding:0 2px;gap:6px}\n  .gmm-mid::before,.gmm-mid::after{flex:1 1 0;min-width:0;max-width:42px}\n  .gmm-mid-txt{font-size:11px;letter-spacing:.08em;gap:4px}\n  .gmm-mid:has(.gmm-os:not(:empty)) .gmm-mid-txt{padding:1.5px 7px;letter-spacing:.06em}\n  .gmm-pause{flex-basis:24px;width:24px;height:24px;border-radius:5px}\n  .gmm-pause::before{width:6px;height:9px}\n  .gmm-pause[data-paused=\"1\"]::before{border-top-width:4.5px;border-bottom-width:4.5px;border-left-width:7px}\n  .gmm-pause[data-paused=\"0\"]::before{border-left-width:1.8px;border-right-width:1.8px}\n  .gmm-swbtn{width:23px;height:23px;font-size:11.5px}\n  .gmm-chev{width:6px;height:6px;margin:0 1px}\n\n  .gmm-bd{gap:7px;padding:9px 10px 10px}\n  .gmm-tip{padding:6px 9px}\n  .gmm-tip::after{font-size:11.5px}\n  .gmm-grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:7px}\n  .gmm-cell{padding:7px 9px 8px;border-radius:8px}\n  .gmm-k{font-size:11px;letter-spacing:.12em;margin-bottom:3px;gap:5px}\n  .gmm-k::before{width:4px;height:4px}\n  .gmm-k>span{font-size:8.5px;letter-spacing:.18em}\n  .gmm-v{font-size:12.5px;line-height:1.6}\n  .gmm-land{font-size:11px;padding:1.5px 8px}\n\n  .gmm-slip{padding:9px 11px 10px;border-radius:8px}\n  .gmm-slip-hd{padding-bottom:6px;margin-bottom:6px;gap:6px}\n  .gmm-slip-k{font-size:11px;letter-spacing:.12em;gap:5px}\n  .gmm-slip-k>span{font-size:8px;letter-spacing:.18em}\n  .gmm-slip-stamp{font-size:10.5px;padding:1px 6px}\n  .gmm-slip-body{font-size:12.5px;line-height:1.68}\n  .gmm-slip[data-state=\"empty\"],.gmm-slip[data-state=\"pending\"],.gmm-slip[data-state=\"error\"]{padding:6px 10px}\n  .gmm-slip-quiet{font-size:11px;letter-spacing:.04em}\n\n  .gmm-fs,.gmm-sh-bar{padding:7px 10px;gap:6px}\n  .gmm-fi,.gmm-sh-ic{width:16px;font-size:11.5px}\n  .gmm-ft{font-size:12.5px;letter-spacing:.1em}\n  .gmm-sh-t{font-size:12.5px;letter-spacing:.14em}\n  .gmm-hint{font-size:10.5px}\n  .gmm-fb{padding:7px 10px 9px}\n  .gmm-sh-empty{padding:9px 10px;font-size:11.5px}\n  .gmm-dls{padding:8px 10px;gap:6px}\n  .gmm-dl-name{font-size:12px}\n  .gmm-dl-st{font-size:10.5px}\n  .gmm-m{gap:2px}\n  .gmm-m>span{width:6px;height:2.5px}\n  .gmm-dl-bd{padding:2px 10px 9px 16px}\n  .gmm-notes{gap:6px;padding-left:8px}\n  .gmm-rk,.gmm-tr-bar,.gmm-tr-cue{font-size:10.5px}\n  .gmm-rv,.gmm-tr-tx{font-size:12px;line-height:1.65}\n}\n@container gmm (max-width:350px){\n  .gmm-bar{gap:4px;min-height:38px;padding:5px 7px}\n  .gmm-sig{flex-basis:19px;width:19px;height:19px}\n  .gmm-sig::after{inset:2px;font-size:7.5px}\n  .gmm-tz{font-size:12.5px;letter-spacing:.04em}\n  .gmm-te{font-size:6.5px;letter-spacing:.06em}\n  .gmm-mid{padding:0 1px;gap:4px}\n  .gmm-mid-txt{font-size:10px;letter-spacing:.03em;gap:3px}\n  .gmm-mid:has(.gmm-os:not(:empty)) .gmm-mid-txt{padding:1px 6px;letter-spacing:.03em}\n  .gmm-pause{flex-basis:22px;width:22px;height:22px}\n  .gmm-swbtn{width:21px;height:21px;font-size:10.5px}\n  .gmm-m>span{width:5px;height:2.5px}\n}\n@media (prefers-reduced-motion:reduce){.gmm *,.gmm *::before,.gmm *::after{animation:none!important;transition:none!important}}\n\n/* ★ NOW / NEXT（2026-12-09）：沿用旧骰台设计（此刻卡 + 下一步折叠），缺字段整块隐藏 */\n.gmm-now{border-color:rgba(216,182,110,.3);background:linear-gradient(90deg,rgba(216,182,110,.08),rgba(255,255,255,.02))}\n.gmm-nx{display:block}\n.gmm-nx .gmm-it{display:grid;grid-template-columns:24px minmax(0,1fr);column-gap:10px;align-items:start}\n.gmm-nx .gmm-no{position:relative;z-index:0;display:flex;align-items:center;justify-content:center;width:24px;height:24px;margin-top:1px;font-family:\"Cinzel\",\"Times New Roman\",serif;font-size:11px;font-weight:700;color:var(--c-gold2)}\n.gmm-nx .gmm-tx{display:block;min-width:0;font-size:14px;line-height:1.75;color:var(--c-fg);overflow-wrap:anywhere;word-break:break-word}\n.gmm-nx .gmm-it:has(.gmm-tx:empty){display:none}\n.gmm-cell.gmm-now:has(> .gmm-v:empty){display:none}\ndetails.gmm-fold:has(.gmm-nx):not(:has(.gmm-tx:not(:empty))){display:none}\n\n/* gm-pause-d ★ 暂停时中栏显示「❚❚ 抽签已暂停」（2026-12-10） */\n.gmm-root[data-paused=\"1\"] .gmm-mid .gmm-mid-txt{color:#e8c790;opacity:1;font-weight:600}\n.gmm-root[data-paused=\"1\"] .gmm-mid .gmm-mid-txt::before{content:\"❚❚\";font-size:8px;letter-spacing:-1px;color:#e8b06a}\n.gmm-root[data-paused=\"1\"] .gmm-mid .gmm-mid-txt::after{content:\"抽签已暂停\"}\n.gmm-root[data-paused=\"1\"] .gmm-mid::before,.gmm-root[data-paused=\"1\"] .gmm-mid::after{background:linear-gradient(90deg,transparent,rgba(224,176,106,.5),transparent)}\n.gmm-root[data-paused=\"1\"] .gmm-pause{border-color:rgba(224,176,106,.55);background:rgba(224,176,106,.13);color:#e8c790}\n</style>\n<details class=\"gmm-root\"><summary class=\"gmm-bar\"><span class=\"gmm-sig\"></span><span class=\"gmm-ttl\"><span class=\"gmm-tz\">命运骰台</span><span class=\"gmm-te\">THE FATE TABLE</span></span><span class=\"gmm-mid\" data-gm-ev-indicator data-ev-state=\"none\"><span class=\"gmm-mid-txt\"></span><span class=\"gmm-os\">$9</span></span><button type=\"button\" class=\"gmm-pause\" data-paused=\"0\" aria-label=\"暂停抽签\" title=\"暂停抽签\"></button><label class=\"gmm-swbtn\" title=\"切换深浅色\"><input type=\"checkbox\" class=\"gmm-sw\"></label><span class=\"gmm-chev\"></span></summary>\n<div class=\"gmm-bd\"><div class=\"gmm-tip\">$9</div>\n<div class=\"gmm-cell gmm-now\"><div class=\"gmm-k\">此刻<span>NOW</span></div><div class=\"gmm-v\">$2</div></div><div class=\"gmm-grid\"><div class=\"gmm-cell\"><div class=\"gmm-k\">天时<span>CAL</span></div><div class=\"gmm-v\">$3</div></div><div class=\"gmm-cell\"><div class=\"gmm-k\">骰落<span>LANDING</span></div><div class=\"gmm-v\"><span class=\"gmm-land\" data-land=\"$8\">$8</span></div></div></div>\n<div class=\"gmm-slip\" data-gm-statelink=\"event\" data-state=\"pending\"><div class=\"gmm-slip-hd\"><span class=\"gmm-slip-k\">本轮签文<span>ORACLE</span></span><span class=\"gmm-slip-quiet\">正在读取…</span></div></div>\n<details class=\"gmm-fold\"><summary class=\"gmm-fs\"><span class=\"gmm-fi\">✦</span><span class=\"gmm-ft\">执骰人手记</span><span class=\"gmm-fe\">MEMO</span><span class=\"gmm-hint\"></span><span class=\"gmm-chev\"></span></summary><div class=\"gmm-fb\"><div class=\"gmm-v\">$1</div></div></details>\n<details class=\"gmm-fold\" data-gm-oldstyle=\"1\" data-opt=\"next\"><summary class=\"gmm-fs\"><span class=\"gmm-fi\">◈</span><span class=\"gmm-ft\">下一步</span><span class=\"gmm-fe\">NEXT</span><span class=\"gmm-hint\"></span><span class=\"gmm-chev\"></span></summary><div class=\"gmm-fb\"><div class=\"gmm-nx\">\n<div class=\"gmm-it\"><span class=\"gmm-no\">1</span><span class=\"gmm-tx\">$4</span></div>\n<div class=\"gmm-it\"><span class=\"gmm-no\">2</span><span class=\"gmm-tx\">$5</span></div>\n<div class=\"gmm-it\"><span class=\"gmm-no\">3</span><span class=\"gmm-tx\">$6</span></div>\n<div class=\"gmm-it\"><span class=\"gmm-no\">4</span><span class=\"gmm-tx\">$7</span></div>\n</div></div></details>\n<details class=\"gmm-shadow\" data-gm-statelink=\"dark\" data-state=\"pending\"><summary class=\"gmm-sh-bar\"><span class=\"gmm-sh-ic\">◌</span><span class=\"gmm-sh-t\">暗流</span><span class=\"gmm-sh-e\">UNDERCURRENT</span><span class=\"gmm-threads\" data-gm-dark-threads></span><span class=\"gmm-chev\"></span></summary><div class=\"gmm-sh-bd\" data-gm-dark-body><div class=\"gmm-sh-empty\">正在读取…</div></div></details></div></details>\n<script>\n(function(){'use strict';\nvar root=document.querySelector('.gmm-root'),eventSlot=document.querySelector('[data-gm-statelink=\"event\"]'),darkSlot=document.querySelector('[data-gm-statelink=\"dark\"]'),pauseButton=document.querySelector('.gmm-pause'),evIndicator=document.querySelector('[data-gm-ev-indicator]');if(!root||!eventSlot||!darkSlot)return;\nfunction txt(v){return v==null?'':String(v)}function clear(n){while(n.firstChild)n.removeChild(n.firstChild)}function el(p,t,c,v){var n=document.createElement(t);if(c)n.className=c;n.textContent=txt(v);p.appendChild(n);return n}function pause(v){if(root)root.dataset.paused=v?'1':'0';if(!pauseButton)return;pauseButton.title=v?'恢复抽签（当前已暂停）':'暂停抽签';pauseButton.setAttribute('aria-label',pauseButton.title);pauseButton.dataset.paused=v?'1':'0'}\nfunction readPause(){var v=getVariables({type:'chat'})||{},g=v.gm_data||{};pause(!!(g['事件调度']&&g['事件调度']['暂停']===true))}function engine(){var w=[];try{w.push(window.parent)}catch(e){}try{if(w.indexOf(window.top)<0)w.push(window.top)}catch(e){}for(var i=0;i<w.length;i++)try{if(typeof w[i].gmP1TogglePause==='function')return w[i]}catch(e){}throw Error('未找到 GM 调度引擎暂停接口')}\nif(pauseButton){try{readPause()}catch(e){pauseButton.disabled=true;pauseButton.title='无法读取抽签状态：'+txt(e.message)}pauseButton.addEventListener('click',async function(e){e.preventDefault();e.stopPropagation();pauseButton.disabled=true;try{await engine().gmP1TogglePause();readPause()}catch(x){pauseButton.title='操作失败：'+txt(x.message);console.error('[StateLink 1.0.23]',x)}finally{pauseButton.disabled=false}})}\nfunction state(n,s){n.dataset.state=s}\nfunction slipHeader(){var h=document.createElement('div');h.className='gmm-slip-hd';var k=el(h,'span','gmm-slip-k','本轮签文');el(k,'span','','ORACLE');eventSlot.appendChild(h);return h}\nfunction rawEventText(ev){try{var id=txt(ev&&ev.id),vars=getVariables({type:'global',scope:'global'})||{},db=vars.gm_event_db;if(!id||!db||typeof db!=='object')return '';var buckets=Array.isArray(db)?[db]:Object.keys(db).map(function(k){return db[k]});for(var i=0;i<buckets.length;i++){var list=buckets[i];if(!Array.isArray(list))continue;for(var z=0;z<list.length;z++){var item=list[z];if(item&&txt(item.id)===id&&typeof item.t==='string'&&item.t.trim())return item.t.trim()}}}catch(e){console.warn('[StateLink 1.0.25] 原始事件库回查失败，使用楼层快照',e)}return ''}\nfunction cleanEventSnapshot(value){var b=txt(value),i=b.search(/（(?:标签：|尺度(?:·[^：）]+)?：|尺度参考·|基调：)/);return (i>=0?b.slice(0,i):b).trim()}\nfunction renderEvent(turn){clear(eventSlot);var h=slipHeader();if(!turn||typeof turn!=='object'){state(eventSlot,'error');el(h,'span','gmm-slip-quiet','当前回复没有 gm_turn 数据');return}var ev=turn['事件'];if(!ev||typeof ev!=='object'){state(eventSlot,'empty');el(h,'span','gmm-slip-quiet','本轮无签 · 命盘静谧');return}state(eventSlot,'rendered');el(h,'span','gmm-slip-stamp',txt(ev.bucket||ev.名称||'已触发'));var b=rawEventText(ev)||cleanEventSnapshot(ev.t||ev.描述||ev.内容);el(eventSlot,'div','gmm-slip-body',b)}\nfunction row(p,label,value,cls){var r=el(p,'div','gmm-row '+cls,'');el(r,'span','gmm-rk',label);el(r,'span','gmm-rv',txt(value)||'—');if(cls==='is-c')r.setAttribute('data-v',txt(value))}\nfunction turnKey(turn){try{return JSON.stringify(turn)}catch(e){return String(turn)}}\nvar lastTurnKey=null;\nfunction renderDark(turn,errMsg){var body=darkSlot.querySelector('[data-gm-dark-body]'),threads=darkSlot.querySelector('[data-gm-dark-threads]'),opened=new Set(),truth=new Set();body.querySelectorAll('.gmm-dl[open]').forEach(function(d){opened.add(d.getAttribute('data-st')+'|'+d.querySelector('.gmm-dl-name').textContent)});body.querySelectorAll('.gmm-tr-cb:checked').forEach(function(cb){var d=cb.closest('.gmm-dl');if(d)truth.add(d.getAttribute('data-st')+'|'+d.querySelector('.gmm-dl-name').textContent)});clear(body);clear(threads);if(!turn||typeof turn!=='object'){state(darkSlot,'error');el(body,'div','gmm-sh-empty is-err',errMsg||'当前回复没有 gm_turn 数据。');return}var items=Array.isArray(turn['暗线'])?turn['暗线']:[],valid=items.filter(function(x){return x&&typeof x==='object'});if(!valid.length){state(darkSlot,'empty');el(body,'div','gmm-sh-empty','台下静谧，当前没有暗线。');return}valid.slice(0,3).forEach(function(x){var t=el(threads,'span','gmm-th','');t.setAttribute('data-st',txt(x['状态']))});valid.forEach(function(x){var s=txt(x['状态']),key=s+'|'+(txt(x['名称'])||'未命名暗线'),d=document.createElement('details');d.className='gmm-dl';d.setAttribute('data-st',s);if(opened.has(key))d.open=true;var sm=el(d,'summary','gmm-dls','');el(sm,'span','gmm-dl-mark','');el(sm,'span','gmm-dl-name',txt(x['名称'])||'未命名暗线');el(sm,'span','gmm-dl-st',s);var m=el(sm,'span','gmm-m','');for(var z=0;z<4;z++)m.appendChild(document.createElement('span'));el(sm,'span','gmm-chev','');var bd=el(d,'div','gmm-dl-bd',''),notes=el(bd,'div','gmm-notes','');row(notes,'表象',x['表象'],'is-a');row(notes,'线头',x['线头'],'is-c');row(notes,'引爆',x['引爆'],'is-x');if(txt(x['真相'])){var tr=el(notes,'div','gmm-tr',''),bar=el(tr,'label','gmm-tr-bar',''),cb=document.createElement('input');cb.type='checkbox';cb.className='gmm-tr-cb';bar.appendChild(cb);el(bar,'span','','真相');el(bar,'span','gmm-tr-cue','');var wrap=el(tr,'div','gmm-tr-wrap',''),clip=el(wrap,'div','gmm-tr-clip','');el(clip,'div','gmm-tr-tx',x['真相']);if(truth.has(key))cb.checked=true}body.appendChild(d)});state(darkSlot,'rendered')}\nfunction refresh(){try{if(typeof getVariables!=='function'||typeof getCurrentMessageId!=='function')throw Error('需要启用 JS-Slash-Runner 消息 HTML 渲染 API');readPause();var v=getVariables({type:'message',message_id:getCurrentMessageId()})||{},t=v.gm_turn,key=turnKey(t);if(evIndicator)evIndicator.dataset.evState=t&&t['事件']&&typeof t['事件']==='object'?'has':'none';if(key!==lastTurnKey){renderEvent(t);renderDark(t);lastTurnKey=key}}catch(e){var msg='读取当前回复变量失败：'+txt(e.message);if(evIndicator)evIndicator.dataset.evState='none';if(eventSlot.dataset.state==='pending'||eventSlot.dataset.state==='rendered'){clear(eventSlot);state(eventSlot,'error');var h=slipHeader();el(h,'span','gmm-slip-quiet',msg)}if(darkSlot.dataset.state==='pending'||darkSlot.dataset.state==='rendered')renderDark(null,msg);console.error('[StateLink 1.0.23]',e)}}refresh();setInterval(refresh,1000)\n})();\n</script>\n</div>\n</body>\n```","trimStrings":[],"placement":[2],"disabled":false,"markdownOnly":true,"promptOnly":false,"runOnEdit":true,"substituteRegex":0,"minDepth":null,"maxDepth":null},{"id":"5d8fd5fa-0fa8-4884-b55d-945754e3870f","scriptName":"GM变量块（隐藏+不发送）","disabled":false,"runOnEdit":true,"findRegex":"/<GM变量>(?:(?!<\\/?think[^>]*>)[\\s\\S])*?<\\/GM变量>\\s*(?![\\s\\S]*<\\/think[^>]*>)/g","trimStrings":[],"replaceString":"","placement":[2],"substituteRegex":0,"minDepth":null,"maxDepth":null,"markdownOnly":true,"promptOnly":true},{"id":"bdf2933f-21ab-40d1-8677-712992efe5db","scriptName":"清理旧GM笔记（只要最近3个）","disabled":false,"runOnEdit":true,"findRegex":"/\\s*<(?:GM_memo|mise-en-scene)>(?:(?!<\\/?think[^>]*>)[\\s\\S])*?<\\/(?:GM_memo|mise-en-scene)>(?![\\s\\S]*<\\/think[^>]*>)/g","trimStrings":[],"replaceString":"","placement":[2],"substituteRegex":0,"minDepth":6,"maxDepth":null,"markdownOnly":false,"promptOnly":true}];
+const GM_RX_KEY = 'gm_dice_regex';
+const GM_RX_LABELS = ['骰台面板', '变量隐藏', '旧笔记清理'];
+const gmRxDigest = r => gmRxHash(gmRxSignature(r));
+const GM_RX_DIGESTS = GM_RX_PACK.map(gmRxDigest);
+
+// 预留 META 的协议与独立正则入口。正文和触发条件定稿之前不产生任何输出。
+function gmMetaNoteModule() {
+  return { enabled: false, protocol: '', rules: [] };
+}
+
+function gmRxHost() {
+  try {
+    const local = typeof SillyTavern !== 'undefined' && SillyTavern;
+    const c = local?.getContext?.() || window.parent.SillyTavern?.getContext?.();
+    if (c?.extensionSettings && typeof c.saveSettingsDebounced === 'function') return c;
+  } catch (_) {}
+  return null;
+}
+
+// 不改传入数组。只有内容与出厂版或上次托管版本一致的条目才允许跟随更新。
+// 多款皮肤曾共用 ID，不能单靠 ID 或名称认领。
+function gmRxPlan(rows, state, manual) {
+  const next = rows.slice(), owned = { ...state.owned }, skipped = [], changes = [];
+  const meta = gmMetaNoteModule();
+  const rules = meta.enabled ? GM_RX_PACK.concat(meta.rules) : GM_RX_PACK;
+  rules.forEach((def, k) => {
+    const old = owned[def.id];
+    if (!manual && !old && state.excluded?.includes(def.id)) {
+      skipped.push((GM_RX_LABELS[k] || def.scriptName) + '未托管');
+      return;
+    }
+    const matches = rows.filter(r => r.id === (old?.id || def.id) || r.scriptName === def.scriptName ||
+      r.findRegex === def.findRegex || (k === 0 && r.markdownOnly && !r.disabled &&
+        (r.scriptName?.startsWith('GM美化-') || /mise-en-scene/i.test(r.findRegex || ''))));
+    const label = GM_RX_LABELS[k] || def.scriptName;
+    if (matches.length > 1) { skipped.push(label + '有多条候选'); return; }
+    const hit = matches[0];
+    if (!hit && old && !manual) { skipped.push(label + '已移除'); return; }
+    const digest = hit && gmRxDigest(hit);
+    const target = GM_RX_DIGESTS[k] || gmRxDigest(def);
+    if (hit && (hit.disabled || !hit.id || (digest !== target &&
+        !(old && old.id === hit.id && old.hash === digest) &&
+        !(manual && GM_RX_LEGACY[k]?.includes(digest))))) {
+      skipped.push(label + (hit.disabled ? '已手动关闭' : '为其他样式或已修改'));
+      return;
+    }
+    const id = hit?.id || def.id;
+    if (rows.some(r => r !== hit && r.id === id)) { skipped.push(label + '标识重复'); return; }
+    owned[def.id] = { id, hash: target };
+    if (digest === target) return;
+    const after = { ...hit, ...def, id, placement: [...def.placement], trimStrings: [...def.trimStrings] };
+    const index = hit ? rows.indexOf(hit) : next.length;
+    next[index] = after;
+    changes.push({ id, label, before: hit || null, hash: target });
+  });
+  return { next, owned, skipped, changes };
+}
+
+function gmRxRestore(rows, backup) {
+  const next = rows.slice();
+  for (const change of backup) {
+    const matches = next.filter(r => r.id === change.id);
+    if (matches.length !== 1 || gmRxDigest(matches[0]) !== change.hash)
+      throw Error('正则已经被修改或移除，保留现状，未回退。');
+    const i = next.indexOf(matches[0]);
+    if (change.before) next[i] = change.before;
+    else next.splice(i, 1);
+  }
+  return next;
+}
+
+// 酒馆助手的全量写回会重置其他规则的 substituteRegex。按酒馆原生全局保存路径写入。
+// 设置与规则同步保存；只在实际变化时替换数组，避免启动时反复触发 CHAT_CHANGED。
+function gmRxCommit(ctx, next, state) {
+  const ext = ctx.extensionSettings;
+  const prev = ext[GM_RX_KEY], rows = ext.regex;
+  try {
+    if (next) ext.regex = next;
+    ext[GM_RX_KEY] = state;
+    ctx.saveSettingsDebounced();
+  } catch (e) {
+    if (next) ext.regex = rows;
+    ext[GM_RX_KEY] = prev;
+    throw e;
+  }
+}
+
+function gmRxSync(ctx, action) {
+  const ext = ctx.extensionSettings;
+  const state = ext[GM_RX_KEY] || {};
+  if (action === 'boot' && !state.auto) return;
+  if (action === 'pause') {
+    gmRxCommit(ctx, null, { ...state, auto: false });
+    return '已暂停自动更新，现有正则继续生效';
+  }
+  if (ext.disabledExtensions?.includes('regex')) throw Error('请先在酒馆启用正则扩展。');
+  const rows = ext.regex ?? [];
+  if (!Array.isArray(rows)) throw Error('无法识别酒馆正则列表，未写入。');
+  if (action === 'undo') {
+    if (!state.backup?.length) return '暂无可回退的改动';
+    gmRxCommit(ctx, gmRxRestore(rows, state.backup), { auto: false });
+    return '已撤销上次安装或更新，自动同步暂停。重新打开聊天可刷新旧楼。';
+  }
+  const plan = gmRxPlan(rows, state, action === 'install');
+  const changed = plan.changes.length > 0;
+  const auto = Object.keys(plan.owned).length > 0;
+  const excluded = GM_RX_PACK.filter(def => !plan.owned[def.id]).map(def => def.id);
+  const updated = { ...state, auto, owned: plan.owned, skipped: plan.skipped, excluded };
+  if (changed) updated.backup = plan.changes;
+  if (changed || JSON.stringify(updated) !== JSON.stringify(state)) {
+    gmRxCommit(ctx, changed ? plan.next : null, updated);
+  }
+  const message = changed ? '已同步 ' + plan.changes.length + ' 条正则，重新打开聊天可刷新旧楼。' : '没有需要写入的正则。';
+  return message + (plan.skipped.length ? '已保留原状：' + plan.skipped.join('、') : '');
+}
+
+function gmRxBoot() {
+  const c = gmRxHost();
+  if (!c?.extensionSettings[GM_RX_KEY]?.auto) return;
+  try {
+    const old = c.extensionSettings.regex;
+    const note = gmRxSync(c, 'boot');
+    if (old !== c.extensionSettings.regex && typeof toastr !== 'undefined') toastr.info(note);
+  } catch (e) { console.warn('[GM引擎] 配套正则同步失败', e); }
+}
+
+function gmRxSettings(fold, g) {
+  const prefs = g.gm_output || {};
+  const ctx = gmRxHost();
+  const state = ctx?.extensionSettings[GM_RX_KEY] || {};
+  const button = (action, label, attrs = '') =>
+    '<button type="button" class="ghost" data-gm-click="gmRxAction" data-gm-a0="' + action + '" ' + attrs + '>' + label + '</button>';
+  const field = (key, name) => {
+    const on = prefs[key] !== false;
+    const present = new RegExp('^\\s*' + key + '\\s*[｜|：:]', 'm').test(gmProtoText());
+    return '<div class="mv" style="justify-content:space-between;align-items:center;gap:8px"><span>' + name + ' · ' + key + '</span>'
+      + (present ? button(key, on ? '已开' : '已关', 'aria-pressed="' + on + '"') : '<span class="note">原稿无此行</span>') + '</div>';
+  };
+  let body = field('NOW', '此刻') + field('NEXT', '下一步')
+    + '<div class="mv" style="justify-content:space-between"><span>GM 小纸条 · META</span><span class="note">未开放</span></div>'
+    + '<div class="note">' + (gmProtoOn() ? '预设或角色卡已提供的字段可以关闭。只影响后续回写，保留原稿和历史楼层。' : '协议已关闭。重新开启回写后，字段选择生效。') + '</div>'
+    + '<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px">命运骰台 · StateLink</div>'
+    + '<div class="note">面板美化、隐藏 GM 变量、只发送最近三轮笔记。安装后随引擎同步，保留手改和其他皮肤。</div>';
+  if (ctx) {
+    if (state.skipped?.length) body += '<div class="note" style="color:var(--warn)">保留原状 · ' + gmP1Esc(state.skipped.join('、')) + '</div>';
+    body += '<div class="mv" style="flex-wrap:wrap;gap:6px">' + button('install', state.auto ? '检查并同步' : '安装并同步')
+      + (state.auto ? button('pause', '暂停同步') : '')
+      + (state.backup?.length ? button('undo', '撤销上次改动') : '') + '</div>';
+  } else body += '<div class="note">当前环境无法管理酒馆正则。</div>';
+  return fold('set_output', '记账与显示', state.auto ? (state.skipped?.length ? '部分正则已保留' : '正则自动同步') : '可安装命运骰台', body, !!ctx && !ctx.extensionSettings[GM_RX_KEY]);
+}
+
+let gmRxBusy = false;
+async function gmRxAction(action) {
+  if (gmRxBusy) return;
+  gmRxBusy = true;
+  try {
+    if (action === 'NOW' || action === 'NEXT') {
+      await updateVariablesWith(v => {
+        const prefs = { ...v.gm_output };
+        prefs[action] = prefs[action] === false;
+        return { ...v, gm_output: prefs };
+      }, GLOB);
+    } else {
+      const ctx = gmRxHost();
+      if (!ctx || !['install','pause','undo'].includes(action)) return;
+      if (action === 'install' && !await gmDlgConfirm('安装或更新命运骰台的三条全局正则，并随引擎自动同步。已手改、已停用或其他皮肤的条目会保留。', { title: '同步配套正则', ok: '同步' })) return;
+      if (action === 'undo' && !await gmDlgConfirm('撤销上一次正则改动并暂停同步。该次新增的条目会移除，更新的条目会还原。', {ok:'撤销'})) return;
+      await gmDlgAlert(gmRxSync(ctx, action));
+    }
+    gmUiRenderSettingsPage();
+  } catch (e) { await gmDlgAlert('未能完成操作。' + e.message); }
+  finally { gmRxBusy = false; }
+}
+if (typeof gmEvExpose === 'function') gmEvExpose('gmRxAction', gmRxAction);
+
 // v0.46.0：引擎协议块（执行层，模型无关 —— 用户 2026-11-19 定调）
 //   为什么单独一块：协议里的字段名/键名/窗口轮数是引擎解析的输入，
 //   以前放在世界书（文本）里、引擎在插件（解析）里 → 改了一边忘了另一边就会错配
@@ -18815,7 +19039,14 @@ async function gmDarkToggle() {
 
 /** 实际注入给模型的协议文本（含暗线关闭抑制句；编辑框仍用 gmProtoText 的纯文本） */
 function gmProtoEffText() {
-  const t = gmProtoText();
+  // 只裁掉协议模板中的字段行，不覆盖玩家保存的原稿。
+  const prefs = typeof gmGlobRead === 'function' ? gmGlobRead()?.gm_output || {} : {};
+  let t = gmProtoText().split('\n').filter(line => {
+    const key = line.match(/^\s*(NOW|NEXT)\s*[｜|：:]/)?.[1];
+    return !key || prefs[key] !== false;
+  }).join('\n');
+  const note = typeof gmMetaNoteModule === 'function' && gmMetaNoteModule();
+  if (note?.enabled && note.protocol) t += '\n\n' + note.protocol;
   if (gmDarkOn()) { return t; }
   return GM_DARK_OFF_LINE + '\n\n' + t;
 }
@@ -18939,8 +19170,8 @@ function gmProtoLock() {
 function gmProtoCardHtml() {
   const on = gmProtoOn();
   const userSet = (typeof gmProtoStore()[GM_PROTO_KEY] === 'string');
-  const body = gmProtoText();
   const unlocked = (__gmProtoUnlocked === true);
+  const body = unlocked ? gmProtoText() : gmProtoEffText();
   // ★ v0.63.0：整张卡可折叠（默认收起）—— 协议默认就是锁定的，平时不需要看。
   const _pOpen = (typeof gmFoldIsOpen === 'function') ? gmFoldIsOpen('proto_card', false) : false;
   const head = '<div class="ct foldhead" data-f="proto_card" data-gm-click="gmP1ToggleFold" data-gm-a0="@this" style="cursor:pointer;user-select:none">'
@@ -18958,7 +19189,7 @@ function gmProtoCardHtml() {
     + '</div>'
     + ((typeof gmDarkOn === 'function' && !gmDarkOn())
       ? ('<div class="note" style="color:var(--warn);font-size:10.5px;margin:2px 0 6px">'
-        + '暗线模块已关闭：注入时会在协议最前面加一句「暗线模块已关闭」的抑制句（编辑框里不显示，点「预览」能看到）。'
+        + '暗线模块已关闭：注入时会在协议最前面加一句「暗线模块已关闭」的抑制句（解锁后可编辑未裁剪的原稿）。'
         + '开关在第一页「在册暗线」右侧。</div>')
       : '');
 
@@ -23613,4 +23844,5 @@ function gmSelfCheckDeps() {
 try {
   setTimeout(function () { try { gmSelfCheckDeps(); } catch (e) { gmErr('gmSelfCheckDeps', e); } }, 0);
   gmPrRun('boot');
+  gmRxBoot();
 } catch (e) {}
