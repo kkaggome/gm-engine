@@ -534,7 +534,7 @@
         保留不动：暂停态的高亮色（琥珀 / --warn）仍是「状态」语义 —— 状态用颜色表达，动作用图标表达。
 
 */
-const GM_ENGINE_VERSION = '0.99.3';
+const GM_ENGINE_VERSION = '0.99.5';
 console.log('[GM引擎] GM 调度引擎 v' + GM_ENGINE_VERSION + ' 加载');
 
 /* ══════════ ⓪ 环形错误缓冲（v0.75.3 · review 建议④）══════════
@@ -6188,6 +6188,65 @@ function gmDlgPrompt(title, def, opts) {
   const o = opts || {};
   return gmDlg({ title: title, input: { value: def || '', placeholder: o.placeholder || '', multiline: o.multiline === true }, ok: o.ok || '确定', cancel: o.cancel || '取消' });
 }
+const GM_HISTORY = [{"version":"0.99.5","date":"","notes":["设置 → 内容更新可分别选择事件库和提示词的更新方式。首次建立比较依据，日后按字段或段落核对差异，支持保留、采用、待定和撤销。","事件正文修改后保留原 ID。导入时遇到同 ID 不同正文或所属池冲突会停止并提示，避免混入重复事件。","提示词支持单独锁定模块。新版调整结构时，失去原位置的自定义段落可在审阅页查看。"]},{"version":"0.99.3","date":"2026-12-14","notes":["设置页新增「记账与显示」。预设或角色卡已有场景信息、后续动向时，可分别关闭 NOW 和 NEXT。历史楼层与保存的协议原稿不变。","首次点击「安装并同步」可安装命运骰台 StateLink、隐藏 GM 变量、清理旧笔记三条全局正则。此后随引擎同步，可暂停或撤销上次正则改动。","已有其他皮肤、手动停用或修改过的规则会保留。重新打开聊天可刷新已显示的楼层。"]},{"version":"0.99.2","date":"2026-12-14","notes":["引擎现在会自己维护一本叫「GM引擎·自动」的世界书：规则类内容放在角色定义之前，聊天里只留调度台和输出格式。开启前请先关掉旧的 GM 世界书，否则同一套规则会发送两遍。","事件提示改成了指引式（会提醒「按前面的规则手册执行」），事件内容本身没有变。","三种轮次（本轮事件 / 落地中 / 空轮余韵）的提醒文案重写了，指向更明确。"]},{"version":"0.99.1","date":"2026-12-14","notes":["协议块与调度台统一改到注入深度 0（以前分别是 2 和 4），不再插进聊天记录中间打断上下文。","去掉了抽到事件时那句额外提醒（调度台自己已经在深度 0，重复了）。"]},{"version":"0.99.0","date":"2026-12-14","notes":["设置页新增「提示词」，默认关闭。开启前请先关闭旧 GM 世界书，避免重复发送。","可按段编辑、对照官方新版、恢复原文、添加自己的段落，或在「我的需求」里填入范例。选择口味后可预览。","两种口味的暗线和规则手册都放在深度 0。手册默认始终注入，也可选择随事件注入，抽中、落地中和最后一轮有事件正文时才发送。暗线和手册都可以单独关闭。"]},{"version":"0.97.16","date":"2026-12-13","notes":["设置页新增「版本与更新」：可以随时手动检查新版本。"]},{"version":"0.97.15","date":"2026-12-13","notes":["首个自动更新版本：以后有新版会在这里提示，点「现在更新」即可，不用再手动导入。"]}];
+// 用面板所在文档的顶层对话框。关闭后保留原页、折叠状态和滚动位置。
+function gmUiHistory() {
+  const { doc, panel } = gmUiEnsurePanel();
+  if (doc.getElementById('gmplug-history')) return;
+  const colors = doc.defaultView.getComputedStyle(panel);
+  const dialog = doc.createElement('dialog');
+  dialog.id = 'gmplug-history';
+  dialog.setAttribute('aria-label', '更新日志');
+  for (const k of ['bg','bg2','txt','dim','acc','line']) {
+    const v = colors.getPropertyValue('--' + k);
+    if (v) dialog.style.setProperty('--' + k, v);
+  }
+  const add = (parent, tag, text) => {
+    const el = doc.createElement(tag);
+    if (text != null) el.textContent = text;
+    parent.append(el);
+    return el;
+  };
+  add(dialog, 'style', `
+    #gmplug-history{position:fixed;inset:0;margin:auto;padding:0;width:min(500px,94vw);height:80vh;height:min(660px,84dvh);max-height:90vh;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--txt);font:14px/1.65 system-ui;text-align:left;overflow:hidden;z-index:2147483600}
+    #gmplug-history[open]{display:flex;flex-direction:column}
+    #gmplug-history::backdrop{background:rgba(0,0,0,.52)}
+    #gmplug-history header{display:flex;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--bg2)}
+    #gmplug-history button{font:inherit;color:var(--acc);background:transparent;border:0;cursor:pointer;min-height:40px;padding:0 6px}
+    #gmplug-history section{overflow:auto;overscroll-behavior:contain;padding:0 18px 16px}
+    #gmplug-history details{border-bottom:1px solid var(--line);padding:0;background:none}
+    #gmplug-history summary{cursor:pointer;padding:15px 0;font-weight:600;font-variant-numeric:tabular-nums}
+    #gmplug-history time{float:right;color:var(--dim);font-weight:400;font-size:12px}
+    #gmplug-history small{color:var(--acc);margin-left:8px}
+    #gmplug-history ul{margin:0 0 16px;padding-left:20px;overflow-wrap:anywhere}
+    #gmplug-history li+li{margin-top:10px}
+    #gmplug-history li::marker{color:var(--acc)}
+  `);
+  const head = add(dialog, 'header');
+  const back = add(head, 'button', '‹ 返回');
+  back.type = 'button';
+  add(head, 'strong', '更新日志');
+  const list = add(dialog, 'section');
+  for (const row of GM_HISTORY) {
+    const item = add(list, 'details');
+    const summary = add(item, 'summary');
+    if (row.date) add(summary, 'time', row.date);
+    add(summary, 'span', 'v' + row.version);
+    if (row.version === GM_ENGINE_VERSION) {
+      item.open = true;
+      add(summary, 'small', '当前版本');
+    }
+    const ul = add(item, 'ul');
+    for (const line of row.notes) add(ul, 'li', line);
+  }
+  back.onclick = () => dialog.close ? dialog.close() : dialog.remove();
+  dialog.addEventListener('close', () => dialog.remove(), { once:true });
+  doc.documentElement.append(dialog);
+  if (dialog.showModal) dialog.showModal();
+  else dialog.setAttribute('open','');
+}
+if (typeof gmEvExpose === 'function') gmEvExpose('gmUiHistory', gmUiHistory);
+
 // GM 调度引擎 · 面板（魔杖菜单入口）
 // 外观与骨架沿用 V2.50 的「事件调度台」：标题栏 / 状态行 / 标签页 / 卡片。
 // CSS 由构建时从 V2.50 原样注入（GM_PANEL_CSS，前缀已换成 gmplug-）。
@@ -6514,7 +6573,7 @@ function gmUiRender(state, lastPick) {
   globalThis.__gmUiLastPick = lastPick || null;
   const ver = (typeof GM_ENGINE_VERSION !== 'undefined') ? GM_ENGINE_VERSION : '?';
   r.panel.innerHTML = `
-    <div class="hd"><span><span class="dot"></span>共梦 · 事件调度台 v${ver}</span><span class="x" id="gmplug-close" title="关闭面板">&#x2715;&#xFE0E;</span></div>
+    <div class="hd"><span><span class="dot"></span>共梦 · 事件调度台 <button type="button" class="ghost" style="font:inherit;color:var(--acc);padding:3px 5px;text-decoration:underline;text-underline-offset:3px" title="更新日志" aria-label="查看 v${ver} 更新日志" data-gm-click="gmUiHistory">v${ver}</button></span><span class="x" id="gmplug-close" title="关闭面板">&#x2715;&#xFE0E;</span></div>
     <div class="status" id="gmplug-status">就绪</div>
     <div class="bd"><div class="gmplug-page" id="gmplug-page"></div></div>
     <div class="gmplug-tabs">
@@ -6804,7 +6863,7 @@ function gmUiRenderSettingsPage() {
 
   if (typeof gmPrRead === 'function') {
     const u = gmPrRead();
-    const factory = GM_PROMPTS_FACTORY;
+    const factory = gmPrFactory();
     const btn = (action, id, label, active, disabled) =>
       '<button class="ghost" data-gm-click="gmUiPrompt" data-gm-a0="' + action + '" data-gm-a1="' + id + '"'
       + (disabled ? ' disabled' : '') + (active === undefined ? '' : ' aria-pressed="' + !!active + '"')
@@ -6826,6 +6885,7 @@ function gmUiRenderSettingsPage() {
     h += foldCard('set_prompts', '提示词', (u.on ? '已开启' : '已关闭') + ' · ' + (u.flavor || '请选择口味'), body, false);
   }
 
+  if (typeof gmUpSettings === 'function') h += gmUpSettings(foldCard,g);
   if (typeof gmRxSettings === 'function') h += gmRxSettings(foldCard, g);
 
   // ④b 版本与更新（v0.97.16）：加载器版才有自动更新；内联版（老的整份导入）只显示版本号。
@@ -6834,9 +6894,10 @@ function gmUiRenderSettingsPage() {
     const _ld = gmUiLoader();
     const _ch = gmUiLoaderChannel();
     h += foldCard('set_update', '版本与更新', 'v' + _ver + (_ld ? ' · 自动更新已开启' : ' · 手动导入版'),
-      _ld
-        ? '<div class="mv" style="margin-top:2px"><button class="ghost" data-gm-click="gmUiCheckUpdate">检查更新</button></div>'
-          + '<div class="mv" style="margin-top:6px">'
+      '<div class="mv" style="margin-top:2px;gap:8px;flex-wrap:wrap">'
+        + (_ld ? '<button class="ghost" data-gm-click="gmUiCheckUpdate">检查更新</button>' : '')
+        + '<button class="ghost" data-gm-click="gmUiHistory">更新日志</button></div>'
+        + (_ld ? '<div class="mv" style="margin-top:6px">'
           + '<button class="' + (_ch === 'stable' ? 'onoff accent on' : 'ghost') + '" data-gm-click="gmUiSetChannel" data-gm-a0="stable">稳定版</button>'
           + '<button class="' + (_ch === 'beta' ? 'onoff accent on' : 'ghost') + '" data-gm-click="gmUiSetChannel" data-gm-a0="beta">测试版</button>'
           + '</div>'
@@ -6844,7 +6905,7 @@ function gmUiRenderSettingsPage() {
             ? '测试版 —— 会先收到还没对外发布的新版本，可能有 bug。'
             : '稳定版 —— 只收到对外发布的版本。') + '切换后刷新页面生效。</div>'
           + '<div class="note" style="color:var(--dim);font-size:10.5px">每次打开酒馆会自动查一次；这里可以随时手动查。跳过过的版本这里也会提示。事件库和设置不受更新影响。</div>'
-        : '<div class="note" style="color:var(--dim);font-size:10.5px">当前是整份导入的老版本，不会自动更新。导入「GM调度引擎-加载器.json」后，以后有新版会自动提示。</div>',
+        : '<div class="note" style="color:var(--dim);font-size:10.5px">当前是整份导入的老版本，不会自动更新。导入「GM调度引擎-加载器.json」后，以后有新版会自动提示。</div>'),
       false);
   }
 
@@ -9218,7 +9279,7 @@ function gmEvGetDoc() {
   return null;
 }
 
-// 事件 key：正文 → 短 hash（内部用，对用户隐藏；正文相同=同一事件，改一个字=另一事件）
+// 事件 key：正文 → 短 hash（内部用，对用户隐藏；只在创建时分配，后续编辑保持 ID）
 function gmEvKey(t) {
   const s = String(t == null ? '' : t);
   let h = 0;
@@ -9400,7 +9461,7 @@ function gmEvPoolIntro(poolName) {
     const m = (g['gm_pool_intro'] && typeof g['gm_pool_intro'] === 'object') ? g['gm_pool_intro'] : {};
     const v = m[poolName];
     if (typeof v === 'string' && v.trim()) { return v.trim(); }
-    return GM_POOL_INTRO_DEF[poolName] || '';
+    return (g.gm_official_updates?.events?.base?.cfg?.gm_pool_intro || GM_POOL_INTRO_DEF)[poolName] || '';
   } catch (e) { return GM_POOL_INTRO_DEF[poolName] || ''; }
 }
 
@@ -9518,8 +9579,8 @@ function gmEvEditEvent(poolName, evId) {
         const arr = cur[poolName] || [];
         const idx = arr.findIndex(e => String(e.id) === String(evId));
         if (idx < 0) { await gmDlgAlert('[GM引擎] 这条事件已不存在'); return; }
-        // 改正文后 id 跟着正文走（同池内按正文判重）
-        const newId = (t !== String(arr[idx].t || '')) ? gmEvKey(t) : arr[idx].id;
+        // 正文、冷却和标签独立更新，修改正文也要保持事件身份和已有冷却。
+        const newId = arr[idx].id || gmEvKey(t);
         if (t !== String(arr[idx].t || '') && arr.some((e, i) => i !== idx && String(e.t) === t)) {
           await gmDlgAlert('[GM引擎] 这个池里已经有完全相同正文的事件了'); return;
         }
@@ -11040,7 +11101,7 @@ async function gmEvBuildPack(mode) {
     pack.池子简介 = (function () {
       const out = {};
       try {
-        for (const p of Object.keys(GM_POOL_INTRO_DEF)) { out[p] = GM_POOL_INTRO_DEF[p]; }
+        Object.assign(out,g.gm_official_updates?.events?.base?.cfg?.gm_pool_intro || GM_POOL_INTRO_DEF);
         const cur = (g['gm_pool_intro'] && typeof g['gm_pool_intro'] === 'object') ? g['gm_pool_intro'] : {};
         for (const p of Object.keys(cur)) {
           const v = String(cur[p] == null ? '' : cur[p]).trim();
@@ -11201,6 +11262,10 @@ async function gmEvRestoreFactory(opts) {
       [POOL_LAND_KEY]: JSON.parse(JSON.stringify(meta.池子落地 || {})),
       'gm_tag_list': (meta.大类列表 || []).slice(),
       'gm_pool_intro': {},
+      ...(typeof gmUpFactory==='function'?{gm_official_updates:{
+        ...gmGlobRead().gm_official_updates,
+        events:{mode:gmUpMode(gmGlobRead(),'events'),base:gmUpFactory(),version:GM_ENGINE_VERSION}
+      }}:{}),
       /* ★ v0.83.6：池级尺度 / 余韵 / 池写作 一并回出厂。
          以前只恢复 基调/落地/简介，于是「命题（15 池）、尺度（16 项）、余韵（2 项）」全丢，
          「异常」命题还退回旧的轻喜剧口径（内置方向种子没跟着改）。 */
@@ -11391,6 +11456,22 @@ async function gmEvMergeImport(pack, selectedPools, opts) {
     const incTagList = Array.isArray(pack.大类列表) ? pack.大类列表 : [];
     const picked = (Array.isArray(selectedPools) && selectedPools.length) ? selectedPools : Object.keys(inc);
 
+    // 同 ID 不同正文不能靠追加解决。先检查全部选中池，避免部分写入。
+    const occupied = new Map();
+    for (const [pool,list] of Object.entries(cur)) {
+      if (force && picked.includes(pool)) continue;
+      for (const e of list) if(e.id) occupied.set(String(e.id),[pool,e.t]);
+    }
+    for (const pool of picked) for(const e of Array.isArray(inc[pool])?inc[pool]:[]) {
+      if(!e?.t) continue;
+      const key=String(e.id||gmEvKey(e.t)), prior=occupied.get(key);
+      if(prior && (prior[0]!==pool || prior[1]!==e.t)) {
+        await gmDlgAlert('事件 ID 冲突 · '+key+'（'+prior[0]+' / '+pool+'）。本次未导入。官方升级请用设置里的「内容更新」，拓展包请先更换冲突 ID。');
+        report.blocked=true;
+        return report;
+      }
+      occupied.set(key,[pool,e.t]);
+    }
     // ★ 以文件为准：先把选中的池子清空，事件完全等于文件（能删掉你删过的事件）
     if (force) {
       for (const pool of picked) {
@@ -11872,6 +11953,7 @@ function gmEvShowImport() {
       if (!await gmTagAskConfirm('以文件为准导入？\n\n' + dt + '\n\n确定按文件重建吗？')) return;
     }
     const r = await gmEvMergeImport(pack, boxes.length ? picked : null, { force });
+    if(r.blocked)return;
     await gmDlgAlert('[GM引擎] 导入完成\n新增 ' + r.added + ' 条\n跳过重复 ' + r.dup + ' 条'
       + (r.dupMerged ? '（其中 ' + r.dupMerged + ' 条重复事件补上了包里的标签）' : '')
       + '\n涉及 ' + r.pools + ' 个池子'
@@ -18406,11 +18488,17 @@ function gmPrModuleEnabled(id) {
   return id !== 'dark' || typeof gmDarkOn !== 'function' || gmDarkOn();
 }
 
+function gmPrFactory() {
+  const saved = gmGlobRead()?.gm_official_updates?.prompts?.base;
+  return saved?.modules && saved?.flavors ? saved : GM_PROMPTS_FACTORY;
+}
+
 function gmPrEntries(user) {
+  const factory = gmPrFactory();
   const flavor = user.flavor;
-  return gmPrAssemble(GM_PROMPTS_FACTORY, user, flavor)
+  return gmPrAssemble(factory, user, flavor)
     .filter(m => gmPrModuleEnabled(m.moduleId)).map(m => {
-    const uid = GM_PROMPTS_FACTORY.modules.findIndex(x => x.id === m.moduleId);
+    const uid = factory.modules.findIndex(x => x.id === m.moduleId);
     const order = GM_PR_ORDER[flavor][m.moduleId];
     if (!Number.isInteger(order)) throw Error('缺少模块顺序：' + m.name);
     return {
@@ -18491,7 +18579,14 @@ function gmPrRun(action, id) {
     if (action !== 'edit' && (u.on || prior.on)) await gmPrSync(u);
     if (save) {
       try {
-        await updateVariablesWith(v => ({ ...v, gm_prompts: u }), GLOB);
+        await updateVariablesWith(v => {
+          const out={ ...v, gm_prompts: u };
+          if(typeof gmUpBundle==='function' && !v.gm_official_updates?.prompts)
+            out.gm_official_updates={...v.gm_official_updates,prompts:{
+              mode:'smart',version:GM_ENGINE_VERSION,base:gmUpBundle('prompts')
+            }};
+          return out;
+        }, GLOB);
       } catch (e) {
         if (u.on || prior.on) await gmPrSync(prior);
         throw e;
@@ -18530,7 +18625,7 @@ function gmPrOpen() {
   root.id = 'gmplug-pr';
   root.dataset.theme = gmUiThemeName();
   d.body.append(root);
-  const f = GM_PROMPTS_FACTORY;
+  const f = gmPrFactory();
   const w = d.defaultView;
   const vp = w.visualViewport;
   let moduleId = '', preview = false, editing = false, busy = false;
@@ -18649,6 +18744,9 @@ function gmPrOpen() {
         const off=!!u.mods?.[m.id]?.off;
         button(row,m.name+' · '+(sizes.get(m.id)||0)+' 字',()=>{remember();moduleId=m.id;render();}).className='pr-fill';
         button(row,off?'已关':'已开',()=>change('mod',m.id),!off);
+        if (!m.userOwned) button(row,u.hold?.[m.id]?'恢复跟随':'锁定本模块',()=>change('edit',v=>{
+          v.hold={...v.hold,[m.id]:!v.hold?.[m.id]};
+        }),!!u.hold?.[m.id]);
         if (m.sections.some(s=>(!s.flavor||s.flavor===flavor)&&s.segs.some(g=>conflicts.has(g.id)))) node(box,'div','官方有新版','pr-alert');
       }
     } else if (mod.id==='mine') {
@@ -18924,6 +19022,466 @@ async function gmRxAction(action) {
   finally { gmRxBusy = false; }
 }
 if (typeof gmEvExpose === 'function') gmEvExpose('gmRxAction', gmRxAction);
+
+// 更新只比较上次官方、当前本地、本次官方。玩家数据不拿来充当旧出厂包。
+const GM_UP_KEY = 'gm_official_updates';
+const GM_UP_CONFIG = {
+  gm_pool_tail:'池子尾部', gm_pool_land:'池子落地', gm_pool_scale:'池子尺度',
+  gm_pool_quiet:'池子余韵', gm_pool_tag:'池子大标签', gm_pool_writer:'池写作',
+  gm_pool_intro:'池子简介', gm_tag_db:'标签库'
+};
+const GM_UP_FIELDS = {t:'正文',cd:'冷却',tags:'标签',tp:'类型',act:'推进方',scale:'尺度',
+  scaleTag:'尺度标签',land:'落地',sub:'子风味',note:'备注',once:'一次性'};
+const gmUpCopy = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
+const gmUpKeys = (a,b) => Array.from(new Set([...Object.keys(a||{}),...Object.keys(b||{})]));
+const gmUpOwn = (o,k) => Object.prototype.hasOwnProperty.call(o||{},k);
+function gmUpEqual(a,b) {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a)!==Array.isArray(b)) return false;
+  return gmUpKeys(a,b).every(k=>gmUpOwn(a,k)===gmUpOwn(b,k) && gmUpEqual(a[k],b[k]));
+}
+function gmUpPut(o,k,v) {
+  if (v === undefined) delete o[k];
+  else Object.defineProperty(o,k,{value:gmUpCopy(v),enumerable:true,writable:true,configurable:true});
+}
+function gmUpTags(v) { return [...new Set(v || [])].sort(); }
+function gmUpIndex(db) {
+  const map = new Map();
+  for (const [pool,list] of Object.entries(db)) {
+    if (!Array.isArray(list)) continue;
+    for (const e of list) if (e?.id) {
+      const id = String(e.id);
+      map.set(id,map.has(id) ? null : {pool,e});
+    }
+  }
+  return map;
+}
+function gmUpFactory() {
+  const cfg = {};
+  for (const [k,label] of Object.entries(GM_UP_CONFIG)) cfg[k] = GM_FACTORY_META[label] || {};
+  cfg.gm_pool_intro = GM_POOL_INTRO_DEF;
+  cfg.gm_tag_db = Object.fromEntries(Object.entries(TAG_SEED).filter(([,v])=>v.类型!=='尾部'));
+  cfg.gm_pool_tail = Object.fromEntries(Object.entries(cfg.gm_pool_tail).map(([k,v])=>[k,gmFactoryTailText(v)]));
+  return {db:EVENT_DB,cfg};
+}
+function gmUpMode(g,kind) { return g[GM_UP_KEY]?.[kind]?.mode || 'smart'; }
+function gmUpPlan(g,kind,official) {
+  const state = g[GM_UP_KEY]?.[kind] || {};
+  const mode = gmUpMode(g,kind);
+  const base = gmUpCopy(state.base || official);
+  const patch = {}, rows = [], warnings = [];
+  const edit = k => patch[k] ||= gmUpCopy(g[k] || {});
+  const row = (label,old,mine,next,risk,apply,keep,preview) => {
+    const key=gmUpHash([label,old,next]);
+    rows.push({preview,label,old,mine,next,risk,apply,keep,key,deferred:state.deferred?.includes(key)});
+  };
+  if (kind === 'events') gmUpEvents(g,state,base,official,edit,row,warnings);
+  else gmUpPrompts(g,state,base,official,edit,row,warnings);
+  return {rows,warnings,mode,base,patch,state};
+}
+
+function gmUpEvents(g,state,base,official,edit,row,warnings) {
+  if (!g.gm_event_db) return;
+  const db = edit('gm_event_db'), local=gmUpIndex(db), before=gmUpIndex(base.db), after=gmUpIndex(official.db);
+  const erased = new Set(base.erased || []);
+  const foreign = new Set(base.foreign || []);
+  const unsafePools = new Set();
+  for (const [id,x] of before) {
+    if (!local.has(id)) erased.add(id);
+    else if (x && local.get(id)?.pool===x.pool && !foreign.has(id)) erased.delete(id);
+  }
+  for (const [id,x] of after) {
+    if (!x || !before.has(id)) continue;
+    const prev=before.get(id);
+    if (!prev || !local.has(id)) continue;
+    const here=local.get(id);
+    if (!here || here.pool!==prev.pool || prev.pool!==x.pool || foreign.has(id)) {
+      unsafePools.add(prev.pool);
+      warnings.push('未改动 '+id+'，ID 重复、来源不明或所属池变化。');
+      continue;
+    }
+    const title=x.pool+' · '+id;
+    for (const [field,name] of Object.entries(GM_UP_FIELDS)) {
+      const val=e=>field==='tags'?gmUpTags(e.tags):field==='once'?!!e.once:e[field];
+      const old=val(prev.e), mine=val(here.e), next=val(x.e);
+      if (gmUpEqual(old,next)) continue;
+      const accept=()=>gmUpPut(prev.e,field,x.e[field]);
+      if (gmUpEqual(mine,next)) { accept(); continue; }
+      if (field==='t' && db[here.pool].some(e=>e!==here.e && e.t===next)) {
+        warnings.push(title+' 的新版正文和池内其他事件重复，已保留。'); continue;
+      }
+      const onceConflict=(field==='once' && gmUpTags(prev.e.tags).includes('一次性')!==gmUpTags(here.e.tags).includes('一次性')) ||
+        (field==='tags' && !!prev.e.once!==!!here.e.once && old.includes('一次性')!==next.includes('一次性'));
+      row(title+' · '+name,old,mine,next,onceConflict||!gmUpEqual(old,mine),
+        ()=>{gmUpPut(here.e,field,x.e[field]);accept();},accept,String(here.e.t||'').slice(0,32));
+    }
+  }
+  for (const [id,x] of before) {
+    if (!x || after.has(id)) continue;
+    const here=local.get(id);
+    const forget=()=>{base.db[x.pool]=base.db[x.pool].filter(e=>e!==x.e);};
+    if (!local.has(id)) { forget();continue; }
+    if (!here || here.pool!==x.pool || foreign.has(id)) {warnings.push(id+' 来源不确定，未删除。');continue;}
+    row(x.pool+' · 官方移除 · '+id,x.e,here.e,undefined,true,
+      ()=>{db[x.pool]=db[x.pool].filter(e=>e!==here.e);forget();erased.add(id);},
+      ()=>{forget();foreign.add(id);});
+  }
+  const newPools=new Set();
+  for (const [pool,list] of Object.entries(official.db)) {
+    if (gmUpOwn(base.db,pool) || !list.length) continue;
+    newPools.add(pool);
+    if (gmUpOwn(db,pool) || list.some(e=>local.has(String(e.id)) || erased.has(String(e.id)) || !after.get(String(e.id)))) {
+      warnings.push('新池「'+pool+'」与已有池或事件冲突，未合并。');continue;
+    }
+    row('新增事件池 · '+pool,undefined,undefined,list,true,()=>{
+      gmUpPut(db,pool,list);gmUpPut(base.db,pool,list);
+      for(const [k,values] of Object.entries(official.cfg)) if(k!=='gm_tag_db' && gmUpOwn(values,pool)){
+        if(!gmUpOwn(edit(k),pool)) gmUpPut(edit(k),pool,values[pool]);
+        gmUpPut(base.cfg[k],pool,values[pool]);
+      }
+    },()=>{gmUpPut(base.db,pool,list);for(const e of list) erased.add(String(e.id));});
+  }
+  for(const [id,x] of after) {
+    if(!x) {warnings.push('官方事件 ID 重复 · '+id);continue;}
+    if(before.has(id)||newPools.has(x.pool))continue;
+    const pool=x.pool;
+    if(local.has(id)||foreign.has(id)) {warnings.push('已有同 ID 事件，未合并 · '+id);continue;}
+    const accept=()=>base.db[pool].push(gmUpCopy(x.e));
+    if(erased.has(id)||!Array.isArray(db[pool])||!db[pool].length) {erased.add(id);accept();continue;}
+    if(db[pool].some(v=>v.t===x.e.t)) {warnings.push(pool+' 已有相同正文，未重复添加。');continue;}
+    row(pool+' · 新增 · '+id,undefined,undefined,x.e,false,
+      ()=>{db[pool].push(gmUpCopy(x.e));accept();},()=>{erased.add(id);accept();});
+  }
+  for(const [k,values] of Object.entries(official.cfg)) {
+    const prev=base.cfg[k] ||= {};
+    for(const name of gmUpKeys(prev,values)) {
+      if(k!=='gm_tag_db' && (newPools.has(name)||unsafePools.has(name)||!db[name]?.length))continue;
+      const old=prev[name],next=values[name];
+      if(gmUpEqual(old,next))continue;
+      const target=edit(k);
+      // 标签按整库读取，尚未单独保存时必须从旧版整库开始。
+      if(k==='gm_tag_db'&&!Object.keys(g[k]||{}).length&&!Object.keys(target).length)
+        Object.assign(target,gmUpCopy(prev));
+      const mine=gmUpOwn(target,name)?target[name]:(k==='gm_pool_intro'?old:undefined);
+      const accept=()=>gmUpPut(prev,name,next);
+      if(gmUpEqual(mine,next)) {accept();continue;}
+      const risk=next===undefined||!gmUpEqual(old,mine);
+      row(name+' · '+GM_UP_CONFIG[k],old,mine,next,risk,
+        ()=>{gmUpPut(target,name,next);accept();},()=>{
+          if(k==='gm_pool_intro' && mine!==undefined) gmUpPut(target,name,mine);
+          accept();
+        });
+    }
+  }
+  // 选择回调在审阅后执行，最后再固化删除与保留记录。
+  base.erased=[...erased];base.foreign=[...foreign];
+  base.finish=()=>{base.erased=[...erased];base.foreign=[...foreign];delete base.finish;};
+}
+
+function gmUpSegments(m) {return m.sections.flatMap(s=>s.segs);}
+function gmUpShape(m) {
+  return m && {...m,sections:m.sections.map(s=>({...s,segs:s.segs.map(({text,base,...rest})=>rest)}))};
+}
+function gmUpPrompts(g,state,base,official,edit,row,warnings) {
+  const u=edit('gm_prompts');
+  const mine=u.segs || {};
+  const seen=new Set();
+  const prev=new Map(base.modules.map(m=>[m.id,m])), next=new Map(official.modules.map(m=>[m.id,m]));
+  const frozen=base.frozen ||= {};
+  for(const id of new Set([...prev.keys(),...next.keys()])) {
+    const a=prev.get(id), b=next.get(id);
+    if(a?.userOwned || b?.userOwned) continue;
+    const label=(b||a).name;
+    const oldSegs=a?gmUpSegments(a):[],newSegs=b?gmUpSegments(b):[];
+    for(const s of oldSegs) seen.add(s.id);
+    if(u.hold?.[id]) {warnings.push(label+' 已锁定，继续使用本地模块。');continue;}
+    if(!gmUpEqual(gmUpShape(a),gmUpShape(b))) {
+      const hash=gmRxHash(JSON.stringify(b||null));
+      if(frozen[id]===hash) continue;
+      const lost=oldSegs.filter(s=>!newSegs.some(n=>n.id===s.id));
+      const anchors=lost.filter(s=>mine[s.id] || u.added?.some(v=>v.after===s.id));
+      const text=(segs,local)=>segs.map(s=>local?[
+        mine[s.id]?.text??s.text,...(u.added||[]).filter(v=>v.after===s.id).map(v=>v.text)
+      ].join('\n'):s.text).join('\n');
+      row(label+' · 结构变化'+(anchors.length?'（涉及自定义段落）':''),text(oldSegs),text(oldSegs,true),text(newSegs),true,()=>{
+        // 保留失去挂靠点的原文与用户新增内容，不在新结构里猜位置。
+        if(anchors.length) {
+          u.detached ||= [];
+          for(const s of anchors) {
+            u.detached.push({module:label,id:s.id,text:mine[s.id]?.text??s.text,
+              added:(u.added||[]).filter(v=>v.after===s.id).map(v=>v.text)});
+            if(u.segs) delete u.segs[s.id];
+            if(u.added) u.added=u.added.filter(v=>v.after!==s.id);
+          }
+        }
+        if(a) base.modules.splice(base.modules.indexOf(a),1);
+        if(b) base.modules.splice(official.modules.indexOf(b),0,gmUpCopy(b));
+        delete frozen[id];
+      },()=>{frozen[id]=hash;});
+      continue;
+    }
+    for(const s of oldSegs) {
+      const n=newSegs.find(v=>v.id===s.id);
+      const patch=mine[s.id],value=patch?.text??s.text;
+      const legacy=patch?.text!==undefined && patch.base!==s.base;
+      if(s.text===n.text && !legacy) continue;
+      const accept=()=>Object.assign(s,n);
+      const save=(useOfficial)=>{
+        accept();
+        const change={...patch,base:n.base};
+        if(useOfficial||value===n.text) delete change.text;
+        else change.text=value;
+        if(change.text===undefined&&!change.off) delete mine[s.id];
+        else {mine[s.id]=change;u.segs=mine;}
+      };
+      if(value===n.text) {save(true);continue;}
+      row(label+' · '+s.id,s.text,value,n.text,patch?.text!==undefined,
+        ()=>save(true),()=>save(false));
+    }
+  }
+  for(const [id,p] of Object.entries(mine)) if(!seen.has(id)&&p.text!==undefined)
+    warnings.push('保留的旧段落 '+id+'\n'+p.text);
+  for(const v of u.added||[]) if(!seen.has(v.after)) warnings.push('保留的新增段落 '+v.after+'\n'+v.text);
+  for(const v of u.detached||[]) warnings.push('已存档 · '+v.module+' · '+v.id+'\n'+[v.text,...v.added].join('\n'));
+}
+
+function gmUpBundle(kind) {return kind==='events'?gmUpFactory():GM_PROMPTS_FACTORY;}
+function gmUpHash(value) {return gmRxHash(JSON.stringify(value) || 'undefined');}
+function gmUpView(g,kind) {
+  const input = kind==='events' ? ['gm_event_db',...Object.keys(GM_UP_CONFIG)] : ['gm_prompts'];
+  return gmUpHash([g[GM_UP_KEY]?.[kind],...input.map(k=>g[k])]);
+}
+function gmUpApply(g,kind,plan,choices,mode) {
+  const {patch,base,state,rows,warnings}=plan;
+  let pending=0,applied=0,kept=0;
+  const deferred=[];
+  rows.forEach((r,i)=>{
+    const choice=choices?.[i] || (mode==='smart'&&!r.risk&&!r.deferred?'official':'later');
+    if(choice==='official') {r.apply();applied++;}
+    else if(choice==='mine') {r.keep();kept++;}
+    else {pending++;if(choices?.[i]==='later'||r.deferred)deferred.push(r.key);}
+  });
+  base.finish?.();
+  const changed={},before={},after={};
+  for(const [k,val] of Object.entries(patch)) {
+    if(gmUpEqual(val,g[k]||{}))continue;
+    if(kind==='events' && k==='gm_tag_db' && !Object.keys(g[k]||{}).length &&
+      gmUpEqual(val,state.base?.cfg?.gm_tag_db))continue;
+    changed[k]=val;
+    before[k]=gmUpOwn(g,k)?g[k]:null;
+    after[k]=gmUpHash(val);
+  }
+  const next={...state,mode,base,deferred,pending,warnings:warnings.length,version:GM_ENGINE_VERSION};
+  if(applied||kept) {
+    if(kind==='prompts' && !after.gm_prompts)after.gm_prompts=gmUpHash(g.gm_prompts);
+    next.backup={before,after,base:state.base||gmUpBundle(kind),version:state.version||GM_ENGINE_VERSION};
+    next.last={applied,kept};
+  }
+  return {...changed,[GM_UP_KEY]:{...g[GM_UP_KEY],[kind]:next}};
+}
+function gmUpUndo(g,kind) {
+  const state=g[GM_UP_KEY]?.[kind], backup=state?.backup;
+  if(!backup) throw Error('没有可撤销的记录。');
+  for(const [k,hash] of Object.entries(backup.after)) if(gmUpHash(g[k])!==hash)
+    throw Error('更新后又有编辑，为保留你的改动，未执行撤销。');
+  const out={...g};
+  for(const [k,v] of Object.entries(backup.before)) {
+    if(v===null)delete out[k];else out[k]=v;
+  }
+  out[GM_UP_KEY]={...g[GM_UP_KEY],[kind]:{mode:'manual',base:backup.base,version:backup.version}};
+  return out;
+}
+
+// 使用与提示词编辑相同的队列。提交时重新核对审阅的版本，避免覆盖另一台设备刚保存的内容。
+function gmUpWrite(kind,mode,choices,stamp,undo=false) {
+  const task=gmPrQueue.then(async()=>{
+    const g=gmGlobRead()||{};
+    if(g[GM_UP_KEY]?.[kind]?.version?.localeCompare(GM_ENGINE_VERSION,'en',{numeric:true})>0)
+      throw Error('内容来自更高版本，请切回新版引擎再审阅。');
+    const expected=gmUpView(g,kind);
+    if(stamp && stamp!==expected)throw Error('内容已变化，请重新打开审阅。');
+    const plan=gmUpPlan(g,kind,gmUpBundle(kind));
+    const patch=undo?null:gmUpApply(g,kind,plan,choices,mode);
+    const update=v=>{
+      if(gmUpView(v,kind)!==expected)throw Error('内容已变化，请重新打开审阅。');
+      if(undo)return gmUpUndo(v,kind);
+      return {...v,...patch,[GM_UP_KEY]:{...v[GM_UP_KEY],[kind]:patch[GM_UP_KEY][kind]}};
+    };
+    const result=undo?gmUpUndo(g,kind):{...g,...patch};
+    if(gmUpEqual(result,g))return;
+    await updateVariablesWith(update,GLOB);
+    if(kind==='prompts' && result.gm_prompts?.on && (undo || patch.gm_prompts || !gmUpEqual(plan.state.base||GM_PROMPTS_FACTORY,plan.base))) {
+      try {await gmPrSync(result.gm_prompts);}
+      catch(e) {
+        const written=gmUpView(result,kind);
+        await updateVariablesWith(v=>{
+          if(gmUpView(v,kind)!==written)throw Error('同步异常且已有新编辑，请核对自动世界书。');
+          const out={...v,[GM_UP_KEY]:{...v[GM_UP_KEY]}};
+          if(g[GM_UP_KEY]?.prompts)out[GM_UP_KEY].prompts=g[GM_UP_KEY].prompts;
+          else delete out[GM_UP_KEY].prompts;
+          out.gm_prompts=g.gm_prompts;
+          return out;
+        },GLOB);
+        await gmPrSync(g.gm_prompts);
+        throw e;
+      }
+    }
+  });
+  gmPrQueue=task.catch(()=>{});
+  return task;
+}
+let gmUpStarted = new Set();
+async function gmUpBoot(kind) {
+  if(typeof updateVariablesWith!=='function'||gmUpStarted.has(kind))return;
+  const g=gmGlobRead()||{};
+  if(kind==='events'&&!g.gm_event_db)return;
+  if(kind==='prompts'&&!g.gm_prompts&&!g[GM_UP_KEY]?.prompts)return;
+  gmUpStarted.add(kind);
+  const state=g[GM_UP_KEY]?.[kind];
+  if(state?.mode==='local'||state?.version?.localeCompare(GM_ENGINE_VERSION,'en',{numeric:true})>0)return;
+  if(state?.base && state.version===GM_ENGINE_VERSION && !state.pending && !state.warnings)return;
+  try {
+    await gmUpWrite(kind,state?.mode||'smart');
+  } catch(e) {
+    gmUpStarted.delete(kind);
+    console.warn('[GM引擎] 内容更新未完成',e);
+    if(typeof toastr!=='undefined')toastr.warning('内容更新未完成，请在设置里重新审阅。');
+  }
+}
+
+const GM_UP_MODES = {smart:'智能跟随',manual:'手动审阅',local:'完全自主'};
+const GM_UP_NAMES = {events:'事件库',prompts:'提示词'};
+function gmUpSettings(fold,g) {
+  let count=0;
+  const body=Object.entries(GM_UP_NAMES).map(([k,name])=>{
+    const st=g[GM_UP_KEY]?.[k]||{};
+    count+=st.pending||0;
+    const note=st.last?'上次采用 '+st.last.applied+' 项，保留 '+st.last.kept+' 项。':'';
+    return '<div class="mv" style="align-items:center;justify-content:space-between;flex-wrap:wrap"><strong>'+name+'</strong>'
+      +'<button type="button" class="ghost" data-gm-click="gmUpOpen" data-gm-a0="'+k+'">'+GM_UP_MODES[gmUpMode(g,k)]+' · 查看</button></div>'
+      +'<div class="note">'+note+(st.pending?'待审阅 '+st.pending+' 项。':'')+(st.warnings?'有 '+st.warnings+' 项提醒。':'')+'</div>';
+  }).join('');
+  return fold('set_updates','内容更新',count?'待审阅 '+count+' 项':'跟随方式与回退',
+    body+'<div class="note">首次只记录官方版本。智能跟随只自动采用没有冲突的改动。引擎版本与内容偏好分开管理。</div>',!!count);
+}
+
+function gmUpDisplay(value) {
+  if(value===undefined)return '（无）';
+  if(typeof value==='string')return value||'（空）';
+  if(Array.isArray(value)&&value.every(v=>typeof v==='string')) return value.join('、')||'（无）';
+  return JSON.stringify(value,null,2);
+}
+function gmUpOpen(kind) {
+  if(!gmUpOwn(GM_UP_NAMES,kind))return;
+  const {doc,panel}=gmUiEnsurePanel();
+  if(doc.getElementById('gmplug-review'))return;
+  const g=gmGlobRead(),stamp=gmUpView(g,kind),plan=gmUpPlan(g,kind,gmUpBundle(kind));
+  const d=doc.createElement('dialog');
+  d.id='gmplug-review';
+  d.setAttribute('aria-label',GM_UP_NAMES[kind]+'更新');
+  const cs=doc.defaultView.getComputedStyle(panel);
+  for(const k of ['bg','bg2','txt','acc','line','warn']) d.style.setProperty('--'+k,cs.getPropertyValue('--'+k));
+  function node(parent,tag,text) {
+    const el=doc.createElement(tag);
+    if(text!==undefined)el.textContent=text;
+    parent.append(el);return el;
+  }
+  function button(parent,label,run) {
+    const el=node(parent,'button',label);
+    el.type='button';el.onclick=run;return el;
+  }
+  node(d,'style',`
+    #gmplug-review{position:fixed;inset:0;margin:auto;box-sizing:border-box;padding:0;width:min(650px,96vw);height:86vh;height:min(840px,90dvh);max-height:94vh;border-radius:15px;border:1px solid var(--line);color:var(--txt);background:var(--bg);font:14px/1.6 system-ui;text-align:left;overflow:hidden;z-index:2147483600}
+    #gmplug-review[open]{display:flex;flex-direction:column}
+    #gmplug-review::backdrop{background:#0008}
+    #gmplug-review header,#gmplug-review footer,#gmplug-review nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    #gmplug-review header,#gmplug-review footer{flex:none;background:var(--bg2);padding:8px 12px;justify-content:space-between}
+    #gmplug-review section{padding:12px 14px;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+    #gmplug-review details{padding:10px 0;border:0;border-top:1px solid var(--line);background:none}
+    #gmplug-review summary{cursor:pointer;font-weight:600}
+    #gmplug-review p{white-space:pre-wrap;margin:8px 0 12px}
+    #gmplug-review button{cursor:pointer;padding:7px 10px;min-height:38px;margin:0;border-radius:9px;background:transparent;border:1px solid var(--line);color:inherit;font:inherit}
+    #gmplug-review button[aria-pressed=true],#gmplug-review footer button:last-child{border-color:var(--acc);color:var(--acc);background:color-mix(in srgb,var(--acc) 9%,transparent)}
+    #gmplug-review small{color:var(--acc);font-size:13px}
+    #gmplug-review aside{white-space:pre-wrap;color:var(--warn)}
+  `);
+  const head=node(d,'header');
+  const close=()=>d.close?d.close():d.remove();
+  button(head,'‹ 返回',close);
+  node(head,'strong',GM_UP_NAMES[kind]+'更新');
+  node(head,'small','v'+GM_ENGINE_VERSION);
+  const list=node(d,'section'),bar=node(list,'nav'),intro=node(list,'p');
+  const footer=node(d,'footer'),summary=node(footer,'small');
+  const choices=[],toggles=[];
+  let mode=plan.mode,busy=false;
+  function group(parent,labels,select) {
+    const buttons=Object.entries(labels).map(([k,title])=>[k,button(parent,title,()=>select(k))]);
+    return key=>buttons.forEach(([k,b])=>b.setAttribute('aria-pressed',String(k===key)));
+  }
+  function refresh() {
+    const n=choices.filter(x=>x==='official').length,m=choices.filter(x=>x==='mine').length;
+    summary.textContent=n+' 采用 · '+m+' 保留 · '+(choices.length-n-m)+' 待定';
+    toggles.forEach((set,i)=>set(choices[i]));
+  }
+  function setMode(key) {
+    mode=key;setModeButtons(key);
+    intro.textContent={smart:'没改过的字段随官方更新。双方都改过、官方移除或结构变化时，由你决定。',
+      manual:'每次先看差异，选择后再应用。待定项留到下次。',
+      local:'暂停自动更新，保留当前内容。仍可在这里手动选用官方改动。'}[key];
+    plan.rows.forEach((r,i)=>choices[i]=mode==='smart'&&!r.risk&&!r.deferred?'official':'later');
+    refresh();
+  }
+  const setModeButtons=group(bar,GM_UP_MODES,setMode);
+  if(plan.state.backup) button(list,'撤销上次内容更新',()=>save(true));
+  if(!plan.rows.length)node(list,'p',plan.state.base?'当前没有待采用的官方改动。':'首次保存只建立比较依据，不替换现有内容。');
+  if(plan.rows.length){
+    const bulk=node(list,'nav');
+    button(bulk,'选中无冲突项',()=>{plan.rows.forEach((r,i)=>{if(!r.risk)choices[i]='official';});refresh();});
+    button(bulk,'全部待定',()=>{choices.fill('later');refresh();});
+  }
+  for(const warning of plan.warnings)node(list,'aside',warning);
+  const sorted=plan.rows.map((r,i)=>({r,i})).sort((a,b)=>Number(b.r.risk)-Number(a.r.risk));
+  for(const {r,i} of sorted){
+    const details=node(list,'details');
+    const title=node(details,'summary');
+    const status=node(title,'small');
+    node(title,'span',' '+r.label+(r.preview?' · '+r.preview:''));
+    for(const [label,value] of [['当前内容',r.mine],['新版官方',r.next],['原版官方',r.old]]){
+      if(label==='原版官方'&&gmUpEqual(r.old,r.mine))continue;
+      node(details,'small',label);node(details,'p',gmUpDisplay(value));
+    }
+    const labels={mine:'保留我的',official:'采用官方',later:'待定'};
+    const set=group(node(details,'nav'),labels,key=>{choices[i]=key;refresh();});
+    toggles[i]=key=>{set(key);status.textContent=(r.risk?'需确认 · ':'')+labels[key];};
+  }
+  const error=node(list,'aside');
+  async function save(undo,confirmed=false) {
+    if(busy)return;
+    busy=true;
+    try {
+      if(!confirmed && (undo||plan.rows.some((r,i)=>r.risk&&choices[i]==='official'))) {
+        const msg=undo?'恢复上次更新前的内容，并改为手动审阅？':'确认采用所选的冲突项？被移除的自定义提示词会保存在审阅页。';
+        const box=node(d,'section');
+        list.hidden=true;footer.style.display='none';
+        node(box,'p',msg);
+        const cancel=()=>{box.remove();list.hidden=false;footer.style.display='';};
+        button(box,'取消',cancel).focus();
+        button(box,'确认',()=>{cancel();save(undo,true);});
+        return;
+      }
+      await gmUpWrite(kind,mode,choices,stamp,undo);
+      close();gmUiRenderSettingsPage();
+      gmUiStatus(undo?'已撤销，改为手动审阅':'内容偏好与审阅结果已保存');
+    } catch(e) {error.textContent=e.message;error.scrollIntoView({block:'nearest'});}
+    finally {busy=false;}
+  }
+  button(footer,'保存并应用',()=>save(false));
+  setMode(mode);
+  d.addEventListener('close',()=>d.remove(),{once:true});
+  doc.documentElement.append(d);
+  if(d.showModal)d.showModal();else d.setAttribute('open','');
+}
+if(typeof gmEvExpose==='function')gmEvExpose('gmUpOpen',gmUpOpen);
 
 // v0.46.0：引擎协议块（执行层，模型无关 —— 用户 2026-11-19 定调）
 //   为什么单独一块：协议里的字段名/键名/窗口轮数是引擎解析的输入，
@@ -21502,6 +22060,8 @@ function gmTagDbEnsure() {
     const g = gmGlobRead() || {};
     const db = g[TAG_DB_KEY];
     if (db && typeof db === 'object' && Object.keys(db).length) return JSON.parse(JSON.stringify(db));
+    const saved = g.gm_official_updates?.events?.base?.cfg?.gm_tag_db;
+    if (saved) return JSON.parse(JSON.stringify(saved));
   } catch (e) { gmErr('gmTagDbEnsure', e); }
   // 还没建过 → 用预置标签（首次新建/修改时会整体写回）
   return (typeof TAG_SEED !== 'undefined') ? JSON.parse(JSON.stringify(TAG_SEED)) : {};
@@ -23503,6 +24063,7 @@ async function gmRunMigrationsOnce() {
   /* ★ v0.75.2：修补被旧 bug 写坏的子风味（基调=内部标签名 / 比例被写成 0 / 尺度被降级为中档） */
   try { if (typeof gmMigrateFlavorFix === 'function') { await gmMigrateFlavorFix(); } } catch (e) { gmErr('迁移:子风味修补', e); }
   try { await gmMigrateTailRefText(); } catch (e) { gmErr('迁移:基调去跨层引用', e); }
+  await gmUpBoot('events');
   try { if (typeof gmP1AutoApplyScheme === 'function') { await gmP1AutoApplyScheme(); } } catch (e) { gmErr('迁移:套用权重方案', e); }
 }
 
@@ -23843,6 +24404,6 @@ function gmSelfCheckDeps() {
 }
 try {
   setTimeout(function () { try { gmSelfCheckDeps(); } catch (e) { gmErr('gmSelfCheckDeps', e); } }, 0);
-  gmPrRun('boot');
+  gmUpBoot('prompts').then(()=>gmPrRun('boot'));
   gmRxBoot();
 } catch (e) {}
