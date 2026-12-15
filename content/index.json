@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "latest": {
+    "events": {
+      "beta": {
+        "version": "1.0.1",
+        "minEngine": "0.99.10",
+        "sha256": "b9d18c3a7abf4e0aa8fbca889a8d1fed80537f733f84d4f644cd2230980fb5ed"
+      }
+    }
+  }
+}
