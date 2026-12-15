@@ -7,6 +7,13 @@
         "minEngine": "0.99.10",
         "sha256": "b9d18c3a7abf4e0aa8fbca889a8d1fed80537f733f84d4f644cd2230980fb5ed"
       }
+    },
+    "prompts": {
+      "beta": {
+        "version": "1.0.1",
+        "minEngine": "0.99.10",
+        "sha256": "1810ae4c9fbb65a01b37d62e3b709bef8b8e8699522d898b994dc0b930c40af6"
+      }
     }
   }
 }
