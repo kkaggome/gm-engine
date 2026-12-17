@@ -551,7 +551,7 @@
            改为前置 `<draft>...</draft>` 倒推擦除法（先立戏核再逆向擦除），JSON 解析器自动剥离草稿块提取纯净读数。
 
 */
-const GM_ENGINE_VERSION = '0.99.13';
+const GM_ENGINE_VERSION = '0.99.14';
 console.log('[GM引擎] GM 调度引擎 v' + GM_ENGINE_VERSION + ' 加载');
 
 /* ══════════ ⓪ 环形错误缓冲（v0.75.3 · review 建议④）══════════
@@ -5400,10 +5400,10 @@ const TPL_LABELS = {
 const TPL_SKIP = '（不输出）';
 
 // 读用户改过的文案（全局变量 gm_render_tpl），与默认合并
-function gmTplMap(forDispatch = false) {
+function gmTplMap(forDispatch = false, preview) {
   const out = Object.assign({}, TPL_DEF);
   try {
-    const g = (typeof gmGlobRead === 'function') ? (gmGlobRead() || {}) : {};
+    const g = preview || ((typeof gmGlobRead === 'function') ? (gmGlobRead() || {}) : {});
     // 自动书内明确关闭的模块不再提示检索。自定义模板仍优先，外置世界书不推断开关。
     const prefs = g.gm_prompts;
     if (forDispatch && prefs?.on) {
@@ -5488,7 +5488,7 @@ function gmActText(actor) {
 
 function gmRenderDispatch(pick, state, ctx) {
   const st = state || {};
-  const T = gmTplMap(true);
+  const T = gmTplMap(true,ctx?.preview);
   const paused = st.暂停 === true;
   const dl = st.暗线 || [];
   const oc = st.占用 || null;
@@ -5511,11 +5511,11 @@ function gmRenderDispatch(pick, state, ctx) {
   // 暗线登记簿
   // ★ v0.46.0：协议块关掉 = 纯事件注入（不再要求模型回写）→ 这里也不能再要求暗线，
   //   否则就是「关了还在要一个收不到的东西」，模型会照着写却没人记账。
-  const _protoOn = (typeof gmProtoOn === 'function') ? gmProtoOn() : true;
+  const _protoOn = ctx?.preview?._protoOn ?? ((typeof gmProtoOn === 'function') ? gmProtoOn() : true);
   /* ★ v0.89.0：暗线模块独立开关。关掉时整段暗线都不出现 ——
      包括「在册暗线」标题、临界点名、以及空轮那句「开一条暗线」。
      已有暗线仍留在 gm_data 里（冻结），重开即恢复。 */
-  const _darkOn = (typeof gmDarkOn === 'function') ? gmDarkOn() : true;
+  const _darkOn = ctx?.preview?._darkOn ?? ((typeof gmDarkOn === 'function') ? gmDarkOn() : true);
   if (_protoOn && _darkOn) {
   gmTplPush(L, T, 'dark_hd');
   if (dl.length) {
@@ -6209,7 +6209,7 @@ function gmDlgPrompt(title, def, opts) {
   const o = opts || {};
   return gmDlg({ title: title, input: { value: def || '', placeholder: o.placeholder || '', multiline: o.multiline === true }, ok: o.ok || '确定', cancel: o.cancel || '取消' });
 }
-const GM_HISTORY = [{"version":"0.99.13","date":"","notes":["升级 AI 写事件：新增共描冷僻「通感跳板词库」（每条独立必抽 1 个作发散跳板，可编辑可开关）；取消发送故事大类；系统提示词升级为 5W1H 黄金解剖结构与 `<draft>` 倒推擦除法。"]},{"version":"0.99.11","date":"2026-12-15","notes":["GM 笔记改为按需简记，无事可记时写 —。节日与生日的倒计时和埋线统一记入 CAL。","仅收官轮允许标记受阻未落，单轮事件当轮即收官。Claude 保留两个切口的要求，无需复述尝试过程。"]},{"version":"0.99.10","date":"2026-12-15","notes":["事件库和世界书提示词可独立更新，设置 → 内容更新可查看版本、说明并手动检查。加载器启动时按当前通道检查，切换通道不自动降级。","新增大类列表对比，保留自建大类和本地编辑。完全自主模式暂停对应内容的联网检查。"]},{"version":"0.99.8","date":"2026-12-14","notes":["面板「加事件」的默认冷却从 20 改为 60 轮，和独立事件编辑器的新建默认一致。"]},{"version":"0.99.6","date":"2026-12-14","notes":["设置 → GM 引擎新增「按需发送 GM 规则手册」，默认常驻。按需模式下空轮和余韵期省去手册，可能影响缓存命中。","继续生成沿用同一楼的事件，刷新后不再跳过空轮找旧事件。","共用调度台明确剩余轮数包含本轮，最后一轮单独提醒收官。"]},{"version":"0.99.5","date":"2026-12-14","notes":["设置 → 内容更新可分别选择事件库和提示词的更新方式。首次建立比较依据，日后按字段或段落核对差异，支持保留、采用、待定和撤销。","事件正文修改后保留原 ID。导入时遇到同 ID 不同正文或所属池冲突会停止并提示，避免混入重复事件。","提示词支持单独锁定模块。新版调整结构时，失去原位置的自定义段落可在审阅页查看。"]},{"version":"0.99.3","date":"2026-12-14","notes":["设置页新增「记账与显示」。预设或角色卡已有场景信息、后续动向时，可分别关闭 NOW 和 NEXT。历史楼层与保存的协议原稿不变。","首次点击「安装并同步」可安装命运骰台 StateLink、隐藏 GM 变量、清理旧笔记三条全局正则。此后随引擎同步，可暂停或撤销上次正则改动。","已有其他皮肤、手动停用或修改过的规则会保留。重新打开聊天可刷新已显示的楼层。"]},{"version":"0.99.2","date":"2026-12-14","notes":["引擎现在会自己维护一本叫「GM引擎·自动」的世界书：规则类内容放在角色定义之前，聊天里只留调度台和输出格式。开启前请先关掉旧的 GM 世界书，否则同一套规则会发送两遍。","事件提示改成了指引式（会提醒「按前面的规则手册执行」），事件内容本身没有变。","三种轮次（本轮事件 / 落地中 / 空轮余韵）的提醒文案重写了，指向更明确。"]},{"version":"0.99.1","date":"2026-12-14","notes":["协议块与调度台统一改到注入深度 0（以前分别是 2 和 4），不再插进聊天记录中间打断上下文。","去掉了抽到事件时那句额外提醒（调度台自己已经在深度 0，重复了）。"]},{"version":"0.99.0","date":"2026-12-14","notes":["设置页新增「提示词」，默认关闭。开启前请先关闭旧 GM 世界书，避免重复发送。","可按段编辑、对照官方新版、恢复原文、添加自己的段落，或在「我的需求」里填入范例。选择口味后可预览。","两种口味的暗线和规则手册都放在深度 0。手册默认始终注入，也可选择随事件注入，抽中、落地中和最后一轮有事件正文时才发送。暗线和手册都可以单独关闭。"]},{"version":"0.97.16","date":"2026-12-13","notes":["设置页新增「版本与更新」：可以随时手动检查新版本。"]},{"version":"0.97.15","date":"2026-12-13","notes":["首个自动更新版本：以后有新版会在这里提示，点「现在更新」即可，不用再手动导入。"]}];
+const GM_HISTORY = [{"version":"0.99.14","date":"","notes":["共梦面板接入跑团、我的故事、事件库、AI 写手、提示词和设置。抽签概率与屏蔽全局共用，旧聊天首次打开合并屏蔽项。","Gemini 与 Claude 沿用 Gemini 的模块顺序，文案分开。支持整篇编辑、合并预览和按需手册自选深度，默认仍在角色定义前。","补货失败或可用库存没有增加时暂停，检查配置后可手动恢复。智能跟随只自动采用无冲突改动。"]},{"version":"0.99.13","date":"2026-12-17","notes":["升级 AI 写事件：新增共描冷僻「通感跳板词库」（每条独立必抽 1 个作发散跳板，可编辑可开关）；取消发送故事大类；系统提示词升级为 5W1H 黄金解剖结构与 `<draft>` 倒推擦除法。"]},{"version":"0.99.11","date":"2026-12-15","notes":["GM 笔记改为按需简记，无事可记时写 —。节日与生日的倒计时和埋线统一记入 CAL。","仅收官轮允许标记受阻未落，单轮事件当轮即收官。Claude 保留两个切口的要求，无需复述尝试过程。"]},{"version":"0.99.10","date":"2026-12-15","notes":["事件库和世界书提示词可独立更新，设置 → 内容更新可查看版本、说明并手动检查。加载器启动时按当前通道检查，切换通道不自动降级。","新增大类列表对比，保留自建大类和本地编辑。完全自主模式暂停对应内容的联网检查。"]},{"version":"0.99.8","date":"2026-12-14","notes":["面板「加事件」的默认冷却从 20 改为 60 轮，和独立事件编辑器的新建默认一致。"]},{"version":"0.99.6","date":"2026-12-14","notes":["设置 → GM 引擎新增「按需发送 GM 规则手册」，默认常驻。按需模式下空轮和余韵期省去手册，可能影响缓存命中。","继续生成沿用同一楼的事件，刷新后不再跳过空轮找旧事件。","共用调度台明确剩余轮数包含本轮，最后一轮单独提醒收官。"]},{"version":"0.99.5","date":"2026-12-14","notes":["设置 → 内容更新可分别选择事件库和提示词的更新方式。首次建立比较依据，日后按字段或段落核对差异，支持保留、采用、待定和撤销。","事件正文修改后保留原 ID。导入时遇到同 ID 不同正文或所属池冲突会停止并提示，避免混入重复事件。","提示词支持单独锁定模块。新版调整结构时，失去原位置的自定义段落可在审阅页查看。"]},{"version":"0.99.3","date":"2026-12-14","notes":["设置页新增「记账与显示」。预设或角色卡已有场景信息、后续动向时，可分别关闭 NOW 和 NEXT。历史楼层与保存的协议原稿不变。","首次点击「安装并同步」可安装命运骰台 StateLink、隐藏 GM 变量、清理旧笔记三条全局正则。此后随引擎同步，可暂停或撤销上次正则改动。","已有其他皮肤、手动停用或修改过的规则会保留。重新打开聊天可刷新已显示的楼层。"]},{"version":"0.99.2","date":"2026-12-14","notes":["引擎现在会自己维护一本叫「GM引擎·自动」的世界书：规则类内容放在角色定义之前，聊天里只留调度台和输出格式。开启前请先关掉旧的 GM 世界书，否则同一套规则会发送两遍。","事件提示改成了指引式（会提醒「按前面的规则手册执行」），事件内容本身没有变。","三种轮次（本轮事件 / 落地中 / 空轮余韵）的提醒文案重写了，指向更明确。"]},{"version":"0.99.1","date":"2026-12-14","notes":["协议块与调度台统一改到注入深度 0（以前分别是 2 和 4），不再插进聊天记录中间打断上下文。","去掉了抽到事件时那句额外提醒（调度台自己已经在深度 0，重复了）。"]},{"version":"0.99.0","date":"2026-12-14","notes":["设置页新增「提示词」，默认关闭。开启前请先关闭旧 GM 世界书，避免重复发送。","可按段编辑、对照官方新版、恢复原文、添加自己的段落，或在「我的需求」里填入范例。选择口味后可预览。","两种口味的暗线和规则手册都放在深度 0。手册默认始终注入，也可选择随事件注入，抽中、落地中和最后一轮有事件正文时才发送。暗线和手册都可以单独关闭。"]},{"version":"0.97.16","date":"2026-12-13","notes":["设置页新增「版本与更新」：可以随时手动检查新版本。"]},{"version":"0.97.15","date":"2026-12-13","notes":["首个自动更新版本：以后有新版会在这里提示，点「现在更新」即可，不用再手动导入。"]}];
 // 用面板所在文档的顶层对话框。关闭后保留原页、折叠状态和滚动位置。
 function gmUiHistory() {
   const { doc, panel } = gmUiEnsurePanel();
@@ -6568,6 +6568,7 @@ function gmTokenLineHtml(parts) {
 }
 
 function gmUiStatus(text) {
+  if(typeof gmRSession!=='undefined')gmRSession?.status(text);
   try {
     const r = gmUiEnsurePanel();
     if (!r) return;
@@ -6691,6 +6692,7 @@ try { if (typeof gmEvExpose === 'function') { gmEvExpose('gmUiShowTab', gmUiShow
    （review 报的「增删改标签后事件库/种子库/危险操作凭空消失」「改文案后只剩主模型侧文案」就是它。） */
 function gmUiRefreshCurrentPage() {
   try {
+    if(typeof gmRSession!=='undefined'&&gmRSession){gmRSession.refreshRound?.();return true;}
     const r = gmUiEnsurePanel();
     const page = r && r.doc ? r.doc.getElementById('gmplug-page') : null;
     if (page) { gmUiShowTab(Number(globalThis.__gmUiTab) || 1); return true; }
@@ -7224,7 +7226,8 @@ function gmUiOpenCalPage() {
     /* ★ v0.75.2（review 修复）：「← 返回设置」交给日历页自己渲染。
        原来是在这里拼在 gmCalRenderPage() 外面 —— 日历页里**任何一次操作**
        （展开节日 / 改生日 / 切总闸 / 换模板）都会整页重绘，那个按钮当场消失。 */
-    globalThis.__gmCalBack = true;
+    if(typeof gmRSession!=='undefined'&&gmRSession?.back)globalThis.__gmCalBack = false;
+    else globalThis.__gmCalBack = true;
     page.innerHTML = '';
     try { gmCalRenderPage(); } catch (e) { console.warn('[GM引擎] 日历页渲染失败：', e); }
     globalThis.__gmUiTab = 4;   // 保持「设置」页签高亮
@@ -7323,6 +7326,7 @@ function gmUiIsOpen() {
 
 // 收起面板（✕ 与三个入口共用）
 function gmUiClose() {
+  gmRSession?.sync?.();gmRSession?.destroy();gmRSession=null;
   try {
     const r = gmUiEnsurePanel();
     if (r && r.panel) { r.panel.style.setProperty('display', 'none', 'important'); }
@@ -7362,8 +7366,10 @@ async function gmUiOpen() {
     暗线: (tree.GM调度 && tree.GM调度.暗线) || [],
   };
   gmUiRender(state, globalThis.__gmLastPick || null);
-  // ★ v0.71.7：渲染完立刻体检一次"到底看不看得见"（手机端报过"看不见面板"）
   try { gmUiEnsureVisible(); } catch (eV) {}
+  if(r.doc.createElement && r.panel.appendChild && r.doc.defaultView?.HTMLIFrameElement && gmRContext().chat){
+    try{await gmROpen(r);return}catch(e){console.warn('[GM] 新面板未能打开，保留原面板',e);gmRSession?.destroy();gmRSession=null;}
+  }
   /* ★ v0.80.1：第一次打开面板 → 弹 3 步新手引导（看过不再弹；设置页可重看）。
      延时 380ms：等面板骨架先渲染出来，否则引导会先于面板出现，看着像闪一下。 */
   try {
@@ -9301,6 +9307,3585 @@ try { if (typeof gmUiExposeToParent === 'function') {
   gmUiExposeToParent('gmGuideReplay', gmGuideReplay);
   gmUiExposeToParent('gmGuideReset', gmGuideReset);
 } } catch (e) {}
+
+// r17 全局偏好与方案。保留原聊天字段，读取时按指针解析，避免覆写楼层快照。
+const GM_R_KEY='gm_panel_r17';
+function gmRContext(){
+  const c=gmAiCtx();
+  const card=c?.characters?.[c.characterId];
+  const key=!c?.groupId&&card?.avatar?'avatar:'+card.avatar:'';
+  const chat=c?.chatId||c?.getCurrentChatId?.()||'';
+  return {key,chat,stamp:JSON.stringify([key,c?.groupId??null,chat]),name:c?.groups?.find(x=>String(x.id)===String(c.groupId))?.name||card?.name||c?.name2||'当前聊天'};
+}
+function gmRPoolRefs(pools,g){
+  const aliases=g[GM_R_KEY]?.aliases||{};
+  const out=[];
+  for(let [name,w] of Object.entries(pools)){
+    const seen=new Set();
+    while(name&&Object.hasOwn(aliases,name)&&!seen.has(name)){seen.add(name);name=aliases[name]}
+    if(name)out.push([name,w]);
+  }
+  return Object.fromEntries(out);
+}
+function gmRSaved(tree,g){
+  const c=tree?.gm_r17?.choice;
+  return c?.tuned?{...c,pools:gmRPoolRefs(c.pools,g)}:c;
+}
+function gmRSchemes(g){
+  const out=Object.create(null);
+  function add(name,list,weights,push,pushOn,builtin){
+    const pools=Object.fromEntries((list||Object.keys(weights||{})).map(n=>[n,weights?.[n]??gmPoolDefaultWeight(n)]));
+    out[name]={name,pools:builtin?gmRPoolRefs(pools,g):pools,push:{...DEF_PUSH,...push},pushOn:!!pushOn,builtin};
+  }
+  for(const n of gmP1PresetNames())add(n,gmP1PresetPools(n),gmP1PresetWeights(n),GM_SCHEME_PRESETS[n].push,false,true);
+  for(const [n,v] of Object.entries(g[SCHEME_KEY]||{}))if(!out[n]&&v?.权重)add(n,v.我的故事,v.权重,v.推进权重,v.推进开关,false);
+  return out;
+}
+function gmRSelection(tree,g){
+  const cfg=g[GM_R_KEY];
+  if(!cfg)return null;
+  const all=gmRSchemes(g), card=cfg.cards?.[gmRContext().key], own=gmRSaved(tree,g);
+  return (own?.tuned?own:null)||all[own?.schemeName]||all[card]||all[cfg.scheme]||all['恋爱向'];
+}
+function gmRPlay(tree){
+  const g=gmGlobRead(),cfg=g[GM_R_KEY];
+  if(!cfg)return tree;
+  const s=gmRSelection(tree,g);
+  return {...tree,屏蔽事件:cfg.mask,事件开关:{...tree.事件开关,屏蔽标签:cfg.tags},
+    事件调度:{...tree.事件调度,随机概率:cfg.prob,权重:s.pools,推进权重:s.push,推进开关:s.pushOn}};
+}
+async function gmRMigrate(){
+  const ctx=gmRContext();
+  if(!ctx.chat)return;
+  const t=gmRead()||{},g=gmGlobRead(),d=t.事件调度||{},prev=g[GM_R_KEY];
+  if(prev&&t.gm_r17)return;
+  const all=gmRSchemes(g), scheme=all[g[SCHEME_CUR]]?g[SCHEME_CUR]:'恋爱向';
+  const cfg=prev?{...prev}:{prob:d.随机概率??50,mask:t.屏蔽事件||'',tags:gmBlockedTags(t),cards:{},scheme,seen:!!(d.权重||g.gm_my_pools||(typeof gmGuideSeen==='function'&&gmGuideSeen()))};
+  if(prev&&t.事件开关&&Object.keys(t.事件开关).some(k=>['屏蔽标签','_不洁系','_虐心系','_雌竞系','_雄竞系'].includes(k)))
+    cfg.tags=Array.from(new Set([...cfg.tags,...gmBlockedTags(t)]));
+  if(prev&&t.屏蔽事件)cfg.mask=Array.from(new Set([cfg.mask,t.屏蔽事件].join('，').split(/[，,、;\n；|]+/).map(x=>x.trim()).filter(Boolean))).join('，');
+  // 有旧权重的存档保留原来实际的参与池与推进偏好；新聊天只存指针。
+  const legacy=t.gm_r17?null:d.权重||(!prev&&g.gm_my_pools?all[scheme].pools:null);
+  let choice=null;
+  if(legacy){
+    const pools=Object.fromEntries((g.gm_my_pools||Object.keys(legacy)).map(n=>[n,legacy[n]??gmPoolDefaultWeight(n)]));
+    choice={schemeName:scheme,tuned:true,pools,push:{...DEF_PUSH,...d.推进权重},pushOn:d.推进开关!==false};
+  }
+  if(JSON.stringify(prev)!==JSON.stringify(cfg)&&!await gmGlobWrite({[GM_R_KEY]:cfg}))throw Error('全局偏好写入失败');
+  if(ctx.stamp!==gmRContext().stamp)throw Error('迁移期间已切换聊天');
+  if(!await gmWrite({...t,gm_r17:{choice}}))throw Error('聊天迁移未完成');
+}
+let gmRSession=null;
+let gmRQueue=Promise.resolve();
+function gmREnqueue(fn){
+  const stamp=gmRContext().stamp;
+  const run=gmRQueue.then(async()=>{
+    if(gmRContext().stamp!==stamp)throw Error('聊天已切换，未写入其他聊天');
+    return fn();
+  });
+  gmRQueue=run.catch(e=>{gmRSession?.warn(e.message);console.warn('[GM] 面板保存失败',e.message)});
+  return run;
+}
+
+function gmRData(pack){
+  const names=Object.keys(pack.事件库).filter(n=>!['AI 生成','日程'].includes(n));
+  const categories=Array.from(new Set([...pack.大类列表,...names.map(n=>pack.池子大标签[n]||'通用')]));
+  const pools=names.map(name=>{
+    const w=pack.池写作[name]||{};
+    return {name,display:name==='自定义'?'灵感池':name,category:pack.池子大标签[name]||'通用',
+      land:pack.池子落地[name]??2,quiet:pack.池子余韵[name]??null,scale:pack.池子尺度[name]||'',
+      intro:pack.池子简介[name]||'',tail:pack.池子尾部[name]||'',events:pack.事件库[name],
+      writer:{on:w.开启!==false,topic:w.命题||'',flavors:w.子风味||[]}};
+  });
+  const tags=Object.entries(pack.标签库).map(([name,t])=>({name,type:t.类型||'元素',def:t.定义||''}));
+  return JSON.parse(JSON.stringify({pools,tags,categories,meta:{visiblePools:pools.length,sourcePack:pack.版本,events:pools.reduce((a,p)=>a+p.events.length,0)}}));
+}
+function gmRLibraryPatch(old,next,g){
+  const delta={},same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  function put(key,name,val){
+    if(!delta[key])delta[key]={...g[key]};
+    if(val==null)delete delta[key][name];else Object.defineProperty(delta[key],name,{value:val,enumerable:true,configurable:true,writable:true});
+  }
+  const byName=a=>new Map(a.map(p=>[p.name,p]));
+  const before=byName(old.pools), after=byName(next.pools);
+  const fields={category:POOL_TAG_KEY,land:POOL_LAND_KEY,quiet:POOL_QUIET_KEY,scale:POOL_SCALE_KEY,tail:POOL_TAIL_KEY,intro:'gm_pool_intro'};
+  for(const n of new Set([...before.keys(),...after.keys()])){
+    const p=after.get(n),b=before.get(n);
+    if(same(p,b))continue;
+    if(!same(p?.events,b?.events)){
+      const live=g[EVENT_DB_KEY]?.[n];
+      if(!same(live,b?.events)&&!same(live,p?.events))throw Error('事件池已在别处变动，请重新打开面板');
+      put(EVENT_DB_KEY,n,p?.events);
+    }
+    for(const [field,key] of Object.entries(fields))if(!same(p?.[field],b?.[field]))put(key,n,p?.[field]);
+    if(!same(p?.writer,b?.writer))put(GM_POOL_WRITER_KEY,n,p?{...g[GM_POOL_WRITER_KEY]?.[n],开启:p.writer?.on!==false,命题:p.writer?.topic||'',子风味:p.writer?.flavors||[]}:null);
+    if(p?.dynamic&&!same(p.dynamic,b?.dynamic))delta[n==='番外'?'gm_omake':'gm_rand_super']=p.dynamic;
+  }
+  if(!same(old.categories,next.categories))delta.gm_tag_list=next.categories;
+  if(!same(old.tags,next.tags)){
+    if(!g[TAG_DB_KEY])delta[TAG_DB_KEY]={...gmTagDbEnsure()};
+    const a=byName(old.tags),b=byName(next.tags);
+    for(const n of new Set([...a.keys(),...b.keys()]))if(!same(a.get(n),b.get(n))){
+      const t=b.get(n);
+      put(TAG_DB_KEY,n,t?{...g[TAG_DB_KEY]?.[n],类型:t.type,定义:t.def}:null);
+    }
+  }
+  return delta;
+}
+async function gmROpen(r,route){
+  await gmRQueue;
+  const ctx=gmRContext(),pack=await gmEvBuildPack('all'),tree=gmRead()||{},g=gmGlobRead();
+  if(!g[GM_R_KEY]||ctx.stamp!==gmRContext().stamp)return;
+  gmRSession?.destroy();
+  const {panel,doc}=r;
+  const frame=doc.createElement('iframe');
+  frame.title='共梦 · 事件调度台';
+  frame.id='gmplug-r17';
+  frame.style.cssText='width:100%!important;height:100%!important;max-height:none!important;flex:1 1 auto!important;border:0!important;min-height:0!important;display:block!important;';
+  const style=doc.createElement('style');
+  style.textContent=`#gmplug-panel[data-r17] {box-sizing:border-box!important;width:min(var(--rwidth),calc(100vw - 32px))!important;max-height:min(900px,calc(100dvh - 32px))!important;max-width:none!important;padding:0!important}
+    #gmplug-panel[data-r17]>:not(#gmplug-r17){display:none!important}
+    #gmplug-panel[data-sub17]>#gmplug-r17,#gmplug-panel[data-sub17]>.gmplug-tabs{display:none!important}
+    #gmplug-orb,#gmplug-turnbadge{visibility:hidden!important}
+    @media(max-width:768px){#gmplug-panel[data-r17]{inset:auto 0 0 0!important;margin:0!important;transform:none!important;width:100vw!important;border:none!important;height:var(--rheight,100dvh)!important;max-height:100dvh!important;border-radius:0!important}}`;
+  const viewport=doc.defaultView.visualViewport;
+  const fit=()=>panel.style.setProperty('--rheight',(viewport?.height||doc.defaultView.innerHeight)+'px');
+  viewport?.addEventListener('resize',fit);fit();
+  panel.appendChild(style);panel.appendChild(frame);
+  const html=frame.contentDocument;
+  const css=html.createElement('style');
+  css.textContent=GM_R_CSS;
+  html.head.appendChild(css);
+  html.body.className='embed';
+  html.body.innerHTML='<main id="stage"></main><div id="toast" role="status"></div>';
+  const session={
+    ctx,tree,g,route,pack,frame,panel,
+    status:t=>session.notify?.(t),warn:t=>session.notify?.(t,'warn'),
+    width:n=>{panel.style.setProperty('--rwidth',n+'px');panel.setAttribute('data-r17','')},
+    async reload(){
+      const dest=session.routeNow?.();
+      await gmRQueue;
+      if(gmRSession===session&&ctx.stamp===gmRContext().stamp)await gmROpen(r,dest);
+    },
+    destroy(){
+      viewport?.removeEventListener('resize',fit);panel.style.removeProperty('--rheight');session.closed=true;frame.remove();style.remove();session.back?.remove();
+      panel.removeAttribute('data-r17');panel.removeAttribute('data-sub17');
+      panel.style.removeProperty('--rwidth');
+      if(gmRSession===session)gmRSession=null;
+    },
+    async native(kind){
+      session.sync?.();
+      await gmRQueue;
+      if(session.closed||session.failed||session.back)return;
+      panel.removeAttribute('data-r17');panel.setAttribute('data-sub17','');
+      const button=doc.createElement('button');
+      button.className='ghost';button.textContent='← 返回共梦';button.type='button';
+      button.onclick=()=>session.reload();
+      panel.querySelector('.hd').prepend(button);session.back=button;
+      const page=doc.getElementById('gmplug-page');
+      if(kind==='calendar'){gmUiApplyPageWidth(4);gmUiOpenCalPage();return}
+      if(kind==='api'){
+        gmUiApplyPageWidth(4);
+        page.innerHTML='<div class="card"><div class="ct">写手 API 连接</div>'+gmAiApiFieldsHtml()+'</div>';
+        gmAiBind(doc);return;
+      }
+      if(kind==='check'){page.innerHTML=gmSelfCheckHtml(gmRPlay(gmRead()||{}),pack.事件库);return}
+      gmUiShowTab(Number(kind));
+    }
+  };
+  gmRSession=session;
+  gmRMount(html,frame.contentWindow,gmRData(pack),session);
+  try{gmUiEnsureVisible()}catch{}
+}
+
+const GM_R_CSS="/* ==========================================================================\n   共梦 · 事件调度台 — 第二轮 UI 样稿\n   主题色沿用 0.99.12 的 6 套（夜间 / 海洋 / 钛灰 / 羊皮 / 宣纸 / 雾白）\n   ========================================================================== */\n\n* { box-sizing: border-box; }\nhtml, body { height: 100%; }\nbody {\n  margin: 0;\n  display: flex;\n  flex-direction: column;\n  overflow: hidden;\n  background: #0a0b0f;\n  color: #e8e4da;\n  font-family: system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif;\n  font-size: 13px;\n  line-height: 1.55;\n}\nbutton, input, select, textarea { font-family: inherit; }\nbutton { cursor: pointer; }\na { color: inherit; }\n[hidden] { display: none !important; }\n:focus-visible { outline: 2px solid var(--acc, #dfc082); outline-offset: 2px; }\n\n/* ── 演示控制条（不属于面板） ─────────────────────────────────────────── */\n#mockbar {\n  flex: 0 0 auto;\n  min-height: 44px;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  flex-wrap: wrap;\n  padding: 7px 12px;\n  background: #111319;\n  border-bottom: 1px solid #262b35;\n  color: #d9d4c8;\n  font-size: 12px;\n  z-index: 50;\n}\n.mockbrand {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  min-width: 0;\n  white-space: nowrap;\n  color: #bfb8a9;\n}\n.mockbrand b { color: #f0e8d8; font-size: 12.5px; letter-spacing: .04em; }\n.mockbrand .mock-note { color: #7f8794; font-size: 11px; }\n.mockcontrols {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 8px;\n  flex: 1 1 auto;\n}\n.mockfield { display: inline-flex; align-items: center; gap: 5px; color: #8f97a4; white-space: nowrap; }\n.mockfield > span { font-size: 11px; color: #7f8794; }\n.mockfield select,\n.mockfield button {\n  height: 32px;\n  border: 1px solid #2c3340;\n  border-radius: 8px;\n  background: #161a22;\n  color: #e5e0d6;\n  font-size: 11.5px;\n  padding: 0 8px;\n}\n.mockfield select { padding-right: 22px; color-scheme: dark; }\n.mockseg { display: inline-flex; border: 1px solid #2c3340; border-radius: 8px; overflow: hidden; }\n.mockseg button { height: 32px; border: 0; border-radius: 0; background: #161a22; padding: 0 10px; }\n.mockseg button + button { border-left: 1px solid #2c3340; }\n.mockseg button.on { background: #2a2638; color: #f4dfb6; box-shadow: inset 0 0 0 1px #6c5a36; }\n.mocktoggle {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  height: 32px;\n  min-width: 64px;\n  border: 1px solid #3a3b43;\n  border-radius: 8px;\n  background: #1b1d24;\n  color: #e8e1d4;\n  font-size: 12px;\n  padding: 0 10px;\n}\n.mocktoggle[aria-expanded=\"true\"] { color: #f1d79e; border-color: #6e5c35; }\n.mockreset {\n  height: 32px;\n  min-width: 64px;\n  padding: 0 10px;\n  border: 1px solid #3a3b43;\n  border-radius: 8px;\n  background: #1b1d24;\n  color: #a7afbc !important;\n  font-size: 11.5px;\n}\n.mockreset:hover { color: #f0e6d2 !important; border-color: #6e5c35; }\n@media (min-width: 761px) {\n  .mocktoggle { display: none; }\n}\n@media (max-width: 760px) {\n  #mockbar { padding: 0 10px; min-height: 44px; flex-wrap: nowrap; z-index: 70; }\n  .mockbrand .mock-note { display: none; }\n  .mockbrand b { font-size: 12px; }\n  .mockbrand { flex: 1 1 auto; }\n  .mockcontrols {\n    display: none;\n    position: fixed;\n    top: 44px;\n    left: 0;\n    right: 0;\n    bottom: auto;\n    z-index: 80;\n    max-height: calc(100dvh - 44px);\n    overflow: auto;\n    padding: 12px 12px 16px;\n    background: #111319;\n    border-bottom: 1px solid #2c3340;\n    box-shadow: 0 18px 44px rgba(0, 0, 0, .45);\n    align-content: flex-start;\n    gap: 10px;\n  }\n  #mockbar.open .mockcontrols { display: flex; }\n  .mockfield { flex: 0 0 100%; justify-content: space-between; gap: 10px; }\n  .mockfield > span { flex: 0 0 auto; }\n  .mockfield select, .mockfield .mockseg { min-width: 0; flex: 1 1 auto; }\n  .mockfield select { min-height: 44px; height: 44px; width: 100%; }\n  .mockfield .mockseg { display: flex; }\n  .mockseg button { flex: 1 1 50%; height: 44px; }\n  .mocktoggle { height: 44px; min-width: 72px; }\n  .mockreset { width: 100%; height: 44px !important; }\n}\n\n/* ── 舞台与面板 ──────────────────────────────────────────────────────── */\n#stage {\n  flex: 1 1 auto;\n  min-height: 0;\n  position: relative;\n  display: flex;\n  justify-content: center;\n  align-items: stretch;\n  padding: 14px;\n  overflow: hidden;\n  background:\n    radial-gradient(1200px 480px at 50% -10%, #1b1b24 0, transparent 62%),\n    #0a0b0f;\n}\n#frame {\n  position: relative;\n  flex: 1 1 auto;\n  min-width: 0;\n  max-width: 1280px;\n  height: 100%;\n  display: flex;\n  flex-direction: column;\n  overflow: hidden;\n  background: var(--bg);\n  color: var(--txt);\n  border: 1px solid var(--line);\n  border-radius: 16px;\n  box-shadow: var(--shadow, 0 22px 60px rgba(0, 0, 0, .55));\n  font-size: 13px;\n  line-height: 1.55;\n  --card: color-mix(in srgb, var(--fg) 4%, var(--bg2));\n  --card2: color-mix(in srgb, var(--fg) 7%, var(--bg2));\n  --card-soft: color-mix(in srgb, var(--fg) 2.5%, var(--bg));\n  --hover: color-mix(in srgb, var(--fg) 8%, transparent);\n  --acc-soft: color-mix(in srgb, var(--acc) 14%, transparent);\n  --acc-line: color-mix(in srgb, var(--acc) 38%, transparent);\n  --warn-soft: color-mix(in srgb, var(--warn) 16%, transparent);\n  --danger-soft: color-mix(in srgb, var(--danger) 15%, transparent);\n}\n/* 6 套主题（与 gm-ui.js / build.mjs 的定义一致） */\n#frame[data-theme=\"night\"] {\n  color-scheme: dark;\n  --fg: #ffffff; --bg: #131419; --bg2: #1d1f27; --txt: #f2eee6; --txt2: #d4cec2; --dim: #948e82;\n  --line: color-mix(in srgb, var(--fg) 10%, transparent);\n  --acc: #dfc082; --acc2: #6eb8ab; --accTxt: #f0d8a4; --warn: #ebb963; --danger: #e57e7e;\n  --onAcc: #181308; --onAcc2: #071c18;\n  --shadow: 0 22px 60px rgba(0,0,0,.65), 0 2px 12px rgba(0,0,0,.4);\n}\n#frame[data-theme=\"ocean\"] {\n  color-scheme: dark;\n  --fg: #ffffff; --bg: #101620; --bg2: #192332; --txt: #eef4fc; --txt2: #c8d6e6; --dim: #899bb2;\n  --line: color-mix(in srgb, var(--fg) 10%, transparent);\n  --acc: #8fbbe5; --acc2: #d9a67b; --accTxt: #d8e6f6; --warn: #ebb963; --danger: #e57e7e;\n  --onAcc: #0b1826; --onAcc2: #2b1d10;\n  --shadow: 0 22px 60px rgba(0,0,0,.65), 0 2px 12px rgba(0,0,0,.4);\n}\n#frame[data-theme=\"mono\"] {\n  color-scheme: dark;\n  --fg: #ffffff; --bg: #1b1e24; --bg2: #262b34; --txt: #f1f3f7; --txt2: #cfd5df; --dim: #98a1ae;\n  --line: color-mix(in srgb, var(--fg) 11%, transparent);\n  --acc: #d5dce7; --acc2: #8bb9d2; --accTxt: #eef3f9; --warn: #e5c67b; --danger: #e07d7d;\n  --onAcc: #11151a; --onAcc2: #09171f;\n  --shadow: 0 20px 48px rgba(4,8,14,.46), 0 2px 10px rgba(4,8,14,.30);\n}\n#frame[data-theme=\"ivory\"] {\n  color-scheme: light;\n  --fg: #241c14; --bg: #f4efe6; --bg2: #faf7f2; --txt: #29231e; --txt2: #52483e; --dim: #877b6e;\n  --line: color-mix(in srgb, var(--fg) 11%, transparent);\n  --acc: #a4793f; --acc2: #7d354a; --accTxt: #775122; --warn: #b87314; --danger: #b84444;\n  --onAcc: #1c1308; --onAcc2: #fbf3ef;\n  --shadow: 0 16px 44px rgba(36,28,20,.14), 0 2px 8px rgba(36,28,20,.06);\n}\n#frame[data-theme=\"rice\"] {\n  color-scheme: light;\n  --fg: #1e2220; --bg: #eceae3; --bg2: #f6f5f0; --txt: #242825; --txt2: #49504b; --dim: #7b827d;\n  --line: color-mix(in srgb, var(--fg) 11%, transparent);\n  --acc: #3c5c55; --acc2: #a34739; --accTxt: #2b443e; --warn: #a86c1c; --danger: #b34646;\n  --onAcc: #f8f6f1; --onAcc2: #fff6f1;\n  --shadow: 0 16px 44px rgba(24,28,26,.13), 0 2px 8px rgba(24,28,26,.06);\n}\n#frame[data-theme=\"mist\"] {\n  color-scheme: light;\n  --fg: #18202c; --bg: #eef1f5; --bg2: #ffffff; --txt: #1d242e; --txt2: #45505e; --dim: #788391;\n  --line: color-mix(in srgb, var(--fg) 10%, transparent);\n  --acc: #4f6885; --acc2: #905873; --accTxt: #3e536d; --warn: #a86e18; --danger: #b84343;\n  --onAcc: #ffffff; --onAcc2: #fff7fb;\n  --shadow: 0 16px 44px rgba(20,30,45,.12), 0 2px 8px rgba(20,30,45,.05);\n}\n\n.productbar {\n  flex: 0 0 auto;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  min-height: 40px;\n  padding: 0 12px 0 14px;\n  background: var(--bg2);\n  border-bottom: 1px solid var(--line);\n}\n.product-name {\n  font-size: 13px;\n  font-weight: 700;\n  letter-spacing: .02em;\n  color: var(--txt);\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.product-ver {\n  margin-left: 2px;\n  font-size: 10.5px;\n  font-weight: 400;\n  color: var(--dim);\n  letter-spacing: 0;\n  white-space: nowrap;\n}\n.productbar .spacer { flex: 1 1 auto; }\n.close-x {\n  flex: 0 0 auto;\n  width: 40px;\n  height: 40px;\n  margin-right: -5px;\n  border: 0;\n  border-radius: 10px;\n  background: transparent;\n  color: var(--dim);\n  font-size: 22px;\n  line-height: 1;\n  padding: 0;\n}\n.close-x:hover { color: var(--acc); background: var(--hover); }\n\n.titlebar {\n  flex: 0 0 auto;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  min-height: 48px;\n  padding: 0 12px 0 14px;\n  background: var(--bg);\n  border-bottom: 1px solid var(--line);\n}\n.chat-name-btn {\n  flex: 1 1 auto;\n  min-width: 0;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  height: 44px;\n  padding: 0;\n  border: 0;\n  background: transparent;\n  color: var(--txt);\n  text-align: left;\n}\n#frame[data-layout=\"a\"] .chat-name-btn { font-size: 20px; font-weight: 750; letter-spacing: .005em; }\n#frame[data-layout=\"b\"] .chat-name-btn { font-size: 24px; font-weight: 650; letter-spacing: .01em; }\n.chat-name {\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.chat-tag {\n  flex: 0 0 auto;\n  display: inline-flex;\n  align-items: center;\n  height: 20px;\n  padding: 0 7px;\n  border-radius: 999px;\n  border: 1px solid var(--line);\n  color: var(--dim);\n  font-size: 10px;\n  font-weight: 500;\n  letter-spacing: .04em;\n}\n.titlebar-right { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; }\n.titlebar .pause-btn.paused {\n  color: var(--warn);\n  border-color: color-mix(in srgb, var(--warn) 34%, var(--line));\n  background: var(--warn-soft);\n}\n.status-run { display: inline-flex; align-items: center; gap: 6px; color: var(--acc2); font-size: 12px; white-space: nowrap; }\n.status-run .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block; }\n.status-run.paused { color: var(--warn); }\n.status-run .dot.paused { box-shadow: 0 0 0 3px var(--warn-soft); }\n\n.tabs {\n  flex: 0 0 auto;\n  display: flex;\n  align-items: stretch;\n  min-height: 44px;\n  background: var(--bg);\n  border-bottom: 1px solid var(--line);\n}\n.tabs.bottom { border-top: 1px solid var(--line); border-bottom: 0; }\n.tab {\n  flex: 1 1 25%;\n  min-width: 0;\n  border: 0;\n  border-bottom: 2px solid transparent;\n  background: transparent;\n  color: var(--dim);\n  font-size: 12px;\n  font-weight: 550;\n  letter-spacing: .03em;\n  padding: 0 4px;\n  min-height: 44px;\n}\n.tabs.bottom .tab { border-bottom: 0; border-top: 2px solid transparent; }\n.tab:hover { color: var(--txt); background: var(--hover); }\n.tab.on { color: var(--acc); border-bottom-color: var(--acc); }\n.tabs.bottom .tab.on { border-top-color: var(--acc); }\n\n.body { flex: 1 1 auto; min-height: 0; position: relative; display: flex; overflow: hidden; }\n#screen {\n  flex: 1 1 auto;\n  min-width: 0;\n  min-height: 0;\n  overflow-y: auto;\n  overflow-x: hidden;\n  background: var(--bg);\n  overscroll-behavior: contain;\n  scrollbar-width: thin;\n  scrollbar-color: color-mix(in srgb, var(--fg) 18%, transparent) transparent;\n}\n#screen::-webkit-scrollbar { width: 8px; }\n#screen::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--fg) 16%, transparent); border-radius: 8px; }\n#overlayRoot { position: absolute; inset: 0; z-index: 20; pointer-events: none; }\n#overlayRoot.open { pointer-events: auto; }\n\n.page { padding: 12px 14px 22px; }\n.page.narrow { max-width: 800px; margin: 0 auto; }\n\n/* ── 通用控件 ────────────────────────────────────────────────────────── */\n.btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 5px;\n  min-height: 34px;\n  padding: 0 12px;\n  border: 1px solid var(--line);\n  border-radius: 9px;\n  background: var(--card);\n  color: var(--txt);\n  font-size: 12px;\n  line-height: 1.2;\n  white-space: nowrap;\n  text-decoration: none;\n}\n.btn:hover:not(:disabled) { border-color: var(--acc-line); color: var(--accTxt); background: var(--acc-soft); }\n.btn.primary { background: var(--acc); border-color: var(--acc); color: var(--onAcc); font-weight: 700; }\n.btn.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--acc) 90%, var(--fg)); color: var(--onAcc); border-color: var(--acc); }\n.btn.ghost { background: transparent; }\n.btn.sm { min-height: 30px; padding: 0 9px; font-size: 11.5px; }\n.btn.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 30%, var(--line)); background: transparent; }\n.btn.danger:hover:not(:disabled) { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }\n.btn:disabled { opacity: .42; cursor: not-allowed; }\n.btn-row { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }\n.btn-row .grow { flex: 1 1 auto; }\n.link-btn {\n  border: 0;\n  background: transparent;\n  color: var(--acc);\n  padding: 0;\n  font-size: inherit;\n  text-decoration: underline;\n  text-decoration-color: color-mix(in srgb, var(--acc) 45%, transparent);\n  text-underline-offset: 2px;\n}\n.link-btn:hover { color: var(--accTxt); }\n.backbtn { flex: 0 0 auto; }\n.subhead {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  min-height: 48px;\n  margin: -12px -14px 12px;\n  padding: 0 14px;\n  background: color-mix(in srgb, var(--bg) 92%, var(--bg2));\n  border-bottom: 1px solid var(--line);\n  position: sticky;\n  top: 0;\n  z-index: 5;\n  backdrop-filter: blur(10px);\n}\n.subhead-title { font-size: 14px; font-weight: 700; color: var(--txt); letter-spacing: .02em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.subhead .grow { flex: 1 1 auto; }\n.subhead .btn { flex: 0 0 auto; }\n.block {\n  margin: 12px 0;\n  padding: 12px 12px 13px;\n  border: 1px solid var(--line);\n  border-radius: 12px;\n  background: var(--card-soft);\n}\n.block-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }\n.block-title { font-size: 12px; font-weight: 700; color: var(--txt); letter-spacing: .05em; }\n.block-note { color: var(--dim); font-size: 11px; font-weight: 400; line-height: 1.45; text-align: right; }\n.note { color: var(--dim); font-size: 11px; line-height: 1.55; }\n.note.warn { color: var(--warn); }\n.note.acc { color: var(--acc); }\n.spacer { flex: 1 1 auto; }\n.checkbox-row { display: flex; align-items: center; gap: 8px; min-height: 32px; font-size: 12px; color: var(--txt); }\n.checkbox-row input { accent-color: var(--acc); width: 16px; height: 16px; flex: 0 0 auto; }\ninput.input, select.input, textarea.input {\n  width: 100%;\n  min-width: 0;\n  border: 1px solid color-mix(in srgb, var(--fg) 15%, var(--line));\n  border-radius: 9px;\n  background: color-mix(in srgb, var(--fg) 4%, var(--bg));\n  color: var(--txt);\n  font-size: 12.5px;\n  padding: 7px 9px;\n  outline: none;\n}\ntextarea.input { resize: vertical; line-height: 1.65; }\ninput.input::placeholder, textarea.input::placeholder { color: color-mix(in srgb, var(--dim) 80%, transparent); }\ninput.input:focus, select.input:focus, textarea.input:focus { border-color: var(--acc); box-shadow: 0 0 0 2px var(--acc-soft); }\nselect.input { padding-right: 24px; }\n.badge {\n  display: inline-flex;\n  align-items: center;\n  min-height: 20px;\n  padding: 0 7px;\n  border-radius: 999px;\n  border: 1px solid var(--line);\n  background: var(--card);\n  color: var(--dim);\n  font-size: 10px;\n  white-space: nowrap;\n}\n.badge.acc { color: var(--accTxt); border-color: var(--acc-line); background: var(--acc-soft); }\n.badge.warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 30%, var(--line)); background: var(--warn-soft); }\n.badge.good { color: var(--acc2); border-color: color-mix(in srgb, var(--acc2) 32%, var(--line)); background: color-mix(in srgb, var(--acc2) 12%, transparent); }\n.empty { padding: 18px 8px; color: var(--dim); font-size: 12px; text-align: center; line-height: 1.7; }\n.roadmap { max-width: 760px; margin: 0 auto; }\n.roadmap h2 { font-size: 20px; margin: 4px 0 8px; font-weight: 700; letter-spacing: .01em; }\n.roadmap p { margin: 0 0 14px; color: var(--dim); font-size: 12px; line-height: 1.7; }\n.roadmap .block { padding: 14px; }\n.roadmap ul { margin: 7px 0 0; padding-left: 18px; color: var(--txt2); font-size: 12px; line-height: 1.75; }\n.roadmap li::marker { color: var(--acc); }\n.roadmap .fine { margin-top: 14px; font-size: 11px; color: var(--dim); }\n\n/* ── 首页 A：操作清单 ────────────────────────────────────────────────── */\n.home-a { max-width: 720px; margin: 0 auto; padding: 8px 18px 22px; }\n.a-list { border-top: 1px solid var(--line); }\n.a-row {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  width: 100%;\n  min-height: 54px;\n  padding: 4px 0;\n  border: 0;\n  border-bottom: 1px solid var(--line);\n  background: transparent;\n  color: inherit;\n  text-align: left;\n  font-size: 14px;\n  text-decoration: none;\n}\n.a-row:hover { background: color-mix(in srgb, var(--fg) 2%, transparent); }\n.a-row-label {\n  flex: 0 0 86px;\n  min-width: 0;\n  color: var(--dim);\n  font-size: 11px;\n  letter-spacing: .03em;\n  font-weight: 500;\n  white-space: nowrap;\n}\n.a-row-value {\n  flex: 1 1 auto;\n  min-width: 0;\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 6px;\n  text-align: right;\n}\n.a-row-value .s1 { color: var(--txt); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.a-row-value .s2 { color: var(--dim); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.a-row-value .s1 + .s2::before { content: \"· \"; color: var(--dim); }\n.a-row .chev { color: var(--dim); font-size: 18px; flex: 0 0 auto; line-height: 1; margin-left: 2px; }\n.a-row:hover .chev { color: var(--acc); }\n.a-row .btn { flex: 0 0 auto; }\n.a-row.is-static { cursor: default; }\n.a-row.is-static:hover { background: transparent; }\n.a-row.a-row-split { padding: 0; gap: 0; }\n.a-split-btn {\n  flex: 1 1 50%;\n  min-width: 0;\n  min-height: 54px;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 6px;\n  border: 0;\n  background: transparent;\n  color: inherit;\n  padding: 4px 4px 4px 0;\n  text-align: left;\n  font-size: 14px;\n}\n.a-split-btn + .a-split-btn { border-left: 1px solid var(--line); padding-left: 14px; padding-right: 0; }\n.a-split-btn:hover { color: var(--acc); }\n.a-prob { display: inline-flex; align-items: center; gap: 7px; justify-content: flex-end; }\n.a-prob .stepper {\n  display: inline-flex;\n  align-items: stretch;\n  border: 1px solid var(--line);\n  border-radius: 10px;\n  overflow: hidden;\n  background: var(--card);\n}\n.a-prob .stepper-btn {\n  width: 40px;\n  min-height: 40px;\n  border: 0;\n  background: transparent;\n  color: var(--txt2);\n  font-size: 17px;\n  line-height: 1;\n  padding: 0;\n}\n.a-prob .stepper-btn:hover { background: var(--acc-soft); color: var(--accTxt); }\n.a-prob .stepper-val {\n  min-width: 51px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  padding: 0 2px;\n  border-left: 1px solid var(--line);\n  border-right: 1px solid var(--line);\n  color: var(--txt);\n  font-weight: 700;\n  font-variant-numeric: tabular-nums;\n  font-size: 13px;\n}\n.a-row .arrange-status { display: inline-flex; align-items: center; gap: 6px; }\n.a-row .arrange-status .badge { font-size: 10px; }\n.a-empty-hint { margin-top: 14px; color: var(--dim); font-size: 11.5px; }\n\n/* ── 首页 B：故事概览 ────────────────────────────────────────────────── */\n.home-b { max-width: 940px; margin: 0 auto; padding: 10px 18px 22px; }\n.b-story {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  width: 100%;\n  min-height: 48px;\n  padding: 0 2px;\n  border: 0;\n  background: transparent;\n  color: inherit;\n  text-align: left;\n}\n.b-story-main { min-width: 0; display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; }\n.b-story .s1 { font-size: 15px; font-weight: 650; color: var(--txt); }\n.b-story .s2 { font-size: 11.5px; color: var(--dim); }\n.b-story .s1 + .s2::before { content: \"· \"; color: var(--dim); }\n.b-story .chev { font-size: 20px; color: var(--acc); line-height: 1; }\n.b-story:hover .s1 { color: var(--accTxt); }\n.b-grid { display: grid; grid-template-columns: minmax(0, 1.32fr) minmax(225px, .68fr); gap: 16px; align-items: start; margin-top: 2px; }\n.b-card {\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  min-height: 150px;\n  padding: 18px 20px 16px;\n  border: 1px solid color-mix(in srgb, var(--acc) 18%, var(--line));\n  border-radius: 20px;\n  background:\n    radial-gradient(140% 100% at 100% 0%, color-mix(in srgb, var(--acc) 10%, transparent) 0, transparent 52%),\n    linear-gradient(150deg, color-mix(in srgb, var(--fg) 3%, var(--bg2)), var(--bg2) 58%, color-mix(in srgb, var(--fg) 2%, var(--bg)) 120%);\n  box-shadow: 0 14px 34px rgba(0, 0, 0, .14);\n}\n.b-progress {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 12px;\n  width: 100%;\n  min-height: 46px;\n  padding: 0;\n  border: 0;\n  background: transparent;\n  color: inherit;\n  text-align: left;\n}\n.b-progress:hover .b-progress-main { color: var(--accTxt); }\n.b-progress-main { font-size: 24px; line-height: 1.35; font-weight: 700; color: var(--txt); letter-spacing: .01em; }\n.b-progress-small { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 400; color: var(--dim); letter-spacing: 0; }\n.b-progress .chev { color: var(--acc); font-size: 22px; line-height: 1.2; flex: 0 0 auto; }\n.b-card-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--line); margin-top: auto; }\n.b-meta-link {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  min-height: 34px;\n  padding: 0 10px;\n  border: 1px solid var(--line);\n  border-radius: 999px;\n  background: color-mix(in srgb, var(--bg) 36%, transparent);\n  color: var(--txt2);\n  font-size: 11.5px;\n}\n.b-meta-link:hover { color: var(--accTxt); border-color: var(--acc-line); background: var(--acc-soft); }\n.b-meta-link .chev { color: var(--dim); font-size: 15px; line-height: 1; }\n.b-controls { display: flex; flex-direction: column; gap: 9px; align-content: start; }\n.b-controls .b-prob-btn {\n  min-height: 52px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  border: 1px solid var(--line);\n  border-radius: 14px;\n  background: var(--card);\n  color: var(--txt);\n  font-size: 13px;\n  font-weight: 600;\n  letter-spacing: .01em;\n  padding: 0 8px;\n  text-align: center;\n}\n.b-controls .b-prob-btn:hover { border-color: var(--acc-line); color: var(--accTxt); background: var(--acc-soft); }\n.b-controls .b-prob-btn[aria-expanded=\"true\"] { border-color: var(--acc); color: var(--accTxt); background: var(--acc-soft); }\n.b-prob-panel { grid-column: 1 / -1; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card-soft); }\n.b-prob-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }\n.b-prob-panel-head .label { color: var(--dim); font-size: 11.5px; }\n.b-prob-panel-head .val { color: var(--txt); font-weight: 700; font-variant-numeric: tabular-nums; }\n.b-prob-panel input[type=\"range\"] { width: 100%; accent-color: var(--acc); height: 30px; }\n.b-prob-panel .stepper {\n  display: inline-flex;\n  align-items: stretch;\n  justify-content: center;\n  margin-top: 4px;\n  border: 1px solid var(--line);\n  border-radius: 10px;\n  overflow: hidden;\n  background: var(--card);\n}\n.b-prob-panel .stepper-btn {\n  width: 44px;\n  min-height: 40px;\n  border: 0;\n  background: transparent;\n  color: var(--txt2);\n  font-size: 17px;\n  line-height: 1;\n  padding: 0;\n}\n.b-prob-panel .stepper-btn:hover { background: var(--acc-soft); color: var(--accTxt); }\n.b-prob-panel .stepper-val {\n  min-width: 51px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  padding: 0 2px;\n  border-left: 1px solid var(--line);\n  border-right: 1px solid var(--line);\n  color: var(--txt);\n  font-weight: 700;\n  font-variant-numeric: tabular-nums;\n  font-size: 13px;\n}\n@media (max-width: 760px) {\n  .b-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }\n  .b-card { min-height: 138px; padding: 15px 16px 13px; }\n  .b-progress-main { font-size: 22px; }\n}\n@media (min-width: 761px) {\n  .home-b .b-controls { padding-top: 2px; }\n}\n\n/* ── 首次使用 ────────────────────────────────────────────────────────── */\n.firstuse { max-width: 780px; margin: 0 auto; padding: 20px 18px 24px; }\n.fu-kicker { color: var(--acc); font-size: 11px; letter-spacing: .12em; font-weight: 700; }\n.fu-title { margin: 7px 0 6px; font-size: 26px; line-height: 1.3; font-weight: 750; letter-spacing: .01em; }\n.fu-desc { margin: 0 0 18px; color: var(--dim); font-size: 12px; line-height: 1.7; }\n.fu-presets { display: flex; flex-direction: column; gap: 0; border-top: 1px solid var(--line); }\n.fu-preset {\n  display: flex;\n  align-items: center;\n  gap: 14px;\n  width: 100%;\n  min-height: 68px;\n  padding: 10px 2px;\n  border: 0;\n  border-bottom: 1px solid var(--line);\n  background: transparent;\n  color: inherit;\n  text-align: left;\n}\n.fu-preset:hover .fu-preset-name { color: var(--accTxt); }\n.fu-preset-head { flex: 0 0 120px; display: flex; flex-direction: column; gap: 2px; }\n.fu-preset-name { font-size: 17px; font-weight: 700; color: var(--txt); }\n.fu-preset-meta { font-size: 10.5px; color: var(--dim); letter-spacing: .02em; }\n.fu-preset-desc { flex: 1 1 auto; min-width: 0; color: var(--txt2); font-size: 11.5px; line-height: 1.55; }\n.fu-preset .chev { color: var(--acc); font-size: 20px; }\n.fu-api { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; color: var(--dim); font-size: 11.5px; }\n.fu-api-note { line-height: 1.55; }\n.fu-api .link-btn { white-space: nowrap; }\n.fu-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }\n.fu-card {\n  display: flex;\n  flex-direction: column;\n  align-items: flex-start;\n  gap: 4px;\n  min-height: 150px;\n  padding: 16px 16px 14px;\n  border: 1px solid color-mix(in srgb, var(--acc) 22%, var(--line));\n  border-radius: 18px;\n  background: linear-gradient(155deg, color-mix(in srgb, var(--fg) 3%, var(--bg2)), var(--bg2));\n  color: inherit;\n  text-align: left;\n}\n.fu-card:hover { border-color: var(--acc); background: var(--acc-soft); }\n.fu-card .fu-card-name { font-size: 22px; font-weight: 750; letter-spacing: .01em; color: var(--txt); }\n.fu-card .fu-card-meta { color: var(--acc); font-size: 11px; letter-spacing: .04em; }\n.fu-card .fu-card-desc { margin-top: 8px; color: var(--dim); font-size: 11.5px; line-height: 1.6; }\n.fu-card .chev { margin-top: auto; color: var(--acc); font-size: 20px; align-self: flex-end; line-height: 1; }\n@media (max-width: 760px) {\n  .fu-cards { grid-template-columns: 1fr; }\n  .fu-preset-head { flex-basis: 98px; }\n  .fu-title { font-size: 22px; }\n  .fu-card { min-height: 126px; }\n}\n\n/* ── 我的故事 ────────────────────────────────────────────────────────── */\n.story-page { max-width: 820px; margin: 0 auto; padding: 0 14px 24px; }\n.eff-card { margin: 12px 0 10px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }\n.eff-main { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }\n.eff-main-label { flex: 0 0 auto; color: var(--dim); font-size: 11px; letter-spacing: .05em; padding-top: 2px; }\n.eff-main-text { min-width: 0; flex: 1 1 auto; }\n.eff-main-text b { font-size: 13.5px; color: var(--txt); font-weight: 700; }\n.eff-main-text .src { display: block; margin-top: 3px; color: var(--dim); font-size: 11px; line-height: 1.55; }\n.eff-main .btn { flex: 0 0 auto; }\n.scope-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--line); }\n.scope-cell { min-width: 0; padding: 7px 8px; border-radius: 9px; background: color-mix(in srgb, var(--fg) 3%, transparent); border: 1px solid var(--line); }\n.scope-cell.on { border-color: var(--acc-line); background: var(--acc-soft); }\n.scope-key { display: flex; align-items: center; gap: 4px; color: var(--dim); font-size: 10px; letter-spacing: .06em; }\n.scope-cell.on .scope-key { color: var(--accTxt); }\n.scope-val { margin-top: 2px; color: var(--txt2); font-size: 11px; line-height: 1.45; overflow-wrap: anywhere; }\n.scope-cell.on .scope-val { color: var(--txt); }\n.scheme-row { display: flex; align-items: stretch; flex-wrap: wrap; gap: 7px; }\n.scheme-row .select { flex: 1 1 150px; min-width: 120px; }\n.scheme-row .btn { flex: 0 0 auto; }\n.block > .note:first-child { margin-top: 0; }\n.block .note + .btn-row { margin-top: 8px; }\n.block .btn-row + .note { margin-top: 8px; }\n.actions-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }\n.actions-grid .btn { flex: 1 1 auto; }\n.whead { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }\n.whead-main { min-width: 0; flex: 1 1 180px; }\n.whead-title { font-size: 12px; font-weight: 700; color: var(--txt); letter-spacing: .05em; }\n.whead-note { margin-top: 2px; color: var(--dim); font-size: 10.5px; line-height: 1.5; }\n.wgroup { margin-top: 10px; border: 1px solid var(--line); border-radius: 11px; overflow: hidden; background: var(--card-soft); }\n.wgroup-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  width: 100%;\n  min-height: 38px;\n  padding: 5px 10px;\n  border: 0;\n  background: transparent;\n  color: var(--txt2);\n  font-size: 11.5px;\n  font-weight: 650;\n  text-align: left;\n}\n.wgroup-head:hover { background: var(--hover); }\n.wgroup-head .cat-meta { color: var(--dim); font-size: 10.5px; font-weight: 400; margin-left: auto; margin-right: 6px; }\n.wgroup-head .chev { color: var(--dim); font-size: 14px; line-height: 1; transform: rotate(0deg); transition: transform .15s ease; }\n.wgroup-head[aria-expanded=\"true\"] .chev { transform: rotate(90deg); }\n.wgroup-body { padding: 0 10px 2px; }\n.wrow { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); }\n.wrow:first-child { border-top: 0; }\n.wrow-text { flex: 1 1 auto; min-width: 0; }\n.wrow-name-line { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }\n.wrow-name { font-size: 13px; font-weight: 650; color: var(--txt); }\n.wrow-count { font-size: 10.5px; color: var(--dim); }\n.wrow-intro { margin-top: 2px; color: var(--dim); font-size: 10.5px; line-height: 1.5; overflow-wrap: anywhere; }\n.wrow-side { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }\n.weight-box { display: flex; align-items: center; gap: 4px; }\n.weight-input { width: 52px !important; text-align: center; padding: 5px 4px !important; font-variant-numeric: tabular-nums; }\n.weight-prob { color: var(--dim); font-size: 10px; font-variant-numeric: tabular-nums; white-space: nowrap; }\n.wrow .remove-pool { border: 0; background: transparent; color: var(--dim); font-size: 10.5px; padding: 2px 0; min-height: 22px; }\n.wrow .remove-pool:hover { color: var(--danger); }\n.notice { padding: 10px 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--txt2); font-size: 11.5px; line-height: 1.6; }\n.notice + .btn-row { margin-top: 9px; }\n.notice.warn { border-color: color-mix(in srgb, var(--warn) 28%, var(--line)); background: var(--warn-soft); color: var(--warn); }\n.notice.danger { border-color: color-mix(in srgb, var(--danger) 28%, var(--line)); background: var(--danger-soft); color: var(--danger); }\n.notice + .wgroup { margin-top: 10px; }\n.story-empty { padding: 14px 0 4px; }\n\n/* ── 临时安排 ────────────────────────────────────────────────────────── */\n.temp-page { max-width: 780px; margin: 0 auto; padding: 0 14px 24px; }\n.temp-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 12px 0 8px; }\n.temp-feedback { display: inline-flex; align-items: center; gap: 5px; color: var(--dim); font-size: 11px; }\n.temp-feedback .badge { min-height: 22px; }\n.temp-textarea { min-height: 138px; margin-top: 6px; font-size: 13px; line-height: 1.7; }\n.temp-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 9px; }\n.temp-actions .btn { min-height: 44px; padding: 0 6px; }\n.temp-mask { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); gap: 10px; }\n.temp-mask-note { color: var(--dim); font-size: 11px; line-height: 1.5; }\n.temp-note { margin-top: 12px; }\n@media (max-width: 420px) {\n  .temp-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }\n}\n\n/* ── 事件库 ──────────────────────────────────────────────────────────── */\n.lib-subnav {\n  display: flex;\n  align-items: stretch;\n  gap: 2px;\n  min-height: 44px;\n  padding: 0 8px;\n  background: var(--bg);\n  border-bottom: 1px solid var(--line);\n  position: sticky;\n  top: 0;\n  z-index: 7;\n}\n.lib-subtab {\n  flex: 1 1 33.333%;\n  border: 0;\n  border-bottom: 2px solid transparent;\n  background: transparent;\n  color: var(--dim);\n  font-size: 12px;\n  font-weight: 600;\n  letter-spacing: .02em;\n  padding: 0 4px;\n  min-height: 44px;\n}\n.lib-subtab:hover { color: var(--txt); background: var(--hover); }\n.lib-subtab.on { color: var(--acc); border-bottom-color: var(--acc); }\n.lib-page { padding: 10px 12px 22px; }\n.lib-toolbar { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }\n.searchbox { position: relative; flex: 1 1 170px; min-width: 0; display: flex; }\n.searchbox input { width: 100%; padding-right: 34px; min-height: 38px; }\n.search-clear { position: absolute; right: 3px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: var(--dim); font-size: 16px; line-height: 1; }\n.search-clear:hover { color: var(--acc); background: var(--hover); }\n.lib-toolbar .btn { min-height: 38px; }\n.criteria { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }\n.criteria .c-label { color: var(--dim); font-size: 10.5px; letter-spacing: .04em; }\n.criteria .c-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding: 0 8px; border-radius: 999px; background: var(--acc-soft); color: var(--accTxt); font-size: 10.5px; }\n.criteria .c-chip button { border: 0; background: transparent; color: inherit; font-size: 12px; line-height: 1; padding: 0 0 0 3px; }\n.criteria .c-clear { border: 0; background: transparent; color: var(--dim); font-size: 10.5px; text-decoration: underline; padding: 4px 2px; }\n.lib-layout { display: grid; grid-template-columns: 214px minmax(0, 1fr); gap: 0; margin-top: 10px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--card-soft); min-height: 300px; }\n.lib-tree { border-right: 1px solid var(--line); background: color-mix(in srgb, var(--bg2) 38%, var(--bg)); padding: 8px 6px 10px; min-width: 0; }\n.tree-cap { padding: 3px 8px 6px; color: var(--dim); font-size: 10px; letter-spacing: .1em; }\n.tree-root, .tree-cat, .tree-pool {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 6px;\n  width: 100%;\n  min-height: 34px;\n  padding: 4px 8px;\n  border: 0;\n  border-radius: 8px;\n  background: transparent;\n  color: var(--txt2);\n  text-align: left;\n  font-size: 11.5px;\n  line-height: 1.25;\n}\n.tree-root:hover, .tree-cat:hover, .tree-pool:hover { background: var(--hover); color: var(--txt); }\n.tree-cat.active { background: var(--acc-soft); color: var(--accTxt); font-weight: 650; }\n.tree-cat span, .tree-root span { color: var(--dim); font-size: 10px; font-weight: 400; white-space: nowrap; }\n.tree-cat.active span { color: var(--accTxt); opacity: .85; }\n.tree-pools { padding: 2px 0 6px 12px; }\n.tree-pool { min-height: 29px; font-size: 10.5px; color: var(--dim); }\n.tree-pool.active { color: var(--accTxt); background: color-mix(in srgb, var(--acc) 9%, transparent); font-weight: 600; }\n.tree-pool span { font-size: 9.5px; color: var(--dim); }\n.lib-main { min-width: 0; min-height: 0; padding: 10px 12px 18px; }\n.breadcrumb { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-bottom: 7px; color: var(--dim); font-size: 11px; }\n.crumb { display: inline-flex; align-items: center; gap: 3px; border: 0; background: transparent; color: var(--dim); padding: 3px 2px; font-size: 11px; min-height: 28px; }\n.crumb:hover { color: var(--accTxt); }\n.crumb.current { color: var(--txt); font-weight: 600; }\n.crumb-sep { color: color-mix(in srgb, var(--dim) 60%, transparent); font-size: 11px; }\n.lib-scope { display: flex; align-items: center; gap: 6px; margin-bottom: 9px; color: var(--dim); font-size: 10.5px; }\n.lib-scope b { color: var(--txt2); font-weight: 600; }\n.lib-scope .reset-mini { border: 0; background: transparent; color: var(--acc); font-size: 10.5px; padding: 2px 0; }\n.cat-list { display: flex; flex-direction: column; border-top: 1px solid var(--line); }\n.cat-row {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  width: 100%;\n  min-height: 48px;\n  padding: 6px 2px;\n  border: 0;\n  border-bottom: 1px solid var(--line);\n  background: transparent;\n  color: inherit;\n  text-align: left;\n}\n.cat-row:hover .cat-row-label { color: var(--accTxt); }\n.cat-row-label { font-size: 14px; font-weight: 650; color: var(--txt); flex: 0 1 auto; min-width: 0; }\n.cat-row-stat { color: var(--dim); font-size: 10.5px; margin-left: auto; white-space: nowrap; }\n.cat-row .chev { color: var(--dim); font-size: 18px; line-height: 1; flex: 0 0 auto; }\n.cat-row:hover .chev { color: var(--acc); }\n.pool-list { display: flex; flex-direction: column; }\n.pool-row {\n  display: flex;\n  align-items: flex-start;\n  gap: 8px;\n  padding: 9px 0;\n  border-bottom: 1px solid var(--line);\n}\n.pool-row-main { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; }\n.pool-open {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  min-width: 0;\n  min-height: 32px;\n  padding: 0;\n  border: 0;\n  background: transparent;\n  color: var(--txt);\n  text-align: left;\n  font-size: 13px;\n  font-weight: 650;\n}\n.pool-open:hover { color: var(--accTxt); }\n.pool-grip { color: var(--dim); cursor: grab; user-select: none; font-size: 14px; line-height: 1; padding: 0 2px; cursor: grab; }\n.pool-grip:active { cursor: grabbing; }\n.pool-name { min-width: 0; }\n.pool-count { color: var(--dim); font-size: 10.5px; font-weight: 400; white-space: nowrap; }\n.pool-intro { flex: 1 1 100%; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--dim); font-size: 10px; line-height: 1.45; margin: -2px 0 0; overflow-wrap: anywhere; }\n.pool-actions { display: flex; align-items: center; gap: 5px; flex: 0 0 auto; flex-wrap: wrap; justify-content: flex-end; }\n.pool-actions .btn { min-height: 32px; padding: 0 8px; font-size: 10.5px; }\n.pool-actions .more-btn { color: var(--dim); }\n.ev-list { display: flex; flex-direction: column; }\n.ev-row { display: flex; align-items: flex-start; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--line); }\n.ev-row:last-child { border-bottom: 0; }\n.ev-main { flex: 1 1 auto; min-width: 0; display: block; border: 0; background: transparent; color: inherit; text-align: left; padding: 0; }\n.ev-main:hover .ev-text { color: var(--accTxt); }\n.ev-text { display: block; color: var(--txt); font-size: 12.5px; line-height: 1.65; overflow-wrap: anywhere; }\n.ev-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }\n.ev-tag { display: inline-flex; align-items: center; min-height: 18px; padding: 0 5px; border-radius: 5px; background: var(--card); color: var(--dim); font-size: 9.5px; line-height: 1.3; }\n.ev-side { flex: 0 0 auto; display: flex; flex-direction: column; align-items: stretch; gap: 4px; }\n.ev-side .btn { min-height: 30px; padding: 0 7px; font-size: 10px; }\n.ev-side .btn.del { color: var(--dim); border-color: transparent; background: transparent; }\n.ev-side .btn.del:hover { color: var(--danger); background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 28%, var(--line)); }\n.lib-poolhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 7px; }\n.lib-poolhead-main { min-width: 0; flex: 1 1 200px; }\n.lib-poolhead-name { font-size: 17px; font-weight: 750; letter-spacing: .01em; margin: 0 0 2px; color: var(--txt); }\n.lib-poolhead-intro { color: var(--dim); font-size: 11px; line-height: 1.55; margin: 0; }\n.lib-poolhead-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }\n.result-section { margin: 0 0 16px; }\n.result-section-title { display: flex; align-items: baseline; gap: 7px; margin: 10px 0 4px; font-size: 11px; font-weight: 700; color: var(--txt2); letter-spacing: .05em; }\n.result-section-title .count { color: var(--dim); font-size: 10px; font-weight: 400; }\n.result-note { color: var(--dim); font-size: 10.5px; line-height: 1.55; margin: 0 0 6px; }\n.result-pool-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 8px 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: inherit; text-align: left; }\n.result-pool-row:hover .result-pool-name { color: var(--accTxt); }\n.result-pool-name { font-size: 12.5px; font-weight: 600; color: var(--txt); }\n.result-pool-meta { color: var(--dim); font-size: 10.5px; }\n.tag-result { border-bottom: 1px solid var(--line); padding: 8px 0; }\n.tag-result-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }\n.tag-result-name { font-size: 12.5px; font-weight: 650; color: var(--txt); }\n.tag-result-def { margin-top: 3px; color: var(--dim); font-size: 10.5px; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }\n.result-empty { padding: 22px 8px; text-align: center; color: var(--dim); font-size: 12px; line-height: 1.8; }\n.result-empty .btn { margin-top: 10px; }\n.event-editor { max-width: 820px; margin: 0 auto; padding: 0 14px 22px; }\n.evpage-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--dim); font-size: 11px; margin: 10px 0 8px; }\n.evpage-body { min-height: 240px; font-size: 13px; line-height: 1.75; }\n.evpage-foot { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 7px; margin-top: 10px; }\n.field { margin-top: 12px; }\n.field:first-child { margin-top: 0; }\n.field > label, .field-label { display: block; margin-bottom: 4px; color: var(--dim); font-size: 11px; letter-spacing: .02em; }\n.field .hint { display: block; margin-top: 4px; color: var(--dim); font-size: 10.5px; line-height: 1.5; }\n.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }\n@media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } }\n\n/* ── 标签库 ──────────────────────────────────────────────────────────── */\n.tag-page { padding: 12px 12px 22px; }\n.tag-search-row { margin-bottom: 10px; }\n.tag-group { margin-bottom: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card-soft); }\n.tag-group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; }\n.tag-group-title { font-size: 12px; font-weight: 700; color: var(--txt); letter-spacing: .05em; }\n.tag-group-note { color: var(--dim); font-size: 10.5px; }\n.tag-list { margin-top: 5px; }\n.tag-row { padding: 8px 0; border-top: 1px solid var(--line); }\n.tag-row-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }\n.tag-name { font-size: 12.5px; font-weight: 650; color: var(--txt); }\n.tag-kind { color: var(--dim); font-size: 10px; border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }\n.tag-def { margin-top: 4px; color: var(--txt2); font-size: 11.5px; line-height: 1.65; overflow-wrap: anywhere; white-space: pre-wrap; }\n.tag-def.empty { color: var(--dim); font-style: italic; }\n.tag-section-sub { margin: 9px 0 2px; color: var(--dim); font-size: 10.5px; letter-spacing: .04em; }\n\n/* ── 对话 / 弹窗 ─────────────────────────────────────────────────────── */\n.overlay {\n  position: absolute;\n  inset: 0;\n  z-index: 20;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 14px;\n  background: rgba(0, 0, 0, .46);\n  backdrop-filter: blur(3px);\n}\n.dialog {\n  width: min(520px, 100%);\n  max-height: 100%;\n  display: flex;\n  flex-direction: column;\n  overflow: hidden;\n  border: 1px solid var(--line);\n  border-radius: 14px;\n  background: var(--bg2);\n  color: var(--txt);\n  box-shadow: var(--shadow, 0 18px 50px rgba(0, 0, 0, .4));\n}\n.dialog.wide { width: min(720px, 100%); }\n.dialog.narrow { width: min(420px, 100%); }\n.dialog-head { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--line); }\n.dialog-title { flex: 1 1 auto; min-width: 0; font-size: 13.5px; font-weight: 700; color: var(--txt); letter-spacing: .02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.dialog-close { flex: 0 0 auto; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--dim); font-size: 20px; line-height: 1; }\n.dialog-close:hover { color: var(--acc); background: var(--hover); }\n.dialog-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 12px 14px; }\n.dialog-actions { flex: 0 0 auto; display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 7px; padding: 10px 14px 12px; border-top: 1px solid var(--line); }\n.dialog-actions .btn { min-width: 64px; }\n.dialog-message { margin: 0 0 8px; color: var(--txt2); font-size: 12.5px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }\n.dialog-message .impact { display: block; margin: 8px 0 0; padding: 8px 9px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--warn) 26%, var(--line)); background: var(--warn-soft); color: var(--warn); font-size: 11.5px; line-height: 1.55; }\n.dialog-message .impact.danger { border-color: color-mix(in srgb, var(--danger) 26%, var(--line)); background: var(--danger-soft); color: var(--danger); }\n.dialog-message .impact.acc { border-color: var(--acc-line); background: var(--acc-soft); color: var(--accTxt); }\n.dialog .field { margin-top: 10px; }\n.dialog .radio-list, .dialog .checkbox-list { margin-top: 8px; }\n.radio-row, .checkbox-list .checkbox-row { display: flex; align-items: center; gap: 8px; min-height: 36px; font-size: 12px; }\n.radio-row input { accent-color: var(--acc); }\n.modal-pool-list { max-height: 48vh; overflow-y: auto; margin-top: 8px; border-top: 1px solid var(--line); }\n.modal-pool-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--line); }\n.modal-pool-name { font-size: 12px; color: var(--txt); min-width: 0; overflow-wrap: anywhere; }\n.modal-pool-cat { margin-left: 4px; color: var(--dim); font-size: 10px; }\n.modal-empty { padding: 18px 0; color: var(--dim); font-size: 11.5px; text-align: center; }\n.scope-note { color: var(--dim); font-size: 11px; line-height: 1.6; }\n.fullname { font-size: 16px; line-height: 1.6; color: var(--txt); word-break: break-word; }\n.diff-list { margin: 8px 0 0; padding-left: 18px; color: var(--txt2); font-size: 11.5px; line-height: 1.65; }\n.diff-list li::marker { color: var(--acc); }\n.diff-list .add { color: var(--acc2); }\n.diff-list .rem { color: var(--danger); }\n.diff-list .chg { color: var(--warn); }\n.manage-section + .manage-section { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }\n.manage-title { font-size: 12px; font-weight: 700; color: var(--txt); letter-spacing: .04em; margin-bottom: 6px; }\n.manage-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--line); }\n.manage-row:last-child { border-bottom: 0; }\n.manage-row-main { min-width: 0; }\n.manage-row-name { font-size: 12px; color: var(--txt); font-weight: 600; overflow-wrap: anywhere; }\n.manage-row-stat { color: var(--dim); font-size: 10.5px; margin-top: 1px; }\n.manage-row .btn { min-height: 32px; padding: 0 8px; font-size: 10.5px; }\n.footnote { margin-top: 12px; color: var(--dim); font-size: 10.5px; line-height: 1.65; }\n\n/* ── 关闭状态与提示 ──────────────────────────────────────────────────── */\n.closed-wrap {\n  align-self: center;\n  justify-self: center;\n  margin: auto;\n  text-align: center;\n  padding: 28px 24px;\n}\n.closed-wrap h2 { margin: 0 0 6px; font-size: 17px; font-weight: 700; color: #efe6d4; }\n.closed-wrap p { margin: 0 0 14px; color: #8c94a2; font-size: 12px; }\n#toast {\n  position: fixed;\n  left: 50%;\n  bottom: 26px;\n  transform: translate(-50%, 12px);\n  max-width: min(520px, calc(100vw - 32px));\n  padding: 9px 14px;\n  border-radius: 10px;\n  background: #1f2028;\n  color: #f1eadc;\n  border: 1px solid #3e3d45;\n  font-size: 12px;\n  line-height: 1.5;\n  box-shadow: 0 10px 30px rgba(0, 0, 0, .4);\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity .16s ease, transform .16s ease;\n  z-index: 100;\n  text-align: center;\n}\n#toast.show { opacity: 1; transform: translate(-50%, 0); }\n#toast.ok { border-color: #3d5a48; }\n#toast.warn { border-color: #6b5632; color: #f1d79e; }\n\n/* 状态类 */\n.is-dim { color: var(--dim) !important; }\n.is-warn { color: var(--warn) !important; }\n.is-danger { color: var(--danger) !important; }\n.is-acc { color: var(--accTxt) !important; }\n.nowrap { white-space: nowrap; }\n.wrap { overflow-wrap: anywhere; }\n\n/* ── 响应式 ──────────────────────────────────────────────────────────── */\n@media (max-width: 760px) {\n  #stage { padding: 0; background: #0a0b0f; }\n  #frame { width: 100%; max-width: none; height: 100%; border: 0; border-radius: 0; box-shadow: none; }\n  .page { padding: 10px 12px 22px; }\n  .home-a, .home-b { padding: 8px 14px 20px; }\n  .story-page, .temp-page, .event-editor { padding-left: 12px; padding-right: 12px; }\n  .subhead { margin: -10px -12px 10px; padding: 0 12px; }\n  .eff-main { flex-wrap: wrap; gap: 6px; }\n  .eff-main .btn { min-height: 44px; }\n  .scope-grid { grid-template-columns: 1fr; gap: 6px; }\n  .scope-cell { display: flex; align-items: baseline; gap: 8px; padding: 5px 8px; }\n  .scope-key { flex: 0 0 auto; }\n  .scope-val { margin-top: 0; }\n  .scheme-row .select { flex-basis: 100%; }\n  .scheme-row .btn { flex: 1 1 auto; min-height: 44px; }\n  .block { padding: 11px 10px 12px; }\n  .wrow { gap: 8px; }\n  .wrow-side { align-items: flex-end; }\n  .weight-input { width: 50px !important; }\n  .pool-row { flex-wrap: nowrap; gap: 6px; padding: 7px 0; }\n  .pool-actions { flex: 0 0 auto; justify-content: flex-end; flex-wrap: nowrap; }\n  .ev-row { gap: 6px; padding: 7px 0; }\n  .ev-side { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; }\n  .ev-row { flex-wrap: nowrap; }\n  .ev-side { width: auto; }\n  .lib-page { padding: 9px 10px 20px; }\n  .lib-layout { display: block; border: 0; border-radius: 0; background: transparent; min-height: 0; margin-top: 8px; }\n  .lib-tree { display: none; }\n  .lib-main { padding: 0; }\n  .lib-toolbar .btn { min-height: 44px; }\n  .searchbox input { min-height: 44px; }\n  .search-clear { width: 40px; height: 40px; right: 2px; }\n  .cat-row { min-height: 52px; }\n  .pool-open { min-height: 44px; }\n  .pool-actions .btn { min-height: 44px; padding: 0 10px; font-size: 11px; }\n  .ev-main { min-height: 44px; }\n  .ev-side .btn { min-height: 44px; min-width: 44px; padding: 0 10px; font-size: 11px; }\n  .b-story { min-height: 44px; }\n  .b-card { border-radius: 18px; }\n  .b-progress { min-height: 44px; }\n  .b-controls .b-prob-btn { min-height: 50px; }\n  .b-prob-panel .stepper-btn, .a-prob .stepper-btn { min-width: 44px; min-height: 44px; }\n  .b-prob-panel .stepper-val { min-height: 44px; }\n  .a-row { min-height: 52px; }\n  .a-row-label { flex-basis: 80px; }\n  .a-row-value .s1 { font-size: 13px; }\n  .a-prob { gap: 4px; }\n  .a-prob .stepper-val { min-width: 47px; font-size: 12px; }\n  .a-split-btn { min-height: 52px; }\n  .a-prob .stepper-btn { width: 44px; min-height: 44px; }\n  .firstuse { padding: 16px 14px 22px; }\n  .fu-api { flex-direction: column; align-items: flex-start; gap: 6px; }\n  .dialog { width: 100%; max-height: 92%; margin-top: auto; }\n  .overlay { align-items: flex-end; padding: 0; }\n  .dialog { border-radius: 16px 16px 0 0; border-left: 0; border-right: 0; border-bottom: 0; }\n  .dialog-head { padding-top: 14px; }\n  .temp-actions .btn { min-height: 46px; }\n  .lib-subnav { padding: 0 6px; }\n  .tag-page { padding: 10px 10px 20px; }\n  .tag-group { padding: 10px; }\n  .modal-pool-list { max-height: 42vh; }\n  .close-x { width: 44px; height: 44px; }\n}\n\n@media (max-width: 760px) {\n  #frame button,\n  #frame select,\n  #frame input:not([type=\"checkbox\"]):not([type=\"radio\"]),\n  #frame textarea { min-height: 44px; }\n  #frame button { min-width: 44px; }\n  #frame .checkbox-row { min-height: 44px; }\n  .chat-name-btn { min-height: 44px; }\n  .role-btn, .lib-subtab, .tab { min-height: 44px; }\n  .pool-grip { display: none; }\n}\n\n@media (max-width: 360px) {\n  .page { padding-left: 10px; padding-right: 10px; }\n  .product-name { font-size: 12px; }\n  .product-ver { font-size: 10px; }\n  #frame[data-layout=\"b\"] .chat-name-btn { font-size: 21px; }\n  #frame[data-layout=\"a\"] .chat-name-btn { font-size: 18px; }\n  .fu-title { font-size: 20px; }\n  .a-row { gap: 8px; }\n  .a-row-label { flex-basis: 78px; font-size: 10.5px; letter-spacing: .02em; }\n  .a-prob .stepper-btn { width: 42px; }\n  .b-progress-main { font-size: 20px; }\n  .b-card { padding: 14px 14px 12px; }\n  .whead-actions .btn { min-height: 42px; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }\n}\n\n/* 事件库补充 */\n.tree-root.active { background: var(--acc-soft); color: var(--accTxt); font-weight: 650; }\n.ev-meta { display: block; margin-bottom: 3px; color: var(--dim); font-size: 10px; letter-spacing: .03em; }\n.tag-checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; margin-top: 3px; }\n.tag-checks .checkbox-row { min-height: 28px; font-size: 11px; align-items: flex-start; line-height: 1.45; padding-top: 2px; }\n.tag-checks .checkbox-row input { margin-top: 2px; }\n.flavor-list { margin-top: 4px; display: flex; flex-direction: column; gap: 7px; }\n.flavor-item { padding: 8px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }\n.flavor-head { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }\n.flavor-name { font-size: 11.5px; font-weight: 650; color: var(--txt); }\n.flavor-cut { margin-top: 4px; color: var(--dim); font-size: 10.5px; line-height: 1.55; overflow-wrap: anywhere; }\n.pool-settings-summary { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; color: var(--dim); font-size: 10.5px; line-height: 1.5; }\n.pool-settings-summary .badge { font-size: 9.5px; }\n.mini-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }\n.mini-actions .btn { flex: 1 1 auto; }\n@media (max-width: 420px) {\n  .tag-checks { grid-template-columns: 1fr; }\n}\n\n/* ── 第二轮反馈改造：当前使用 / 默认高级 / 临时内联 / 批量 / 手机预览 ── */\n\n/* 我的故事：当前使用 + 默认与高级 */\n.usage-card {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 10px;\n  margin: 12px 0 10px;\n  padding: 11px 12px;\n  border: 1px solid var(--line);\n  border-radius: 12px;\n  background: var(--card);\n}\n.usage-main { min-width: 0; flex: 1 1 auto; }\n.usage-kicker { color: var(--dim); font-size: 10.5px; letter-spacing: .06em; }\n.usage-value { margin-top: 2px; color: var(--txt); font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }\n.usage-note { margin-top: 4px; color: var(--dim); font-size: 11px; line-height: 1.55; }\n.usage-card > .btn { flex: 0 0 auto; }\n.story-scheme-row { margin-top: 8px; padding-top: 9px; border-top: 1px solid var(--line); align-items: center; }\n.scheme-label { color: var(--dim); font-size: 11px; letter-spacing: .04em; flex: 0 0 auto; }\n.defaults-details { margin: 12px 0; border: 1px solid var(--line); border-radius: 12px; background: var(--card-soft); overflow: hidden; }\n.defaults-details > summary {\n  list-style: none;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  min-height: 44px;\n  padding: 9px 12px;\n  color: var(--txt2);\n  font-size: 12px;\n  font-weight: 700;\n  letter-spacing: .03em;\n  cursor: pointer;\n  user-select: none;\n}\n.defaults-details > summary::-webkit-details-marker { display: none; }\n.defaults-details > summary .sum-note { margin-left: auto; color: var(--dim); font-size: 10.5px; font-weight: 400; letter-spacing: 0; }\n.defaults-details > summary::after { content: \"＋\"; margin-left: 2px; color: var(--acc); font-size: 15px; font-weight: 400; line-height: 1; flex: 0 0 auto; }\n.defaults-details[open] > summary::after { content: \"－\"; }\n.defaults-details > summary:hover { background: var(--hover); color: var(--txt); }\n.defaults-body { border-top: 1px solid var(--line); padding: 0 12px 12px; }\n.default-item { margin-top: 12px; }\n.default-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }\n.default-title { color: var(--txt); font-size: 12px; font-weight: 700; letter-spacing: .03em; }\n.default-current { color: var(--accTxt); font-size: 11px; font-weight: 600; text-align: right; overflow-wrap: anywhere; }\n.default-item .note { margin-top: 5px; }\n.default-row { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 8px; }\n.default-row .input { flex: 1 1 150px; min-width: 120px; }\n.default-row .btn { flex: 0 0 auto; }\n.writing-adv { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }\n.adv-tag { display: inline-flex; align-items: center; min-height: 20px; padding: 0 6px; border: 1px solid var(--line); border-radius: 999px; color: var(--dim); font-size: 10px; font-weight: 400; }\n\n/* 首页：临时安排常驻内联 */\n.temp-inline { margin-top: 14px; padding: 11px 12px 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--card-soft); }\n.temp-inline-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 7px; margin-bottom: 7px; }\n.temp-inline-title { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }\n.temp-kicker { color: var(--dim); font-size: 10px; letter-spacing: .08em; }\n.temp-name { color: var(--txt); font-size: 12px; font-weight: 700; letter-spacing: .03em; }\n.temp-inline-title .badge { min-height: 22px; }\n.temp-inline-text { display: block; width: 100%; min-height: 60px; padding: 8px 10px; font-size: 12.5px; line-height: 1.65; resize: vertical; }\n.temp-inline-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }\n.temp-inline-actions .btn { flex: 1 1 auto; min-height: 36px; padding: 0 10px; }\n.temp-inline-note { margin-top: 7px; }\n\n/* 事件库：批量操作 */\n.batch-panel { margin: 9px 0 11px; padding: 10px 11px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }\n.batch-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }\n.batch-row + .batch-row { margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--line); }\n.batch-count { color: var(--txt); font-size: 12px; font-weight: 700; margin-right: 3px; }\n.batch-group { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 5px; min-width: 0; }\n.batch-field { color: var(--dim); font-size: 10.5px; white-space: nowrap; }\n.batch-panel .batch-select { width: auto; min-width: 96px; max-width: 190px; }\n.batch-panel .batch-num { width: 86px !important; min-width: 0; text-align: center; }\n.batch-panel .btn { min-height: 30px; padding: 0 8px; font-size: 11px; }\n.batch-check { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: -4px 0 -4px -4px; cursor: pointer; }\n.batch-check input { width: 17px; height: 17px; accent-color: var(--acc); margin: 0; }\n.ev-main-static { cursor: default; }\n.ev-main-static:hover .ev-text { color: var(--txt); }\n.ev-row.batch { align-items: flex-start; gap: 5px; }\n\n/* 演示控制：手机预览 */\n.preview-overlay { align-items: center; justify-content: center; padding: 10px 12px 12px; }\n.preview-box { width: min(460px, 100%); height: 100%; max-height: 100%; min-height: 0; display: flex; flex-direction: column; gap: 6px; }\n.preview-head { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; }\n.preview-headtext { min-width: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }\n.preview-title { color: var(--txt); font-size: 12px; letter-spacing: .03em; }\n.preview-note { color: var(--dim); font-size: 10.5px; }\n.preview-head .dialog-close { flex: 0 0 auto; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 9px; background: var(--card); }\n.preview-stage { flex: 1 1 auto; min-height: 0; min-width: 0; display: flex; align-items: flex-start; justify-content: center; overflow: hidden; }\n.preview-device { position: relative; flex: 0 0 auto; overflow: hidden; border: 1px solid color-mix(in srgb, var(--fg) 16%, var(--line)); border-radius: 18px; background: #0a0b0f; box-shadow: 0 20px 46px rgba(0, 0, 0, .46); }\n.preview-iframe { position: absolute; left: 0; top: 0; display: block; width: 390px; height: 844px; border: 0; background: #0a0b0f; transform-origin: top left; }\nbody.embed #mockbar { display: none !important; }\nbody.embed #stage { padding: 0; background: #0a0b0f; }\n\n/* ── A 版首页：恢复旧配置模块 ───────────────────────────────────────── */\n.a-module-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 6px; }\n.a-module-title { color: var(--txt); font-size: 12px; font-weight: 700; letter-spacing: .04em; }\n.a-module-note { color: var(--dim); font-size: 10.5px; line-height: 1.45; }\n.home-a > .temp-inline { margin-top: 10px; }\n.home-a .a-list { margin-top: 10px; }\n.a-prob-card, .a-quick-card, .a-blocked-card {\n  margin-top: 10px;\n  padding: 11px 12px;\n  border: 1px solid var(--line);\n  border-radius: 12px;\n  background: var(--card-soft);\n}\n.home-a > .a-prob-card { margin-top: 0; }\n.a-prob-controls { display: flex; align-items: center; gap: 9px; }\n.a-prob-range { flex: 1 1 auto; min-width: 0; width: 100%; height: 32px; accent-color: var(--acc); }\n.a-prob-value { flex: 0 0 auto; min-width: 42px; text-align: right; color: var(--txt); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }\n.a-pause-btn { flex: 0 0 auto; }\n.a-pause-btn.paused { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 34%, var(--line)); background: var(--warn-soft); }\n.a-quick-btns { display: flex; align-items: stretch; gap: 7px; }\n.a-quick-btns .btn { flex: 1 1 0; min-height: 40px; }\n.a-quick-status { margin-top: 7px; }\n.a-quick-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }\n.a-quick-actions .btn { flex: 1 1 auto; }\n.a-story-card {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  width: 100%;\n  min-height: 60px;\n  margin-top: 10px;\n  padding: 12px 14px;\n  border: 1px solid color-mix(in srgb, var(--acc) 30%, var(--line));\n  border-radius: 14px;\n  background: color-mix(in srgb, var(--acc) 7%, var(--card));\n  color: var(--txt);\n  font-family: inherit;\n  text-align: left;\n}\n.a-story-card:hover { border-color: var(--acc-line); background: color-mix(in srgb, var(--acc) 11%, var(--card)); }\n.a-story-card-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }\n.a-story-title { color: var(--txt2); font-size: 11px; font-weight: 700; letter-spacing: .05em; }\n.a-story-current { color: var(--dim); font-size: 11.5px; line-height: 1.45; overflow-wrap: anywhere; }\n.a-story-current b { color: var(--accTxt); font-weight: 700; }\n.a-story-note { color: var(--dim); font-size: 10.5px; line-height: 1.4; }\n.a-story-card .chev { flex: 0 0 auto; color: var(--dim); font-size: 18px; line-height: 1; }\n.a-story-card:hover .chev { color: var(--acc); }\n.block-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 7px; }\n.block-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 2px;\n  min-height: 26px;\n  padding: 0 3px 0 9px;\n  border: 1px solid var(--line);\n  border-radius: 999px;\n  background: var(--card);\n  color: var(--txt2);\n  font-size: 11px;\n  line-height: 1.2;\n}\n.block-chip-x { min-width: 22px; min-height: 22px; padding: 0 4px; border: 0; border-radius: 999px; background: transparent; color: var(--dim); font-size: 14px; line-height: 1; }\n.block-chip-x:hover { background: var(--hover); color: var(--danger); }\n.a-blocked-select { width: 100%; }\n.home-a .a-push-list { margin-top: 10px; }\n.a-push-row { gap: 8px; }\n.a-row-value .a-push-note { flex: 1 1 auto; white-space: normal; overflow: visible; text-overflow: clip; text-align: right; line-height: 1.35; }\n.a-push-btn { flex: 0 0 auto; min-width: 52px; }\n.a-push-btn.on { border-color: var(--acc); background: var(--acc); color: var(--onAcc); font-weight: 700; }\n.a-push-btn.on:hover:not(:disabled) { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 90%, var(--fg)); color: var(--onAcc); }\n\n/* 临时安排的顶部提示与页内屏蔽词 */\n.temp-inline-tip { color: var(--dim); font-size: 10px; letter-spacing: .04em; white-space: nowrap; }\n.temp-inline-mask { display: flex; align-items: center; gap: 8px; margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--line); }\n.temp-inline-mask-label { flex: 0 0 auto; color: var(--txt2); font-size: 11px; font-weight: 650; white-space: nowrap; }\n.temp-inline-mask-input { flex: 1 1 auto; min-width: 0; }\n\n/* 事件编辑：标签胶囊（未选虚线 / 选中实线） */\n.tag-groups { display: flex; flex-direction: column; gap: 9px; margin-top: 4px; }\n.tag-section-title { display: flex; align-items: baseline; gap: 6px; margin-bottom: 5px; color: var(--txt2); font-size: 10.5px; font-weight: 650; letter-spacing: .03em; }\n.tag-section-title span { color: var(--dim); font-size: 9.5px; font-weight: 400; letter-spacing: 0; }\n.tag-pills { display: flex; flex-wrap: wrap; gap: 6px; }\n.tag-pill {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  min-height: 32px;\n  padding: 0 10px;\n  border: 1px dashed color-mix(in srgb, var(--fg) 26%, var(--line));\n  border-radius: 999px;\n  background: transparent;\n  color: var(--txt2);\n  font-size: 11px;\n  font-weight: 550;\n  line-height: 1.25;\n  white-space: nowrap;\n}\n.tag-pill:hover { border-color: var(--acc-line); background: var(--acc-soft); color: var(--accTxt); }\n.tag-pill.on { border-style: solid; border-color: var(--acc); background: var(--acc-soft); color: var(--accTxt); font-weight: 700; }\n\n/* 我的故事：旧版直白方案/权重排版 */\n.story-old-line { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }\n.story-old-kicker { color: var(--dim); font-size: 10.5px; letter-spacing: .04em; }\n.story-old-name { color: var(--accTxt); font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }\n.story-old-block .story-scheme-row { margin-top: 8px; }\n.story-old-block .story-old-note { margin-top: 8px; }\n.story-weight-head { margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--line); }\n.story-old-block .wrow { padding: 8px 0; }\n\n@media (max-width: 1500px) {\n  .mockbrand .mock-note { display: none; }\n}\n\n@media (max-width: 760px) {\n  .usage-card { flex-wrap: wrap; padding: 10px 11px; }\n  .usage-card > .btn { width: 100%; }\n  .story-scheme-row .scheme-label { flex: 0 0 100%; }\n  .defaults-body { padding: 0 10px 11px; }\n  .default-row .input { flex-basis: 100%; min-width: 0; }\n  .default-row .btn { flex: 1 1 auto; }\n  .temp-inline { padding: 10px 10px 9px; }\n  .temp-inline-actions .btn { min-height: 44px; }\n  .temp-inline-head .btn { min-height: 44px; }\n  .a-prob-card, .a-quick-card, .a-blocked-card { padding: 10px 10px 9px; }\n  .a-quick-actions .btn { flex: 1 1 100%; }\n  .a-story-card { padding: 11px 12px; }\n  .temp-inline-mask { flex-wrap: wrap; gap: 5px; }\n  .temp-inline-mask-input { flex: 1 1 100%; }\n  #frame .block-chip-x { min-width: 24px; min-height: 24px; padding: 0 4px; }\n  .tag-pill { min-height: 44px; }\n  .batch-panel { padding: 9px 10px; }\n  .batch-check { width: 44px; height: 44px; margin: -8px -6px -8px -10px; }\n  .batch-panel .batch-select { flex: 1 1 120px; max-width: none; }\n  .batch-panel .batch-num { flex: 1 1 86px; }\n  .batch-group { flex: 1 1 100%; }\n  .preview-overlay { align-items: center; padding: 10px 8px; }\n  .preview-note { display: none; }\n}\n\n/* ── 反馈轮：撞色、按钮、概率条 ──────────────────────────────────────── */\n.btn.primary {\n  background: linear-gradient(135deg, color-mix(in srgb, var(--acc) 86%, var(--acc2)), var(--acc));\n  border-color: var(--acc);\n  color: var(--onAcc);\n}\n.btn.primary:hover:not(:disabled) {\n  background: linear-gradient(135deg, color-mix(in srgb, var(--acc) 78%, var(--acc2)), color-mix(in srgb, var(--acc) 90%, var(--fg)));\n  border-color: var(--acc);\n  color: var(--onAcc);\n}\n.btn.sec {\n  background: linear-gradient(135deg, color-mix(in srgb, var(--acc2) 86%, var(--acc)), var(--acc2));\n  border-color: var(--acc2);\n  color: var(--onAcc2);\n  font-weight: 700;\n}\n.btn.sec:hover:not(:disabled) {\n  background: linear-gradient(135deg, color-mix(in srgb, var(--acc2) 78%, var(--acc)), color-mix(in srgb, var(--acc2) 90%, var(--fg)));\n  border-color: var(--acc2);\n  color: var(--onAcc2);\n}\n.btn.danger-solid {\n  background: var(--danger);\n  border-color: var(--danger);\n  color: var(--onAcc);\n  font-weight: 700;\n}\n.btn.danger-solid:hover:not(:disabled) {\n  background: color-mix(in srgb, var(--danger) 88%, var(--fg));\n  border-color: var(--danger);\n  color: var(--onAcc);\n}\n\n.a-prob-range,\n.b-prob-panel input[type=\"range\"] {\n  -webkit-appearance: none;\n  appearance: none;\n  height: 32px;\n  padding: 0;\n  background: transparent;\n  cursor: pointer;\n}\n.a-prob-range::-webkit-slider-runnable-track,\n.b-prob-panel input[type=\"range\"]::-webkit-slider-runnable-track {\n  height: 8px;\n  border-radius: 999px;\n  background-color: color-mix(in srgb, var(--fg) 11%, transparent);\n  background-image: linear-gradient(90deg, var(--acc), var(--acc2));\n  background-size: var(--p, 50%) 100%;\n  background-repeat: no-repeat;\n}\n.a-prob-range::-webkit-slider-thumb,\n.b-prob-panel input[type=\"range\"]::-webkit-slider-thumb {\n  -webkit-appearance: none;\n  box-sizing: border-box;\n  width: 18px;\n  height: 18px;\n  margin-top: -5px;\n  border: 2px solid var(--bg2);\n  border-radius: 50%;\n  background: linear-gradient(135deg, var(--acc), var(--acc2));\n  box-shadow: 0 0 0 2px color-mix(in srgb, var(--acc) 34%, transparent);\n}\n.a-prob-range::-moz-range-track,\n.b-prob-panel input[type=\"range\"]::-moz-range-track {\n  height: 8px;\n  border-radius: 999px;\n  background-color: color-mix(in srgb, var(--fg) 11%, transparent);\n  background-image: linear-gradient(90deg, var(--acc), var(--acc2));\n  background-size: var(--p, 50%) 100%;\n  background-repeat: no-repeat;\n}\n.a-prob-range::-moz-range-thumb,\n.b-prob-panel input[type=\"range\"]::-moz-range-thumb {\n  box-sizing: border-box;\n  width: 18px;\n  height: 18px;\n  border: 2px solid var(--bg2);\n  border-radius: 50%;\n  background: linear-gradient(135deg, var(--acc), var(--acc2));\n}\n.a-prob-range:focus-visible {\n  outline: 2px solid var(--acc-line);\n  outline-offset: 3px;\n  border-radius: 12px;\n}\n\n.a-module-title::before {\n  content: \"\";\n  display: inline-block;\n  width: 3px;\n  height: 11px;\n  margin-right: 6px;\n  border-radius: 2px;\n  background: linear-gradient(180deg, var(--acc), var(--acc2));\n  vertical-align: -1px;\n}\n.a-story-card {\n  border-color: color-mix(in srgb, var(--acc) 30%, var(--line));\n  background: linear-gradient(135deg, color-mix(in srgb, var(--acc) 8%, var(--card)), color-mix(in srgb, var(--acc2) 6%, var(--card)));\n}\n.a-story-card:hover {\n  border-color: var(--acc-line);\n  background: linear-gradient(135deg, color-mix(in srgb, var(--acc) 12%, var(--card)), color-mix(in srgb, var(--acc2) 9%, var(--card)));\n}\n.tab { position: relative; }\n.tab.on { border-bottom-color: transparent; }\n.tabs.bottom .tab.on { border-top-color: transparent; }\n.tab.on::after {\n  content: \"\";\n  position: absolute;\n  left: 24%;\n  right: 24%;\n  bottom: 0;\n  height: 2px;\n  border-radius: 2px;\n  background: linear-gradient(90deg, var(--acc), var(--acc2));\n}\n.tabs.bottom .tab.on::after { top: 0; bottom: auto; }\n\n/* ── 反馈轮：事件、编辑器、临时安排 ──────────────────────────────────── */\n.ev-row .ev-side {\n  flex-direction: row;\n  align-items: flex-start;\n  justify-content: flex-end;\n  gap: 0;\n}\n.ev-del-x {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 32px;\n  height: 32px;\n  min-width: 32px;\n  padding: 0;\n  border: 1px solid transparent;\n  border-radius: 9px;\n  background: transparent;\n  color: var(--dim);\n  font-size: 18px;\n  line-height: 1;\n  cursor: pointer;\n}\n.ev-del-x:hover {\n  color: var(--danger);\n  border-color: color-mix(in srgb, var(--danger) 28%, var(--line));\n  background: var(--danger-soft);\n}\n\n.evpage-meta { justify-content: space-between; }\n.evpage-meta-info { min-width: 0; }\n.evpage-cd {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  margin-left: auto;\n  color: var(--txt2);\n  font-size: 10.5px;\n  font-weight: 600;\n  white-space: nowrap;\n}\n.evpage-cd-input {\n  width: 66px;\n  min-width: 0;\n  padding: 2px 6px;\n  text-align: center;\n  font-size: 12px;\n  font-weight: 700;\n}\n.evpage-tags { margin-top: 12px; }\n#frame .evpage-body { min-height: 240px; resize: vertical; }\n\n#frame .temp-inline-text { min-height: 112px; resize: vertical; }\n.temp-inline-foot {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 10px;\n  margin-top: 7px;\n}\n.temp-inline-foot .temp-inline-note {\n  flex: 1 1 auto;\n  margin-top: 0;\n}\n.temp-save-link {\n  flex: 0 0 auto;\n  white-space: nowrap;\n  font-size: 11px;\n}\n\n/* ── 反馈轮：我的故事 / 推进权重 ─────────────────────────────────────── */\n.story-push-block {\n  margin-top: 12px;\n  padding-top: 11px;\n  border-top: 1px solid var(--line);\n}\n.story-push-head {\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  flex-wrap: wrap;\n  gap: 4px 8px;\n  margin-bottom: 6px;\n}\n.story-push-title { color: var(--txt); font-size: 12px; font-weight: 700; letter-spacing: .03em; }\n.story-push-note { color: var(--dim); font-size: 10.5px; line-height: 1.4; }\n.story-push-grid {\n  display: grid;\n  grid-template-columns: repeat(4, minmax(0, 1fr));\n  gap: 7px;\n}\n.story-push-item {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  min-width: 0;\n  color: var(--txt2);\n  font-size: 10.5px;\n}\n.story-push-label {\n  color: var(--dim);\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.story-push-input {\n  width: 100%;\n  min-width: 0;\n  text-align: center;\n  font-size: 12px;\n  font-weight: 600;\n}\n.story-push-help { margin-top: 7px; }\n\n/* ── 反馈轮：事件库管理 / 导入导出 / 高级重置 ────────────────────────── */\n.manage-btn-row {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 7px;\n}\n.manage-btn-row .btn { flex: 1 1 120px; min-height: 36px; }\n.manage-advanced { margin-top: 14px; }\n.manage-advanced > summary .sum-note {\n  white-space: normal;\n  text-align: right;\n}\n\n@media (max-width: 560px) {\n  .story-push-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }\n}\n\n.fu-preset[data-scheme=\"恋爱向\"] .fu-preset-name,\n.fu-card[data-scheme=\"恋爱向\"] .fu-card-name { color: var(--acc); }\n.fu-preset[data-scheme=\"一般向\"] .fu-preset-name,\n.fu-card[data-scheme=\"一般向\"] .fu-card-name { color: var(--acc2); }\n.fu-preset[data-scheme=\"恋爱向\"] .chev,\n.fu-card[data-scheme=\"恋爱向\"] .chev { color: var(--acc); }\n.fu-preset[data-scheme=\"一般向\"] .chev,\n.fu-card[data-scheme=\"一般向\"] .chev { color: var(--acc2); }\n\n.a-dark-open {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  min-height: 32px;\n  padding: 0 2px;\n  border: 0;\n  background: transparent;\n  color: var(--txt);\n  font-family: inherit;\n  font-size: 13px;\n  font-weight: 600;\n  white-space: nowrap;\n}\n.a-dark-open:hover { color: var(--acc); }\n.a-dark-open .chev { font-size: 18px; line-height: 1; }\n.a-dark-row .a-row-value { gap: 8px; }\n\n/* ═══ 2026-12-17 二次反馈：紧凑化 / 屏蔽区 / 推进权重 / 未加入的池 / 图标按钮 ═══ */\n\n/* 通用密度：减少按钮、输入框、卡片和标题占的纵向空间 */\n.block { margin: 9px 0; padding: 10px 11px 9px; border-radius: 10px; }\n.note { line-height: 1.45; }\n.subhead { min-height: 42px; margin-bottom: 10px; }\n.btn { min-height: 30px; padding: 0 10px; border-radius: 8px; }\n.btn.sm { min-height: 26px; padding: 0 8px; font-size: 11px; }\ninput.input, select.input, textarea.input { padding: 5px 8px; border-radius: 8px; font-size: 12px; }\n.checkbox-row { min-height: 30px; }\n.home-a { padding: 6px 16px 18px; }\n.a-module-head { margin-bottom: 5px; }\n.a-prob-card, .a-blocked-card { margin-top: 8px; padding: 9px 11px 8px; border-radius: 10px; }\n#frame .a-row { min-height: 46px; }\n.a-story-card { min-height: 52px; padding: 10px 12px; border-radius: 12px; }\n.a-story-card-main { gap: 2px; }\n\n/* 屏蔽词搬进屏蔽标签卡 */\n.a-mask-row { display: flex; align-items: center; gap: 8px; margin: 2px 0 6px; }\n.a-mask-label { flex: 0 0 auto; color: var(--txt2); font-size: 11px; font-weight: 650; white-space: nowrap; }\n.a-mask-input { flex: 1 1 auto; min-width: 0; }\n.a-block-sub { margin: 6px 0 3px; color: var(--dim); font-size: 10.5px; }\n.a-blocked-card .block-chips { margin-bottom: 6px; }\n\n/* 临时安排：缩小边缘留白，存灵感改为正常按钮 */\n.temp-inline { margin-top: 10px; padding: 9px 11px 8px; border-radius: 12px; }\n.temp-inline-actions { gap: 6px; margin-top: 7px; }\n.temp-inline-actions .btn { min-height: 34px; padding: 0 8px; }\n.temp-inline-foot { align-items: center; gap: 8px; margin-top: 6px; }\n#frame button.btn.temp-save-btn { flex: 0 0 auto; min-height: 32px; padding: 0 12px; font-size: 11.5px; border-radius: 8px; white-space: nowrap; }\n\n/* 我的故事：权重行改小，百分比放权重下方，移出在行尾 */\n.story-old-block .wrow { padding: 5px 0; }\n.wrow { align-items: center; gap: 8px; }\n.wrow-intro { line-height: 1.4; }\n.wrow-weight { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 36px; }\n#frame .story-page .weight-input { width: 44px !important; height: 30px !important; min-height: 30px !important; padding: 3px 2px !important; font-size: 12px; text-align: center; line-height: 1.2; border-radius: 7px; }\n.wrow .weight-prob { font-size: 9.5px; line-height: 1.2; white-space: nowrap; }\n.wrow .remove-pool { flex: 0 0 auto; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--dim); font-size: 10.5px; padding: 3px 6px; min-height: 28px; min-width: 36px; line-height: 1.2; white-space: nowrap; cursor: pointer; }\n.wrow .remove-pool:hover { color: var(--danger); background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 28%, var(--line)); }\n\n/* 我的故事：移出后自动展开的灰名单 */\n.story-out { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }\n.story-out-toggle { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 30px; padding: 3px 2px; border: 0; background: transparent; color: var(--txt2); text-align: left; font-size: 11px; }\n.story-out-toggle:hover { color: var(--txt); background: var(--hover); }\n.story-out-arrow { flex: 0 0 12px; color: var(--dim); font-size: 12px; line-height: 1; }\n.story-out-title { font-weight: 650; }\n.story-out-count { color: var(--dim); font-size: 10.5px; }\n.story-out-hint { margin-left: auto; color: var(--dim); font-size: 10px; white-space: nowrap; }\n.story-out-list { margin-top: 3px; max-height: min(300px, 42vh); overflow: auto; overscroll-behavior: contain; padding: 0 2px; }\n.wrow.wrow-out { padding: 5px 0; gap: 8px; }\n.wrow.wrow-out .wrow-text { opacity: .55; }\n.wrow.wrow-out .wrow-name { font-weight: 600; }\n.story-out-add { flex: 0 0 auto; border: 1px solid var(--line); border-radius: 7px; background: transparent; color: var(--accTxt); font-family: inherit; font-size: 11px; padding: 3px 9px; min-height: 28px; line-height: 1.2; cursor: pointer; white-space: nowrap; }\n.story-out-add:hover { border-color: var(--acc-line); background: var(--acc-soft); }\n\n/* 我的故事：方案区与高级设置间距 */\n.story-scheme-row { gap: 6px; }\n.story-weight-head { margin-top: 10px; padding-top: 9px; }\n.story-weight-head .whead-note { line-height: 1.4; }\n.defaults-details { margin: 9px 0; border-radius: 10px; }\n.defaults-details > summary { min-height: 38px; padding: 7px 11px; }\n.defaults-body { padding: 0 11px 10px; }\n.default-item { margin-top: 10px; }\n.writing-adv { margin-top: 12px; padding-top: 10px; }\n\n/* 空轮推进：四行紧凑权重，位于高级设置上方 */\n.story-push-block.block { margin: 8px 0; padding: 8px 11px 7px; border-radius: 10px; }\n.story-push-block { margin-top: 8px; padding-top: 8px; }\n.story-push-head { margin-bottom: 3px; gap: 2px 8px; }\n.story-push-title { font-size: 11.5px; }\n.story-push-note { font-size: 10px; }\n.story-push-rows { display: flex; flex-direction: column; gap: 2px; }\n.story-push-row { display: flex; align-items: center; gap: 6px; min-height: 28px; color: var(--txt2); font-size: 11px; line-height: 1.3; }\n.story-push-label { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n#frame .story-page .story-push-input { flex: 0 0 44px; width: 44px !important; height: 28px !important; min-height: 28px !important; min-width: 0; text-align: center; padding: 2px 2px !important; font-size: 11.5px; line-height: 1.2; border-radius: 7px; }\n.story-push-prob { flex: 0 0 34px; text-align: right; color: var(--dim); font-size: 10px; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }\n.story-push-help { margin-top: 4px; font-size: 9.8px; line-height: 1.35; }\n\n/* 事件库：池设置换成齿轮、更多换成省略号，按钮更轻 */\n.btn.icon-btn { width: 30px; min-width: 30px; height: 30px; min-height: 30px; padding: 0; border-radius: 8px; font-family: \"Segoe UI Symbol\", \"Segoe UI\", sans-serif; font-size: 15px; font-weight: 400; line-height: 1; }\n.pool-actions { gap: 4px; }\n.pool-actions .btn.icon-btn { width: 30px; min-width: 30px; height: 30px; min-height: 30px; padding: 0; font-size: 15px; }\n.lib-poolhead-actions .btn.icon-btn { width: 32px; min-width: 32px; padding: 0; }\n.lib-poolhead { gap: 8px; margin-bottom: 5px; }\n.lib-poolhead-actions { gap: 5px; }\n.cat-row { min-height: 44px; }\n.pool-row { gap: 6px; padding: 5px 0; }\n#frame .pool-open { min-height: 30px; font-size: 14px; }\n.ev-row { padding: 7px 0; }\n.ev-text { line-height: 1.55; }\n.lib-main { padding: 9px 12px 14px; }\n.lib-tree { padding-top: 6px; padding-bottom: 8px; }\n.tree-root, .tree-cat, .tree-pool { padding-top: 3px; padding-bottom: 3px; }\n.searchbox input { min-height: 34px; }\n.search-clear { width: 30px; height: 30px; }\n.lib-toolbar .btn { min-height: 34px; }\n.batch-panel { padding: 8px 10px; margin: 8px 0 9px; }\n.evpage-meta { margin: 7px 0 6px; }\n.evpage-foot { margin-top: 8px; gap: 6px; }\n.field { margin-top: 10px; }\n\n/* 手机：控件从 44px 收到 36px；正文编辑框与临时文本框不在这里压 */\n@media (max-width: 760px) {\n  #frame button,\n  #frame select,\n  #frame input:not([type=\"checkbox\"]):not([type=\"radio\"]),\n  #frame textarea { min-height: 36px; }\n  #frame button { min-width: 36px; }\n  #frame .checkbox-row { min-height: 34px; }\n  #frame .btn.sm { min-height: 30px; padding: 0 8px; }\n  #frame .btn.icon-btn { width: 32px; min-width: 32px; height: 32px; min-height: 32px; padding: 0; }\n  #frame .pool-actions .btn.icon-btn { width: 32px; min-width: 32px; height: 32px; min-height: 32px; }\n  .home-a, .home-b { padding: 6px 12px 16px; }\n  .a-prob-card, .a-blocked-card { padding: 9px 10px 8px; }\n  #frame .a-row { min-height: 46px; }\n  .a-story-card { padding: 9px 11px; min-height: 50px; }\n  #frame .temp-inline-actions .btn { min-height: 36px; }\n  #frame button.btn.temp-save-btn { min-height: 32px; }\n  .cat-row { min-height: 44px; }\n  .ev-main { min-height: 32px; }\n  #frame .search-clear { width: 32px; height: 32px; }\n}\n@media (min-width: 761px) {\n  #frame[data-tab=\"run\"], #frame[data-tab=\"settings\"] { max-width: 760px; }\n  #frame[data-tab=\"library\"], #frame[data-tab=\"prompt\"] { max-width: 1280px; }\n}\n\n/* ═══ 2026-12-17 第三次反馈：方案应用 / 空轮开关随方案 / 标题提示条 ═══ */\n\n/* 事件库标签：挪到正文上方、靠左，与正文分开 */\n.ev-main .ev-tags { margin-top: 0; margin-bottom: 5px; }\n\n/* 标题栏：标题只读（不是按钮）；反馈放在标题和运行状态之间 */\n.titlebar { gap: 8px; }\n.chat-title { flex: 0 1 auto; min-width: 0; max-width: 48%; display: flex; align-items: center; gap: 8px; color: var(--txt); }\n#frame[data-layout=\"a\"] .chat-title { font-size: 20px; font-weight: 750; letter-spacing: .005em; }\n#frame[data-layout=\"b\"] .chat-title { font-size: 24px; font-weight: 650; letter-spacing: .01em; }\n.title-hint { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; padding: 0 2px; color: var(--dim); font-size: 10.5px; line-height: 1.35; }\n.title-hint.ok { color: var(--acc2); }\n.title-hint.warn { color: var(--warn); }\n.title-hint:empty { visibility: hidden; }\n.title-hint:not(:empty) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow: hidden; padding: 1px 7px; border: 1px solid var(--acc-line); border-radius: 7px; background: var(--acc-soft); color: var(--accTxt); font-size: 10.5px; font-weight: 600; line-height: 1.35; }\n.title-hint.ok:not(:empty) { color: var(--acc2); }\n.title-hint.warn:not(:empty) { color: var(--warn); background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 36%, transparent); }\n@media (max-width: 760px) { .chat-title { min-height: 36px; } .titlebar { gap: 6px; } .title-hint { font-size: 10px; } }\n@media (max-width: 360px) {\n  #frame[data-layout=\"a\"] .chat-title { font-size: 18px; }\n  #frame[data-layout=\"b\"] .chat-title { font-size: 21px; }\n}\n\n/* 旧的底部 toast 不再显示；保留一个读屏 / 测试可读的隐藏 live region */\n#toast { position: absolute !important; left: -9999px !important; width: 1px !important; height: 1px !important; margin: 0 !important; padding: 0 !important; border: 0 !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; clip-path: inset(50%) !important; white-space: nowrap !important; opacity: 0 !important; transform: none !important; pointer-events: none !important; }\n#toast.show { transform: none !important; }\n\n/* 我的故事：新的四段顺序（我的故事 → 空轮推进方 → 保存方案 → 方案应用） */\n.story-old-block .story-old-note { margin-top: 4px; line-height: 1.45; }\n.story-weight-head { margin-top: 9px; }\n.story-push-block .story-push-head { align-items: center; }\n.story-push-note { margin-top: 1px; }\n#frame .story-push-toggle { flex: 0 0 auto; min-width: 42px; min-height: 26px !important; height: 26px; padding: 0 10px; font-size: 10.5px; line-height: 1.2; }\n#frame .story-push-toggle.on { background: var(--acc); border-color: var(--acc); color: var(--onAcc); }\n#frame .story-push-toggle:not(.on) { color: var(--dim); }\n.story-push-block .story-push-help { margin-top: 5px; }\n.story-section-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; }\n.story-section-title { color: var(--txt); font-size: 12px; font-weight: 700; letter-spacing: .03em; }\n.story-save-name { color: var(--accTxt); font-size: 11px; font-weight: 650; overflow-wrap: anywhere; }\n.story-save-block .story-save-help,\n.story-apply-block .story-apply-help { margin-top: 4px; line-height: 1.45; }\n.story-save-actions { margin-top: 8px; }\n.story-apply-priority { color: var(--accTxt); font-size: 10px; white-space: nowrap; }\n.apply-row { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; }\n.story-apply-help + .apply-row { margin-top: 7px; padding-top: 0; border-top: 0; }\n.apply-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 8px; }\n.apply-label { color: var(--txt2); font-size: 11.5px; font-weight: 650; line-height: 1.3; }\n.apply-select { width: 100%; min-width: 0; }\n.apply-note { color: var(--dim); font-size: 10px; line-height: 1.45; }\n\n/* 暂时先按 390 左右的窄栏收桌面跑团；泠泠说全部功能做完后再总调 */\n@media (min-width: 761px) {\n  #frame[data-tab=\"run\"] { max-width: 390px; }\n}\n\n/* ═══ 2026-12-17 第四次小修：反馈居中 / 存灵感对齐 / 羊皮白字 / 标签回原位 ═══ */\n\n/* 1. 标题栏的反馈文字居中（原来是右对齐） */\n.title-hint { text-align: center; }\n\n/* 2. 临时安排：四等分网格；存灵感放到清空正下方，同宽同高，并用主题色淡底更显眼 */\n.temp-inline-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 6px; row-gap: 6px; }\n.temp-inline-actions .btn { width: 100%; min-width: 0; padding-left: 6px; padding-right: 6px; }\n.temp-inline-foot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1fr); column-gap: 6px; row-gap: 0; align-items: start; }\n.temp-inline-foot .temp-inline-note { grid-column: 1 / span 3; margin-top: 0; }\n#frame .temp-inline-foot button.btn.temp-save-btn { grid-column: 4; justify-self: stretch; width: 100%; min-width: 0; min-height: 34px; height: 34px; padding: 0 8px; font-size: 11.5px; font-weight: 700; border-radius: 8px; background: var(--acc-soft); border-color: var(--acc-line); color: var(--accTxt); white-space: nowrap; }\n#frame .temp-inline-foot button.btn.temp-save-btn:hover:not(:disabled) { background: var(--acc-soft); border-color: var(--acc); color: var(--accTxt); }\n@media (max-width: 760px) {\n  #frame .temp-inline-foot button.btn.temp-save-btn { min-height: 36px; height: 36px; }\n}\n\n/* 3. 上一轮误解：事件标签胶囊恢复在正文下方。池页按钮顺序是 app.js 里的 DOM 顺序。 */\n.ev-main .ev-tags { margin-top: 5px; margin-bottom: 0; }\n\n/* 4. 羊皮暖白：为了和其它浅色主题一致使用白字，只把主色棕压深一档（#a4793f → #8f642d）；\n      白字对它的对比约 5.2:1（原棕 3.9:1 不合格）。其他主题不动。 */\n#frame[data-theme=\"ivory\"] { --acc: #8f642d; --onAcc: #ffffff; }\n\n.work{max-width:910px;margin:auto;padding:12px 14px 32px;font-size:13px;line-height:1.6;color:var(--txt);overflow-wrap:anywhere}\n.work *,.xbox *{min-width:0;box-sizing:border-box}\n.work .block,.xbox{padding:13px;margin:0 0 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt)}\n.work h3,.xbox h3{font-size:14px;line-height:1.45;margin:0;font-weight:650}\n.work summary,.xbox summary{cursor:pointer;font-weight:650;padding:3px 0;min-height:30px}\n.work details[open]>summary,.xbox details[open]>summary{margin-bottom:9px}\n.xrow,.xbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:6px 0}\n.xrow>strong,.xrow>.xgrow{flex:1 1 110px}\n.xbar{position:sticky;top:0;z-index:4;padding:8px 0;margin:0;background:var(--bg);border-bottom:1px solid var(--line)}\n.xfoot{bottom:0;top:auto;border-top:1px solid var(--line)}\n.xline{border-top:1px solid var(--line);padding:9px 0}\n.xnote,.xtext{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.65}\n.xnote{color:var(--dim);margin:5px 0}.xtext{color:var(--txt);font-size:13px}\n.xwarn{color:var(--warn)}.xcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}\n.xfield{display:block;margin:8px 0;font-size:12px;color:var(--dim);flex:1 1 108px}\n.xfield>.input,.xfield>input,.xfield>select{margin-top:3px;display:block;width:100%;max-width:100%;font:inherit;font-size:13px;line-height:1.5;min-height:36px;padding:7px 9px;resize:vertical;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:8px}\n.xfield>textarea.input{height:auto;min-height:72px}\n.xbtn.btn{white-space:normal;max-width:100%;min-height:32px;line-height:1.35;height:auto;padding:6px 10px}\n.xbtn[aria-pressed=true],.xbtn.primary{background:var(--acc);color:var(--onAcc);border-color:var(--acc)}\n.xbtn[aria-pressed=false]{background:var(--bg2);color:var(--dim)}\n.xbtn:focus-visible,.work summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}\n.work .xrow input[type=range]{flex:1;accent-color:var(--acc)}\n.xpill{padding:2px 8px;border:1px solid var(--line);border-radius:100px;font-size:11px;color:var(--accTxt)}\n.xpin{width:100%;margin:5px 0;text-align:left}\n.xround{padding:10px 14px;background:var(--bg2)}\n.work .xbar+.block,.work .xbar+details{margin-top:10px}\n.work .xrow:empty{display:none}\n.xswitch{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:6px 0}\n.xswitch button{flex:none}\n.work .xsticky{position:sticky;top:0;background:var(--bg);z-index:3}\n@media(max-width:600px){.work{padding:8px 9px 28px}.work .block,.xbox{padding:10px}.xcols{grid-template-columns:1fr}.xbtn.btn{min-height:35px;padding:6px 9px}.xrow{gap:5px}.xrow>.xgrow{flex-basis:97px}.work h3{font-size:13px}.xbar{gap:5px}.work .xbar{font-size:12px}.xfield>textarea.input{font-size:14px}}\n\n/* r16: 和跑团共用窄栏。事件列表保留编辑宽度。 */\n@media(min-width:761px){\n #frame[data-tab=\"settings\"]{max-width:390px}\n #frame[data-tab=\"prompt\"]{max-width:740px}\n #frame[data-tab=\"library\"][data-library=\"ai\"]{max-width:560px}\n}\n#frame .btn.sm.xbtn{min-height:26px;padding:0 8px;line-height:1.4;font-size:11px}\n#frame .xswitch .xbtn{min-width:52px}\n#frame .xswitch{margin:2px 0}\n#frame .xswitch+.xnote{margin:0 0 12px}\n#frame .xrow>.xswitch{margin:0}\n#frame .work .block{margin-bottom:9px}\n#frame[data-tab=settings] .work{padding:7px 12px 24px}\n#frame .direct-cal{display:flex;width:100%;text-align:left;align-items:center;justify-content:space-between;gap:8px;font:inherit;cursor:pointer}\n#frame .direct-cal span{color:var(--dim);font-size:12px}\n#frame .direct-cal:hover{border-color:var(--acc)}\n.update-tools{display:grid;grid-template-columns:1fr 1fr 1.55fr 1.18fr;align-items:center;gap:5px;margin:8px 0 14px}\n#frame .update-tools .btn.sm{padding-inline:5px;white-space:nowrap}\n#frame .dash-link small{display:block;font-size:11px;color:var(--dim);margin-top:1px}\n#frame .dash-link .a-row-value{white-space:normal;text-align:right}\n#frame .dash-link .xwarn{color:var(--warn)}\n#frame .dash-link{height:auto;padding-block:7px}\n#frame .rhythm{font-size:13px;line-height:1.55}\n#frame .rhythm summary{cursor:pointer;font-weight:600}\n#frame .rhythm details[open]>summary{margin-bottom:9px}\n#frame .rhythm .block{margin-bottom:10px}\n#frame .cost16{border-color:color-mix(in srgb,var(--acc) 30%,var(--line));padding-block:7px}\n#frame .cost16 .xrow,#frame .cost16 .xnote{margin:0}\n#frame .cost16 b{color:var(--accTxt)}\n#frame #fullModule{line-height:1.7;font-size:14px}\n#frame #mineCount,#frame #fullCount{font-size:12px;color:var(--dim)}\n#frame .work .xtext{line-height:1.8}\n#frame .work .xline>.xrow>.xgrow{flex-basis:120px}\n@media(max-width:760px){\n #frame .btn.sm.xbtn{min-height:30px}\n #frame .update-tools .btn.sm{padding-inline:4px}\n}\n@media(max-width:360px){\n #frame .update-tools{gap:3px}\n #frame .update-tools .btn.sm{padding-inline:3px}\n #frame[data-tab=settings] .work{padding-inline:8px}\n #frame .work .xline>.xrow>.xgrow{flex-basis:100%}\n}\n\n/* r17 · 沿用注入按钮的第二主题色 */\n#frame #freshRate { flex:1 1 0; width:0; min-width:0; margin:0 4px; }\n#frame #rate { min-width:4ch; text-align:right; color:var(--accTxt); font-variant-numeric:tabular-nums; }\n#frame .a-story-card {\n  border:1px solid transparent;\n  background:\n    linear-gradient(115deg,color-mix(in srgb,var(--acc) 11%,var(--card)),var(--card) 54%,color-mix(in srgb,var(--acc2) 12%,var(--card))) padding-box,\n    linear-gradient(110deg,var(--acc),color-mix(in srgb,var(--acc) 22%,var(--line)) 48%,color-mix(in srgb,var(--acc2) 74%,var(--line))) border-box;\n  box-shadow:0 3px 12px color-mix(in srgb,var(--acc2) 7%,transparent);\n}\n#frame .a-story-title { font-size:13px; color:var(--txt); }\n#frame .a-story-card .chev {\n  display:grid; place-items:center; width:25px; height:25px; border-radius:50%;\n  color:var(--acc2); background:color-mix(in srgb,var(--acc2) 11%,var(--card));\n}\n#frame .a-story-card:is(:hover,:focus-visible) .chev {background:var(--acc2);color:var(--onAcc2)}\n#frame .a-story-card:is(:hover,:focus-visible) { box-shadow:0 2px 14px color-mix(in srgb,var(--acc2) 16%,transparent) }\n@media(prefers-reduced-motion:no-preference){\n #frame .a-story-card,#frame .a-story-card .chev { transition:box-shadow .18s,background-color .18s,color .18s }\n}\n#frame .lib-subtab.on {\n border-bottom-color:transparent;\n background-image:linear-gradient(90deg,var(--acc),var(--acc2));\n background-position:center bottom; background-repeat:no-repeat; background-size:70% 2px;\n}\n#frame .cost16 .xbtn,.manual-place [aria-pressed=true].xbtn {\n  background:color-mix(in srgb,var(--acc2) 11%,var(--card));\n  border-color:color-mix(in srgb,var(--acc2) 58%,var(--line)); color:var(--txt);\n}\n#frame .cost16 .xbtn:is(:hover,:focus-visible) { background:var(--acc2); color:var(--onAcc2) }\n#frame .work details.block[open]>summary::marker { color:var(--acc2) }\n#frame .work .direct-cal span { color:var(--acc2) }\n#frame .manual-place {margin:8px 0 4px;padding:8px 12px;border-inline-start:2px solid var(--acc2);background:var(--bg2);border-radius:4px 9px 9px 4px}\n#frame .manual-place h3 {font-size:12px}\n#frame #manualDepth {width:9em}\n\n#stage{background:transparent} #frame{border:0;max-width:100%!important}";
+function gmRMount(document,window,DATA,session){
+(function () {
+  'use strict';
+
+
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+
+
+
+  // ───────────────────────────── 基础工具 ─────────────────────────────
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+  function clonePools(pools) {
+    const out = {};
+    if (!pools) return out;
+    for (const k of Object.keys(pools)) out[k] = pools[k];
+    return out;
+  }
+  const PUSH_KEYS = ['char', '双方', '外力', 'user'];
+  const PUSH_LABELS = { char: '角色独立', '双方': '双方交集', '外力': '外力', user: '牵动玩家' };
+  const DEFAULT_PUSH = { char: 40, '双方': 25, '外力': 20, user: 15 };
+  function clonePush(src) {
+    const raw = src && typeof src === 'object' ? src : DEFAULT_PUSH;
+    const out = {};
+    for (const key of PUSH_KEYS) {
+      const n = Number(raw[key]);
+      out[key] = Number.isFinite(n) ? n : Number(DEFAULT_PUSH[key]);
+    }
+    return out;
+  }
+  function sameWeights(a, b) {
+    const ka = Object.keys(a || {});
+    const kb = Object.keys(b || {});
+    if (ka.length !== kb.length) return false;
+    for (const k of ka) if (Number(a[k]) !== Number(b[k])) return false;
+    return true;
+  }
+  function clamp(n, lo, hi) {
+    number: {
+      n = Number(n);
+      if (!Number.isFinite(n)) n = 0;
+    }
+    return Math.max(lo, Math.min(hi, n));
+  }
+  function weightSum(pools) {
+    let s = 0;
+    for (const k of Object.keys(pools || {})) {
+      const v = Number(pools[k]);
+      if (v > 0) s += v;
+    }
+    return s;
+  }
+  function poolDef(name) {
+    return DATA.pools.find((p) => p.name === name) || null;
+  }
+  function poolDisplay(name) {
+    const p = poolDef(name);
+    return p ? p.display : (name === '自定义' ? '灵感池' : name);
+  }
+  function poolCategory(name) {
+    const p = poolDef(name);
+    return p ? p.category : '';
+  }
+  function poolsOfCategory(cat) {
+    return DATA.pools.filter((p) => p.category === cat);
+  }
+  function eventFound(poolName, id) {
+    const p = poolDef(poolName);
+    if (!p) return null;
+    return p.events.find((e) => String(e.id) === String(id)) || null;
+  }
+  function findTag(name) {
+    return DATA.tags.find((t) => t.name === name) || null;
+  }
+  function eventTagSectionFor(name) {
+    const n = String(name || '');
+    if (n === '一次性' || n === 'GM授权') return 'special';
+    const t = findTag(n);
+    if (!t) return 'other';
+    if (t.type === '推进方' || n.indexOf('推进方-') === 0) return 'push';
+    if (t.type === '尺度' || n.indexOf('尺度-') === 0) return 'scale';
+    return 'other';
+  }
+  function countEventsInCat(cat) {
+    return poolsOfCategory(cat).reduce((n, p) => n + p.events.length, 0);
+  }
+  function defaultWeight(name) {
+    return Object.prototype.hasOwnProperty.call(DEF_WEIGHTS, name) ? DEF_WEIGHTS[name] : 10;
+  }
+  function tagDefinitionsFor(tags) {
+    return (Array.isArray(tags) ? tags : []).map((t) => findTag(t)).filter(Boolean);
+  }
+  function sampleEventText(ref) {
+    const e = ref ? eventFound(ref.pool, ref.id) : null;
+    return e ? String(e.t || '') : '';
+  }
+
+
+ const cfg=structuredClone(session.g[GM_R_KEY]),schemes=gmRSchemes(session.g),SCHEME_ORDER=Object.keys(schemes);
+ let globalScheme=cfg.scheme;
+ const cards={active:{id:'active',name:session.ctx.name,defaultScheme:cfg.cards[session.ctx.key]||null}};
+ const saved=gmRSaved(session.tree,session.g);
+ const chats={active:{id:'active',kind:session.ctx.key?'single':'group',cardId:'active',label:session.ctx.name,
+ custom:saved?.tuned?structuredClone(saved):schemes[saved?.schemeName]?{...structuredClone(schemes[saved.schemeName]),schemeName:saved.schemeName}:null}};
+ const sched=session.tree.事件调度||{},quiet=gmQuietLeft(session.tree),pendingPick=globalThis.__gmTurnPick;
+ const current=pendingPick||(sched.占用?.剩余>0?sched.占用:quiet?null:sched.本轮锁定);
+
+  const state = {
+    layout: 'a',
+    tab: 'run',
+    scene: 'active',
+    theme: 'night',
+    tabsPos: 'top',
+
+
+    firstUse: false,
+    paused: false,
+    arranged: false,
+    roundState: 'running',
+    bProbOpen: false,
+
+    runView: 'home',
+    storyCollapsed: {},
+    storyOutOpen: false,
+
+    arrangementText: '',
+    arrangementFeedback: '',
+    arrangementEvent: null,
+    mask: '',
+    darkOn: true,
+    blockedTags: ['不洁系', '虐心系', '竞争者系-NPC方', '竞争者系-PC方'],
+
+    libraryTab: 'browse',
+    libraryCat: null,
+    libraryPool: null,
+    libSearch: '',
+    libFilterCat: '',
+    libFilterTags: [],
+    libEventEdit: null,
+    libEventDraft: null,
+    uiIdSeq: 0,
+    tagSearch: '',
+    batchMode: false,
+    batchSel: [],
+
+    modal: null,
+    dragPool: null,
+    scrolls: {}
+  };
+
+  // ───────────────────────────── 小工具 ─────────────────────────────
+  let lastHint = { msg: '', kind: '' };
+  function toast(msg, kind) {
+    const el = document.getElementById('toast');
+    const text = msg == null ? '' : String(msg);
+    kind = kind || '';
+    lastHint = { msg: text, kind };
+    if (el) { el.textContent = text; el.className = 'show ' + kind; }
+    const hint = document.getElementById('titleHint');
+    if (hint) {
+      hint.textContent = text;
+      hint.title = text;
+      hint.className = 'title-hint' + (kind ? ' ' + kind : '');
+    }
+  }
+
+  function currentChat() {
+    return chats[state.scene] || chats.active;
+  }
+  function currentCard() {
+    const ch = currentChat();
+return session.ctx.key?cards[ch.cardId]:null;
+  }
+  function currentSceneLabel() {
+    return currentChat().label || '';
+  }
+  function titleInfo() {
+    const ch = currentChat();
+    const c = cards[ch.cardId];
+    return { name: c ? c.name : '', tag: '' };
+  }
+  function viewKey() {
+    if (studio.key()) return studio.key();
+    const scene = state.scene;
+    if (state.tab === 'run') {
+      if (state.runView === 'story') return 'run:story:' + scene;
+      if (state.runView === 'dark' || state.runView === 'calendar') return 'run:' + state.runView + ':' + scene;
+      if (state.firstUse) return 'run:home:firstuse:' + state.layout + ':' + scene;
+      return 'run:home:' + state.layout + ':' + scene;
+    }
+    if (state.tab === 'library') {
+      if (state.libraryTab === 'ai') return 'library:ai';
+      if (state.libraryTab === 'tags') return 'library:tags:' + state.tagSearch.trim();
+      if (state.libEventEdit) return 'library:edit:' + state.libEventEdit.pool + ':' + (state.libEventEdit.id || 'new');
+      return 'library:browse:' + (state.libraryCat || '') + ':' + (state.libraryPool || '') +
+        ':q=' + state.libSearch.trim() + ':fc=' + state.libFilterCat +
+        ':ft=' + state.libFilterTags.slice().sort().join(',');
+    }
+    return state.tab;
+  }
+
+  // 统一提交：先记滚动位置/焦点，改状态并重绘，再把新视图的滚动与输入焦点放回去。
+  function apply(mutator, opts) {
+    opts = opts || {};
+    const oldKey = viewKey();
+    const screen = document.getElementById('screen');
+    if (screen) state.scrolls[oldKey] = screen.scrollTop;
+
+    let focus = null;
+    const active = document.activeElement;
+    if (active && active.dataset && active.dataset.focus) {
+      let s = null, e = null;
+      try { s = active.selectionStart; e = active.selectionEnd; } catch (err) {}
+      focus = { key: active.dataset.focus, s, e };
+    }
+
+    mutator();
+    renderAll();
+
+    const newKey = viewKey();
+    const nextScreen = document.getElementById('screen');
+    if (nextScreen) {
+      nextScreen.scrollTop = opts.top === true ? 0 : (state.scrolls[newKey] || 0);
+    }
+    if (focus) {
+      const matches = $$('[data-focus]');
+      const el = matches.find((x) => x.dataset.focus === focus.key);
+      if (el) {
+        try { el.focus({ preventScroll: true }); } catch (err) { try { el.focus(); } catch (e2) {} }
+        if (focus.s != null && typeof el.setSelectionRange === 'function') {
+          try { el.setSelectionRange(focus.s, focus.e); } catch (err) {}
+        }
+      }
+    }
+  }
+
+  // ───────────────────────────── 跟卡 / 我的故事数据层 ─────────────────────────────
+  function getEffective(chatId) {
+    const chat = chats[chatId] || chats[state.scene];
+    if (!chat) return { kind: 'none', schemeName: null, pools: {}, push: clonePush(null), pushOn: false, tuned: false, frozen: false };
+    if (chat.custom) {
+      return {
+        kind: 'chat',
+        schemeName: chat.custom.schemeName && schemes[chat.custom.schemeName] ? chat.custom.schemeName : null,
+        rawSchemeName: chat.custom.schemeName || null,
+        pools: chat.custom.pools,
+        push: clonePush(chat.custom.push || (chat.custom.schemeName && schemes[chat.custom.schemeName] ? schemes[chat.custom.schemeName].push : null)),
+        pushOn: chat.custom.pushOn === true,
+        tuned: chat.custom.tuned === true,
+        frozen: chat.custom.frozen === true
+      };
+    }
+    if (chat.kind === 'single') {
+      const card = cards[chat.cardId];
+      if (card && card.defaultScheme && schemes[card.defaultScheme]) {
+        return {
+          kind: 'card', schemeName: card.defaultScheme, pools: schemes[card.defaultScheme].pools,
+           push: clonePush(schemes[card.defaultScheme].push), pushOn: schemes[card.defaultScheme].pushOn === true,
+          tuned: false, frozen: false
+        };
+      }
+    }
+    if (globalScheme && schemes[globalScheme]) {
+      return {
+        kind: 'global', schemeName: globalScheme, pools: schemes[globalScheme].pools,
+        push: clonePush(schemes[globalScheme].push), pushOn: schemes[globalScheme].pushOn === true, tuned: false, frozen: false
+      };
+    }
+    return { kind: 'none', schemeName: null, pools: {}, push: clonePush(null), pushOn: false, tuned: false, frozen: false };
+  }
+  function sourceLabel(eff) {
+    if (eff.kind === 'card') return '跟随角色卡';
+    if (eff.kind === 'global') return '全局默认';
+    if (eff.kind === 'chat') {
+      if (eff.tuned) return '本聊天专用 · 已微调';
+      if (eff.frozen) return '本聊天专用 · 已保留';
+      return '本聊天专用';
+    }
+    return '未配置';
+  }
+  function storySummary(eff) {
+    const scheme = eff.schemeName && schemes[eff.schemeName] ? eff.schemeName : '';
+    let src = sourceLabel(eff);
+    if (eff.kind === 'none') return { scheme: '未配置', src: '' };
+    return { scheme, src };
+  }
+  function schemeStats(name) {
+    const s = schemes[name];
+    if (!s) return { pools: 0, total: 0 };
+    return { pools: Object.keys(s.pools).length, total: weightSum(s.pools) };
+  }
+  function cardsUsingScheme(name) {
+    return Object.keys(cards).filter((id) => cards[id].defaultScheme === name);
+  }
+  function ensureChatCustom(chatId) {
+    const chat = chats[chatId] || chats[state.scene];
+    if (chat.custom) {
+      if (!chat.custom.push) {
+        const source = chat.custom.schemeName && schemes[chat.custom.schemeName] ? schemes[chat.custom.schemeName].push : null;
+        chat.custom.push = clonePush(source);
+      }
+      if (typeof chat.custom.pushOn !== 'boolean') {
+        const source = chat.custom.schemeName && schemes[chat.custom.schemeName] ? schemes[chat.custom.schemeName] : null;
+        chat.custom.pushOn = source ? source.pushOn === true : false;
+      }
+      return chat.custom;
+    }
+    const eff = getEffective(chat.id);
+    chat.custom = {
+      schemeName: eff.schemeName || null,
+      pools: clonePools(eff.pools),
+      push: clonePush(eff.push),
+      pushOn: eff.pushOn === true,
+      tuned: false,
+      frozen: false
+    };
+    return chat.custom;
+  }
+  function markChatTuned(chat) {
+    chat.custom.tuned = true;
+    chat.custom.frozen = false;
+  }
+  function currentEditCustom() {
+    const chat = currentChat();
+    const c = ensureChatCustom(chat.id);
+    return c;
+  }
+  function applySchemeToChat(chatId, schemeName) {
+    const s = schemes[schemeName];
+    if (!s) return false;
+    const chat = chats[chatId];
+    if (!chat) return false;
+    chat.custom = { schemeName, pools: clonePools(s.pools), push: clonePush(s.push), pushOn: s.pushOn === true, tuned: false, frozen: false };
+    return true;
+  }
+  function addPoolToCurrent(poolName) {
+    if (!poolDef(poolName)) return false;
+    const custom = currentEditCustom();
+    if (custom.pools[poolName] == null) custom.pools[poolName] = defaultWeight(poolName);
+    markChatTuned(currentChat());
+    return true;
+  }
+  function removePoolFromCurrent(poolName) {
+    const custom = currentEditCustom();
+    if (custom.pools[poolName] == null) return false;
+    delete custom.pools[poolName];
+    markChatTuned(currentChat());
+    return true;
+  }
+  function addAllPoolsToCurrent() {
+    const custom = currentEditCustom();
+    for (const p of DATA.pools) {
+      if (custom.pools[p.name] == null) custom.pools[p.name] = defaultWeight(p.name);
+    }
+    markChatTuned(currentChat());
+  }
+  function clearCurrentPools() {
+    const custom = currentEditCustom();
+    custom.pools = {};
+    markChatTuned(currentChat());
+  }
+  // 方案应用是「实时指针」：本聊天 > 本卡 > 全局。
+  // 改本卡/全局指针，不会复制或冻结别处的权重；没有本聊天覆盖的聊天会立即跟随。
+  function setCardDefault(cardId, schemeName) {
+    const card = cards[cardId];
+    if (!card) return false;
+    if (schemeName && !schemes[schemeName]) return false;
+    card.defaultScheme = schemeName || '';
+    return true;
+  }
+  function unbindCard(cardId) {
+    const card = cards[cardId];
+    if (!card) return false;
+    card.defaultScheme = '';
+    return true;
+  }
+  function deleteScheme(name) {
+    const s = schemes[name];
+    if (!s || s.builtin) return false;
+    for (const cardId of cardsUsingScheme(name)) cards[cardId].defaultScheme = '';
+    for (const id of Object.keys(chats)) {
+      const ch = chats[id];
+      if (ch.custom && ch.custom.schemeName === name) ch.custom.schemeName = null;
+    }
+    if (globalScheme === name) globalScheme = '恋爱向';
+    delete schemes[name];
+    return true;
+  }
+  function renamePoolData(oldName, newName) {
+    const p = poolDef(oldName);
+    if (!p) return false;
+    cfg.aliases??={};cfg.aliases[oldName]=newName;delete cfg.aliases[newName];p.name = newName;
+    p.display = newName;
+    for (const s of Object.values(schemes)) {
+      if (s.pools && Object.prototype.hasOwnProperty.call(s.pools, oldName)) {
+        s.pools[newName] = s.pools[oldName];
+        delete s.pools[oldName];
+      }
+    }
+    for (const ch of Object.values(chats)) {
+      if (ch.custom && ch.custom.pools && Object.prototype.hasOwnProperty.call(ch.custom.pools, oldName)) {
+        ch.custom.pools[newName] = ch.custom.pools[oldName];
+        delete ch.custom.pools[oldName];
+      }
+    }
+    if (state.libraryPool === oldName) state.libraryPool = newName;
+    if (state.arrangementEvent && state.arrangementEvent.pool === oldName) state.arrangementEvent.pool = newName;
+    return true;
+  }
+  function deletePoolData(poolName) {
+    const p = poolDef(poolName);
+    if (!p) return false;
+    DATA.pools = DATA.pools.filter((x) => x !== p);
+    for (const s of Object.values(schemes)) {
+      if (s.pools) delete s.pools[poolName];
+    }
+    for (const ch of Object.values(chats)) {
+      if (ch.custom && ch.custom.pools) delete ch.custom.pools[poolName];
+    }
+    cfg.aliases??={};cfg.aliases[poolName]='';if (state.libraryPool === poolName) state.libraryPool = null;
+    if (state.arrangementEvent && state.arrangementEvent.pool === poolName) state.arrangementEvent = null;
+    if (state.libEventEdit && state.libEventEdit.pool === poolName) {
+      state.libEventEdit = null;
+      state.libEventDraft = null;
+    }
+    return true;
+  }
+  function schemeDiff(aPools, bPools) {
+    const a = aPools || {};
+    const b = bPools || {};
+    const added = Object.keys(b).filter((k) => a[k] == null);
+    const removed = Object.keys(a).filter((k) => b[k] == null);
+    const changed = Object.keys(b).filter((k) => a[k] != null && Number(a[k]) !== Number(b[k]));
+    return { added, removed, changed };
+  }
+
+
+ function roundEventRef(){return current?{pool:current.桶||current.bucket||'临时安排',id:current.id}:null}
+ function roundStatusText(){return current?poolDisplay(roundEventRef().pool)+(pendingPick?' · 生成中':current.剩余?' · 剩 '+current.剩余+' 轮':' · 上一楼'):quiet?'余韵 · 剩 '+quiet+' 轮':'空轮'}
+
+  function renderAll() {
+
+    renderStage();
+  }
+
+
+  function productBarHtml() {
+    return '<div class="productbar">' +
+      '<span class="product-name">共梦 · 事件调度台</span>' +
+      '<span class="product-ver">v' + GM_ENGINE_VERSION + '</span>' +
+      '<span class="spacer"></span>' +
+      '<button type="button" class="close-x" data-act="closePanel" title="关闭面板" aria-label="关闭面板">×</button>' +
+      '</div>';
+  }
+
+  function titlebarHtml() {
+    const info = titleInfo();
+    const isHome = state.tab === 'run' && state.runView === 'home';
+    const showRunControls = isHome && !state.firstUse;
+    let right = '';
+    if (showRunControls) {
+      if (state.layout === 'a') {
+        right = '<span class="status-run' + (state.paused ? ' paused' : '') + '">' +
+          '<span class="dot' + (state.paused ? ' paused' : '') + '"></span>' +
+          (state.paused ? '已暂停' : '运行中') + '</span>';
+      } else {
+        right = '<button type="button" class="btn pause-btn' + (state.paused ? ' paused' : '') + '" data-act="togglePause">' +
+          (state.paused ? '恢复' : '暂停') + '</button>';
+      }
+    }
+    return '<div class="titlebar">' +
+      '<div class="chat-title" title="' + esc(info.name) + '" aria-label="标题（只读）">' +
+        '<span class="chat-name">' + esc(info.name) + '</span>' +
+        (info.tag ? '<span class="chat-tag">' + esc(info.tag) + '</span>' : '') +
+      '</div>' +
+      '<span id="titleHint" class="title-hint' + (lastHint.kind ? ' ' + lastHint.kind : '') + '"' + (lastHint.msg ? ' title="' + esc(lastHint.msg) + '"' : '') + '>' + esc(lastHint.msg) + '</span>' +
+      '<div class="titlebar-right">' + right + '</div>' +
+      '</div>';
+  }
+
+  const TABS = [['run', '跑团'], ['library', '事件库'], ['prompt', '提示词'], ['settings', '设置']];
+  function tabsHtml() {
+    return '<nav class="tabs' + (state.tabsPos === 'bottom' ? ' bottom' : '') + '" role="tablist" aria-label="页面">' +
+      TABS.map(([id, name]) => '<button type="button" class="tab' + (state.tab === id ? ' on' : '') + '" data-act="goTab" data-tab="' + id + '" role="tab" aria-selected="' + (state.tab === id) + '">' + name + '</button>').join('') +
+      '</nav>';
+  }
+
+
+  function renderStage() {
+studio.begin();session.width(state.tab==='library'?(state.libraryTab==='ai'?560:1280):state.tab==='prompt'?740:390);
+    const stage = document.getElementById('stage');
+    if (!stage) return;
+const overlay=state.modal?'<div class="overlay">'+modalHtml()+'</div>':'';
+    stage.innerHTML =
+      '<div id="frame" data-library="' + state.libraryTab + '" data-theme="' + state.theme + '" data-layout="' + state.layout + '" data-tabs="' + state.tabsPos + '" data-tab="' + state.tab + '">' +
+        productBarHtml() +
+        titlebarHtml() +
+        (state.tabsPos === 'top' ? tabsHtml() : '') +
+        '<div class="body">' +
+          '<section id="screen" tabindex="-1">' + screenHtml() + '</section>' +
+          '<div id="overlayRoot" class="' + ((state.modal) ? 'open' : '') + '">' + overlay + '</div>' +
+        '</div>' +
+        (state.tabsPos === 'bottom' ? tabsHtml() : '') +
+      '</div>';
+
+  }
+
+  function screenHtml() {
+    const subview=studio.child(); if(subview) return subview;
+    if (state.tab === 'run') {
+      if (state.runView === 'story') return storyHtml();
+      if (state.runView === 'dark') return studio.dark();
+      if (state.runView === 'calendar') return studio.calendar();
+      return homeHtml();
+    }
+    if (state.tab === 'library') return libraryScreenHtml();
+    if (state.tab === 'prompt') return studio.prompts();
+    if (state.tab === 'settings') return studio.settings();
+    return homeHtml();
+  }
+
+  // ───────────────────────────── 首页 ─────────────────────────────
+  function homeHtml() {
+return state.firstUse?firstUseHtml():homeAHtml();
+  }
+  function storyValueParts() {
+    return storySummary(getEffective(state.scene));
+  }
+  function storyValueSpans(parts) {
+    let out = '';
+    if (parts.scheme) out += '<span class="s1">' + esc(parts.scheme) + '</span>';
+    if (parts.src) out += '<span class="s2">' + esc(parts.src) + '</span>';
+    return out;
+  }
+  function usageLine(parts) {
+    if (!parts) return '未配置';
+    if (parts.scheme === '未配置' && !parts.src) return '未配置';
+    const bits = [];
+    if (parts.scheme) bits.push(parts.scheme);
+    if (parts.src) bits.push(parts.src);
+    return bits.join(' · ') || '未配置';
+  }
+  function homeAHtml() {
+    return '<div class="home-a">' + (studio.engine()?'':'<div class="notice warn">引擎已关闭 · 可在设置中重新开启</div>') +
+      homeProbCardHtml() +
+      tempInlineHtml({ inlineMask: true }) +
+      '<div class="a-list">' +
+        '<button type="button" class="a-row" data-act="openRound" aria-expanded="'+!!state.roundOpen+'">' +
+          '<span class="a-row-label">本轮</span><span class="a-row-value"><span class="s1">' + esc(studio.roundLabel()) + '</span><span class="chev">' + (state.roundOpen?'▴':'▾')+'</span></span>' +
+        '</button>' +
+        studio.roundBody() + '<div class="a-row is-static a-dark-row">' +
+          '<span class="a-row-label">暗线</span>' +
+          '<span class="a-row-value">' +
+            '<button type="button" class="a-dark-open" data-act="openDark">' + studio.darkLabel() + '<span class="chev">›</span></button>' +
+            '<button type="button" class="btn sm a-push-btn' + (state.darkOn ? ' on' : '') + '" data-act="toggleDark" aria-pressed="' + (state.darkOn ? 'true' : 'false') + '" title="全局设置 · 与提示词页同步">' + (state.darkOn ? '开' : '关') + '</button>' +
+          '</span>' +
+        '</div>' +
+      studio.calLink() + studio.dashboard() + '</div>' +
+      homeStoryCardHtml() +
+      blockedTagsCardHtml() +
+    '</div>';
+  }
+  function homeProbCardHtml() {
+    const prob = Number(currentChat().prob) || 0;
+    return '<section class="a-prob-card" aria-label="抽签概率">' +
+      '<div class="a-module-head">' +
+        '<span class="a-module-title">抽签概率</span><span class="a-module-note">每轮多大几率注入一个事件</span>' +
+      '</div>' +
+      '<div class="a-prob-controls">' +
+        '<input type="range" class="a-prob-range" style="--p:' + prob + '%" min="0" max="100" step="1" value="' + prob + '" data-input="prob" aria-label="抽签概率">' +
+        '<span class="a-prob-value" data-prob-label>' + prob + '%</span>' +
+        '<button type="button" class="btn sm a-pause-btn' + (state.paused ? ' paused' : '') + '" data-act="togglePause">' + (state.paused ? '恢复' : '暂停') + '</button>' +
+      '</div>' +
+    '</section>';
+  }
+  function homeStoryCardHtml() {
+    const eff = getEffective(state.scene);
+    const parts = storySummary(eff);
+    return '<button type="button" class="a-story-card" data-act="openStory">' +
+      '<span class="a-story-card-main">' +
+        '<span class="a-story-title">我的故事</span>' +
+        '<span class="a-story-current">当前使用：<b>' + esc(usageLine(parts)) + '</b></span>' +
+        '<span class="a-story-note">点进去调整参与池与权重</span>' +
+      '</span>' +
+      '<span class="chev">›</span>' +
+    '</button>';
+  }
+  function blockedTagsCardHtml() {
+    const list = Array.isArray(state.blockedTags) ? state.blockedTags : [];
+    const chips = list.length
+      ? list.map((name) => '<span class="block-chip">' + esc(name) +
+          '<button type="button" class="block-chip-x" data-act="blockedTagRemove" data-tag="' + esc(name) + '" aria-label="解除屏蔽 ' + esc(name) + '">×</button>' +
+        '</span>').join('')
+      : '<span class="note">当前不屏蔽任何标签。</span>';
+    const options = DATA.tags.filter((t) =>
+      t && !list.includes(t.name) && t.name !== '一次性' && t.type !== '尺度' && t.type !== '尾部'
+    ).map((t) => '<option value="' + esc(t.name) + '">' + esc(t.name) + '</option>').join('');
+    return '<section class="a-blocked-card" aria-label="屏蔽词与屏蔽标签">' +
+      '<div class="a-module-head">' +
+        '<span class="a-module-title">屏蔽</span><span class="a-module-note">所有抽签都避开这些词和标签</span>' +
+      '</div>' +
+      '<label class="a-mask-row">' +
+        '<span class="a-mask-label">屏蔽词</span>' +
+        '<input class="input a-mask-input" type="text" data-input="maskText" value="' + esc(state.mask) + '" placeholder="事件正文含这些词就不抽（逗号或换行分隔）" aria-label="屏蔽词" title="对所有抽签生效">' +
+      '</label>' +
+      '<div class="a-block-sub">屏蔽标签</div>' +
+      '<div class="block-chips">' + chips + '</div>' +
+      '<select class="input a-blocked-select" data-change="blockedTagAdd" aria-label="添加屏蔽标签">' +
+        '<option value="">' + (options ? '+ 添加屏蔽标签…' : '（没有可加的标签了）') + '</option>' + options +
+      '</select>' +
+    '</section>';
+  }
+
+  function schemeDescription(name) {
+    if (name === '恋爱向') return '出厂预设 · 慢热的日常与关系推进';
+    if (name === '一般向') return '探索、经营与日常穿插';
+return '自定义方案';
+  }
+  function firstUseHtml() {
+    const statsRomance = schemeStats('恋爱向');
+    const statsGeneral = schemeStats('一般向');
+
+      return '<div class="firstuse">' +
+        '<div class="fu-kicker">首次使用</div>' +
+        '<h1 class="fu-title">先选一个开局方向</h1>' +
+        '<p class="fu-desc">选好后记为全局默认，换聊天不再重选；当前聊天已有自己的方案时不会被覆盖。之后可在「我的故事」里逐池调整。</p>' +
+        '<div class="fu-presets">' +
+          '<button type="button" class="fu-preset" data-act="quickStart" data-scheme="恋爱向">' +
+            '<span class="fu-preset-head"><span class="fu-preset-name">恋爱向</span><span class="fu-preset-meta">' + statsRomance.pools + ' 池 · 自带预设</span></span>' +
+            '<span class="fu-preset-desc">' + esc(schemeDescription('恋爱向')) + '</span><span class="chev">›</span>' +
+          '</button>' +
+          '<button type="button" class="fu-preset" data-act="quickStart" data-scheme="一般向">' +
+            '<span class="fu-preset-head"><span class="fu-preset-name">一般向</span><span class="fu-preset-meta">' + statsGeneral.pools + ' 池 · 自带预设</span></span>' +
+            '<span class="fu-preset-desc">' + esc(schemeDescription('一般向')) + '</span><span class="chev">›</span>' +
+          '</button>' +
+        '</div>' +
+        '<div class="fu-api"><span class="fu-api-note">写手 API 配置（可跳过）</span><button type="button" class="link-btn" data-act="apiConfig">去配置 / 跳过</button></div>' +
+      '</div>';
+
+  }
+
+  // ───────────────────────────── 本轮 / 暗线 / 日历 ─────────────────────────────
+  function storyHtml() {
+    const chat = currentChat();
+    const eff = getEffective(chat.id);
+    const card = currentCard();
+    const schemeName = eff.schemeName;
+    const scheme = schemeName ? schemes[schemeName] : null;
+    const cardDefaultName = card && card.defaultScheme && schemes[card.defaultScheme] ? card.defaultScheme : '';
+    const hasCardDefault = !!cardDefaultName;
+    const hasChatCustom = !!chat.custom;
+    const fallbackLabel = hasCardDefault ? '角色卡默认' : ((globalScheme && schemes[globalScheme]) ? '全局默认' : '');
+    const canRestore = !!(hasChatCustom && fallbackLabel);
+    const prob = Number(chat.prob) || 0;
+    const pools = eff.pools || {};
+    const poolNames = Object.keys(pools).filter((n) => pools[n] != null);
+    const total = weightSum(pools);
+    const totalPools = poolNames.length;
+    const activeCount = poolNames.length;
+    const pushWeights = clonePush(eff.push);
+    const pushOn = eff.pushOn === true;
+    const pushTotal = PUSH_KEYS.reduce((n, k) => n + (Number(pushWeights[k]) || 0), 0);
+
+    // ── 当前使用 ──
+    const schemeDisplay = schemeName || '未命名方案';
+    let usageText;
+    if (eff.kind === 'card') usageText = '跟随角色卡 · ' + schemeDisplay;
+    else if (eff.kind === 'global') usageText = '全局默认 · ' + schemeDisplay;
+    else if (eff.kind === 'chat') usageText = '本聊天专用 · ' + schemeDisplay + (eff.tuned ? ' · 已微调' : (eff.frozen ? ' · 已保留' : ''));
+    else usageText = '未配置';
+    const usageNote = eff.kind === 'card'
+      ? '当前在跟随这张角色卡的默认方案。你在这里改任何一格，都会先变成「本聊天专用」，不会改角色卡默认。'
+      : eff.kind === 'chat'
+        ? '这些设置只属于当前聊天，不会写回角色卡默认或全局默认。' + (fallbackLabel ? '恢复跟随会回到' + fallbackLabel + '。' : '')
+        : eff.kind === 'global'
+          ? '当前跟随全局默认；改这里会先变成「本聊天专用」，不会改全局默认。'
+          : '还没有可用的名单或方案。';
+
+    // ── 方案区 ──
+    const namedSchemes = SCHEME_ORDER.filter((n) => schemes[n]);
+    const schemeOption = (n, sel) => '<option value="' + esc(n) + '"' + (sel ? ' selected' : '') + '>' + esc(n) + (schemes[n].builtin ? '（内置）' : '') + '</option>';
+    const globalSchemeOptions = namedSchemes.map((n) => schemeOption(n, globalScheme === n)).join('');
+    const cardSchemeOptions = '<option value="">未设置 · 跟随全局</option>' + namedSchemes.map((n) => schemeOption(n, cardDefaultName === n)).join('');
+    const chatSchemeOptions = '<option value="">未设置 · 跟随本卡</option>' +
+      (hasChatCustom
+        ? '<option value="__custom__" selected>本聊天专用' + (schemeName ? ' · ' + esc(schemeName) : '') + (eff.tuned ? ' · 已微调' : (eff.frozen ? ' · 已保留' : '')) + '</option>'
+        : '') +
+      namedSchemes.map((n) => schemeOption(n, false)).join('');
+    const saveDisabled = !scheme || scheme.builtin;
+    const deleteDisabled = !scheme || scheme.builtin;
+
+    const outPools = DATA.pools.filter((p) => pools[p.name] == null);
+    // ── 参与池与权重：旧版那种直接列出来的权重行（不再按大类折叠） ──
+    const flatRowsHtml = () => {
+      let html = '';
+      for (const p of DATA.pools) {
+        if (pools[p.name] == null) continue;
+        const w = Number(pools[p.name]) || 0;
+        const pct = total > 0 && w > 0 ? '≈ ' + (w / total * prob).toFixed(1) + '%' : (w > 0 ? '—' : '0%');
+        html += '<div class="wrow">' +
+          '<div class="wrow-text">' +
+            '<div class="wrow-name-line"><span class="wrow-name">' + esc(p.display) + '</span><span class="wrow-count">' + p.events.length + ' 条</span></div>' +
+            (p.intro ? '<div class="wrow-intro">' + esc(p.intro) + '</div>' : '') +
+          '</div>' +
+          '<div class="wrow-weight">' +
+            '<input class="input weight-input" type="number" min="0" max="60" step="1" value="' + w + '" data-change="weight" data-pool="' + esc(p.name) + '" aria-label="' + esc(p.display) + ' 权重" title="权重">' +
+            '<span class="weight-prob">' + pct + '</span>' +
+          '</div>' +
+          '<button type="button" class="remove-pool" data-act="removePool" data-pool="' + esc(p.name) + '" title="从当前名单移出；可在下方未加入的池里加回">移出</button>' +
+        '</div>';
+      }
+      return html;
+    };
+    const outBlockHtml = () => {
+      if (!outPools.length) return '';
+      let outRows = '';
+      for (const p of outPools) {
+        outRows += '<div class="wrow wrow-out" data-out-pool="' + esc(p.name) + '">' +
+          '<div class="wrow-text">' +
+            '<div class="wrow-name-line"><span class="wrow-name">' + esc(p.display) + '</span><span class="wrow-count">' + p.events.length + ' 条</span></div>' +
+            (p.intro ? '<div class="wrow-intro">' + esc(p.intro) + '</div>' : '') +
+          '</div>' +
+          '<button type="button" class="story-out-add" data-act="addPoolFromStoryOut" data-pool="' + esc(p.name) + '" title="加入当前名单">加入</button>' +
+        '</div>';
+      }
+      return '<div class="story-out">' +
+        '<button type="button" class="story-out-toggle" data-act="toggleStoryOut" aria-expanded="' + (state.storyOutOpen ? 'true' : 'false') + '">' +
+          '<span class="story-out-arrow">' + (state.storyOutOpen ? '▾' : '▸') + '</span>' +
+          '<span class="story-out-title">未加入的池</span>' +
+          '<span class="story-out-count">' + outPools.length + ' 个</span>' +
+          '<span class="story-out-hint">' + (state.storyOutOpen ? '点「加入」可回来' : '点开展开') + '</span>' +
+        '</button>' +
+        (state.storyOutOpen ? '<div class="story-out-list">' + outRows + '</div>' : '') +
+      '</div>';
+    };
+
+    const noConfig = eff.kind === 'none';
+    const emptyList = !noConfig && totalPools === 0;
+    return '<div class="story-page">' +
+      '<div class="subhead">' +
+        '<button type="button" class="btn ghost backbtn" data-act="gotoHome">← 跑团</button>' +
+        '<span class="subhead-title">我的故事</span>' +
+      '</div>' +
+      '<div class="block story-old-block">' +
+        '<div class="story-old-line">' +
+          '<span class="story-old-kicker">当前生效</span>' +
+          '<b class="story-old-name">' + esc(usageText) + '</b>' + studio.jump() +
+        '</div>' +
+        '<div class="note story-old-note">' + esc(usageNote) + '</div>' +
+        '<div class="whead story-weight-head">' +
+          '<div class="whead-main"><div class="whead-title">参与池与权重</div><div class="whead-note">' + totalPools + ' 池 · 权重合计 ' + total + ' · 按当前抽签概率 ' + prob + '% 估算每轮概率</div></div>' +
+          '<div class="whead-actions btn-row">' +
+            '<button type="button" class="btn sm" data-act="addAllPools">全部加入</button>' +
+            '<button type="button" class="btn sm" data-act="clearPools">清空名单</button>' +
+            '<button type="button" class="btn sm" data-act="addPoolAsk">添加池</button>' +
+          '</div>' +
+        '</div>' +
+        studio.aiNotice() + '<div class="note story-old-note">改数字 / 加减池自动保存生效；0 仍留在名单里但不参与概率。</div>' +
+        (noConfig ? '<div class="notice" style="margin-top:10px">还没配置：先选方案，或添加池；没有名单时抽签不会抽到事件。</div>' :
+          emptyList ? '<div class="notice warn" style="margin-top:10px">名单为空：你清空过名单，抽签不会抽到任何事件。' + (canRestore ? ' 可在下方「方案应用」里恢复跟随' + esc(fallbackLabel) + '。' : '') + '</div>' :
+          flatRowsHtml()) +
+        outBlockHtml() +
+      '</div>' +
+
+      '<section class="block story-push-block" aria-label="空轮推进方">' +
+        '<div class="story-push-head">' +
+          '<span class="story-push-title">空轮推进方</span>' +
+          '<button type="button" class="btn sm story-push-toggle' + (pushOn ? ' on' : '') + '" data-act="togglePush" aria-pressed="' + (pushOn ? 'true' : 'false') + '" title="默认关闭；打开后可调四项权重；开关与权重都随本聊天 / 方案保存">' + (pushOn ? '开' : '关') + '</button>' +
+        '</div>' +
+        '<div class="story-push-note">没抽到事件时，由谁来推动剧情' + (pushOn ? ' · 合计 ' + pushTotal : '') + '</div>' +
+        (pushOn
+          ? '<div class="story-push-rows">' +
+              PUSH_KEYS.map((k) => {
+                const pw = Number(pushWeights[k]) || 0;
+                const rawPct = pushTotal > 0 ? pw / pushTotal * 100 : 0;
+                const pct = pushTotal > 0 ? (Math.abs(rawPct - Math.round(rawPct)) < 0.05 ? Math.round(rawPct) + '%' : rawPct.toFixed(1) + '%') : '—';
+                return '<label class="story-push-row"><span class="story-push-label">' + esc(PUSH_LABELS[k]) + '</span>' +
+                  '<input class="input story-push-input" type="number" min="0" max="100" step="1" value="' + esc(pushWeights[k]) + '" data-change="pushWeight" data-key="' + esc(k) + '" aria-label="' + esc(PUSH_LABELS[k]) + ' 权重" title="权重">' +
+                  '<span class="story-push-prob">' + pct + '</span>' +
+                '</label>';
+              }).join('') +
+            '</div>' +
+            '<div class="note story-push-help">开关与权重都随当前这份名单；保存方案时一起存下。打开后改动算本聊天微调。</div>'
+          : '<div class="note story-push-help">默认关闭。打开后会展开四项权重；开关与权重都随方案保存。</div>') +
+      '</section>' +
+
+      studio.quietPanel() + '<section class="block story-save-block" aria-label="保存方案">' +
+        '<div class="story-section-head"><span class="story-section-title">保存方案</span>' +
+          (scheme ? '<span class="story-save-name">' + esc(schemeName) + (scheme.builtin ? ' · 内置' : '') + '</span>' : '<span class="story-save-name">还没有命名方案</span>') +
+        '</div>' +
+        '<div class="note story-save-help">' +
+          (scheme && scheme.builtin ? '内置方案不能覆盖；可另存为自己的方案。' : '保存会覆盖同名方案，正在应用它的全局 / 角色卡 / 聊天会立即跟着变；要换哪一层用它，去下面的「方案应用」选。') +
+        '</div>' +
+        '<div class="btn-row story-save-actions">' +
+          '<button type="button" class="btn" data-act="schemeSaveAsAsk">另存为</button>' +
+          '<button type="button" class="btn" data-act="schemeSaveAsk" ' + (saveDisabled ? 'disabled title="内置方案不可覆盖，请用另存为"' : '') + '>保存</button>' +
+          '<button type="button" class="btn" data-act="schemeRestore">还原</button>' +
+          '<button type="button" class="btn ghost" data-act="schemeDeleteAsk" ' + (deleteDisabled ? 'disabled title="内置方案不可删除"' : '') + '>删除</button>' +
+        '</div>' +
+      '</section>' +
+
+      '<section class="block story-apply-block" aria-label="方案应用">' +
+        '<div class="story-section-head"><span class="story-section-title">方案应用</span>' +
+          '<span class="story-apply-priority">本聊天 &gt; 角色卡 &gt; 全局</span></div>' +
+        '<div class="note story-apply-help">这里只决定各层用哪个方案；直接改名单请回到上面的「我的故事」。改角色卡 / 全局会立即影响正在跟随它们的聊天。</div>' +
+        '<div class="apply-row">' +
+          '<label class="apply-label" for="applyGlobal">全局</label>' +
+          '<select class="input select apply-select" id="applyGlobal" data-change="globalScheme" aria-label="全局默认方案">' + globalSchemeOptions + '</select>' +
+          '<div class="apply-note">全局最后兜底：没有角色卡默认、也没有本聊天专用时用它。</div>' +
+        '</div>' +
+(card?'<div class="apply-row">'+
+          '<label class="apply-label" for="applyCard">角色卡' + (card ? ' · ' + esc(card.name) : '') + '</label>' +
+          '<select class="input select apply-select" id="applyCard" data-change="cardScheme" aria-label="角色卡默认方案">' + cardSchemeOptions + '</select>' +
+          '<div class="apply-note">比全局优先；所有没有本聊天专用的这张卡聊天都会立刻跟着它。</div>' +
+'</div>':'')+
+        '<div class="apply-row apply-row-chat">' +
+          '<div class="apply-head"><label class="apply-label" for="applyChat">聊天</label>' +
+            (canRestore ? '<button type="button" class="btn ghost sm" data-act="restoreFollow">恢复跟随</button>' : '') +
+          '</div>' +
+          '<select class="input select apply-select" id="applyChat" data-change="storyScheme" aria-label="本聊天方案">' + chatSchemeOptions + '</select>' +
+          '<div class="apply-note">最优先，默认留空；留空时跟随角色卡。改上面的名单会自动成为本聊天专用。</div>' +
+        '</div>' +
+      '</section>' +
+    '</div>';
+  }
+
+  // ───────────────────────────── 临时安排 ─────────────────────────────
+  function tempStatusText() {
+if(state.arrangementFeedback==='locked')return '已锁定';if(state.arranged)return '已安排';
+    if (state.arrangementFeedback === 'preview') return '预览';
+    if (state.arrangementFeedback === 'locked') return '已锁定';
+    if (state.arrangementFeedback === 'saved') return '已存库';
+    if (state.arrangementFeedback === 'cleared') return '已清空';
+    return '待填写';
+  }
+  function tempFeedbackNote() {
+    if(state.arrangementFeedback==='locked')return '已锁定下一轮，清空后可另行安排。';if(state.arranged)return '已注入下一轮安排；内容仍留在框里。';
+    if (state.arrangementFeedback === 'preview') return '已存入抽签槽，点注入才会安排。';
+    if (state.arrangementFeedback === 'locked') return '已锁定并填入。还可以继续编辑，再点「注入」。';
+    if (state.arrangementFeedback === 'saved') return '已存入灵感池（自定义）。';
+    if (state.arrangementFeedback === 'cleared') return '已清空抽签槽与下一轮安排。';
+    return '可以把下一轮想演的安排写在这里；框为空时点「注入」等于取消安排。';
+  }
+  function tempInlineHtml(opts) {
+    opts = opts || {};
+    const inlineMask = opts.inlineMask === true;
+    const status = tempStatusText();
+    return '<section class="temp-inline" aria-label="下一轮临时安排">' +
+      '<div class="temp-inline-head">' +
+        '<div class="temp-inline-title"><span class="temp-kicker">下一轮</span><span class="temp-name">临时安排</span>' +
+          '<span class="badge ' + (state.arranged ? 'acc' : '') + '">' + esc(status) + '</span></div>' +
+        (inlineMask
+          ? '<span class="temp-inline-tip">抽签只看，注入才生效</span>'
+          : '<button type="button" class="btn sm ghost" data-act="maskAsk">屏蔽词…</button>') +
+      '</div>' +
+      '<textarea class="input temp-inline-text" data-input="tempText" rows="4" placeholder="写下下一轮想看到的安排；留空时注入 = 取消安排" aria-label="下一轮临时安排">' + esc(state.arrangementText) + '</textarea>' +
+      '<div class="temp-inline-actions">' +
+        '<button type="button" class="btn primary" data-act="tempPreview" title="只填进框里，不自动生效">抽签</button>' +
+        '<button type="button" class="btn sec" data-act="tempInject">注入</button>' +
+        '<button type="button" class="btn" data-act="tempLock">锁定</button>' +
+        '<button type="button" class="btn ghost" data-act="tempClear">清空</button>' +
+      '</div>' +
+      '<div class="temp-inline-foot">' +
+        '<div class="note temp-inline-note">' + esc(tempFeedbackNote()) + '</div>' +
+        '<button type="button" class="btn sm ghost temp-save-btn" data-act="tempSaveInspiration" title="把框里的内容存进灵感池">存灵感</button>' +
+      '</div>' +
+    '</section>';
+  }
+
+  // 临时安排动作（由点击/输入处理共享）
+
+ function refreshSlot(){
+  const d=gmRead()?.事件调度||{},force=d.强制注入;
+  state.arranged=!!force&&!force.已用;state.arrangementFeedback=force?.锁死?'locked':force?'':d.抽签槽?'preview':'';
+  state.arrangementText=force?.t||d.抽签槽?.t||'';
+ }
+ async function perform(fn){
+  if(session.busy||session.failed)return;
+  session.busy=true;
+  try{
+    await gmRQueue;
+    if(session.closed||session.failed||gmRContext().stamp!==session.ctx.stamp)return;
+    const d=session.panel.ownerDocument;
+    if(!d.getElementById('gmplug-force'))gmUiShowTab(1);
+    const ta=d.getElementById('gmplug-force');
+    if(!ta)throw Error('临时安排框未就绪');
+    ta.value=state.arrangementText;
+    await fn();
+    if(session.closed)return;
+    if(fn===gmP1ToLib)await session.reload();
+    else apply(refreshSlot);
+  }catch(e){toast(e.message,'warn')}finally{session.busy=false}
+ }
+ const tempPreview=()=>state.paused||!studio.engine()?toast('请恢复抽签并开启引擎','warn'):perform(gmP1Roll);
+ const tempLock=()=>perform(gmP1Lock),tempInject=()=>perform(gmP1Inject),tempClear=()=>perform(gmP1Clear),tempSaveInspiration=()=>perform(gmP1ToLib);
+
+  function tempMaskSave() {
+    const el = document.querySelector('[data-input="maskText"]');
+    state.mask = el ? String(el.value || '') : String(state.mask || '');
+    apply(() => { state.modal = null; });
+    toast('屏蔽词已记录');
+  }
+
+  const LIB_TABS = [['browse', '浏览'], ['tags', '标签库'], ['ai', 'AI写']];
+  function libCriteriaActive() {
+    return !!(String(state.libSearch || '').trim() || state.libFilterCat || state.libFilterTags.length);
+  }
+  function libTerms() {
+    return String(state.libSearch || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+  }
+  function libTextMatch(text, terms) {
+    const hay = String(text || '').toLowerCase();
+    for (const t of terms) if (!hay.includes(t)) return false;
+    return true;
+  }
+  function libPoolSearchText(p) {
+    return [p.name, p.display, p.category, p.intro].join(' ');
+  }
+  function libEventSearchText(ev, p) {
+    const tagNames = Array.isArray(ev.tags) ? ev.tags : [];
+    const defs = tagDefinitionsFor(tagNames).map((t) => t.def || '').join(' ');
+    return [ev.t, ev.id, ev.note || '', tagNames.join(' '), defs, p.name, p.display, p.category, p.scale || '', p.intro || ''].join(' ');
+  }
+  function libTagSearchText(t) {
+    return [t.name, t.type, t.def].join(' ');
+  }
+  function libEventMatchesFilter(ev, p) {
+    if (state.libFilterCat && p.category !== state.libFilterCat) return false;
+    const tags = Array.isArray(ev.tags) ? ev.tags : [];
+    for (const t of state.libFilterTags) if (!tags.includes(t)) return false;
+    return true;
+  }
+  function libSearchResults() {
+    const terms = libTerms();
+    const pools = [], events = [], tags = [];
+    if (terms.length) {
+      for (const p of DATA.pools) {
+        if (libTextMatch(libPoolSearchText(p), terms)) pools.push(p);
+      }
+      for (const t of DATA.tags) {
+        if (libTextMatch(libTagSearchText(t), terms)) tags.push(t);
+      }
+    }
+    for (const p of DATA.pools) {
+      for (const ev of p.events) {
+        if (!libEventMatchesFilter(ev, p)) continue;
+        if (terms.length && !libTextMatch(libEventSearchText(ev, p), terms)) continue;
+        events.push({ pool: p, ev });
+      }
+    }
+    return { pools, events, tags };
+  }
+  function libSubnavHtml() {
+    return '<div class="lib-subnav" role="tablist" aria-label="事件库">' +
+      LIB_TABS.map(([id, label]) =>
+        '<button type="button" class="lib-subtab' + (state.libraryTab === id ? ' on' : '') +
+        '" data-act="libTab" data-tab="' + id + '" role="tab" aria-selected="' + (state.libraryTab === id) + '">' + label + '</button>'
+      ).join('') +
+    '</div>';
+  }
+  function libSubnavWithEventGuard() {
+    return state.libEventEdit ? '' : libSubnavHtml();
+  }
+  function libraryScreenHtml() {
+    if (state.libraryTab === 'ai') return libSubnavHtml() + studio.writer();
+    if (state.libraryTab === 'tags') return libSubnavHtml() + tagPageHtml();
+    if (state.libEventEdit) return eventEditorHtml();
+    return libSubnavHtml() + libBrowseHtml();
+  }
+  function libToolbarHtml() {
+    const search = String(state.libSearch || '');
+    const hasSearch = search.trim().length > 0;
+    let html = '<div class="lib-toolbar" role="search">' +
+      '<div class="searchbox"><input class="input" type="text" data-focus="lib-search" data-input="libSearch" placeholder="搜事件 / 池 / 标签定义…" aria-label="搜索事件、池、标签定义" value="' + esc(search) + '">' +
+        (hasSearch ? '<button type="button" class="search-clear" data-act="libClearSearch" aria-label="清空搜索">×</button>' : '') +
+      '</div>' +
+      '<div class="toolbar-btns btn-row">' +
+        '<button type="button" class="btn" data-act="libFilterAsk">筛选</button>' +
+        '<button type="button" class="btn" data-act="libManageAsk">管理</button>' +
+        '<button type="button" class="btn" data-act="newPoolAsk">新建池</button>' +
+      '</div>' +
+    '</div>';
+    html += libCriteriaHtml();
+    return html;
+  }
+  function libCriteriaHtml() {
+    if (!libCriteriaActive()) return '';
+    const search = String(state.libSearch || '').trim();
+    let html = '<div class="criteria"><span class="c-label">当前条件</span>';
+    if (search) html += '<span class="c-chip">搜索「' + esc(search) + '」</span>';
+    if (state.libFilterCat) html += '<span class="c-chip">大类：' + esc(state.libFilterCat) + '</span>';
+    for (const t of state.libFilterTags) html += '<span class="c-chip">标签：' + esc(t) + '</span>';
+    html += '<button type="button" class="c-clear" data-act="libClearCriteria">清除全部</button></div>';
+    return html;
+  }
+  function libTreeHtml() {
+    const criteria = libCriteriaActive();
+    let html = '<div class="lib-tree"><div class="tree-cap">大类与池</div>' +
+      '<button type="button" class="tree-root' + (!criteria && !state.libraryCat ? ' active' : '') + '" data-act="libRoot">全部池<span>' + DATA.pools.length + ' 个</span></button>' + studio.pin();
+    for (const cat of DATA.categories) {
+      const ps = poolsOfCategory(cat);
+      const eventCount = ps.reduce((n, p) => n + p.events.length, 0);
+      const catActive = !criteria && state.libraryCat === cat;
+      html += '<button type="button" class="tree-cat' + (catActive ? ' active' : '') + '" data-act="libCat" data-cat="' + esc(cat) + '" data-drop-cat="' + esc(cat) + '">' +
+        esc(cat) + '<span>' + eventCount + ' 条</span></button>';
+      html += '<div class="tree-pools">' + ps.map((p) =>
+        '<button type="button" class="tree-pool' + (!criteria && state.libraryPool === p.name ? ' active' : '') + '" data-act="libPool" data-pool="' + esc(p.name) + '">' +
+        esc(p.display) + '<span>' + p.events.length + '</span></button>'
+      ).join('') + '</div>';
+    }
+    html += '</div>';
+    return html;
+  }
+  function libBrowseHtml() {
+    return '<div class="lib-page">' + libToolbarHtml() +
+      '<div class="lib-layout">' + libTreeHtml() +
+        '<div class="lib-main">' + (libCriteriaActive() ? libResultsHtml() : libBrowseMainHtml()) + '</div>' +
+      '</div>' +
+    '</div>';
+  }
+  function libBrowseMainHtml() {
+    const poolName = state.libraryPool && poolDef(state.libraryPool) ? state.libraryPool : null;
+    if (poolName) return libPoolViewHtml(poolName);
+    const cat = state.libraryCat && DATA.categories.includes(state.libraryCat) ? state.libraryCat : null;
+    if (cat) return libCategoryViewHtml(cat);
+    return libRootViewHtml();
+  }
+  function libRootViewHtml() {
+    const total = DATA.pools.reduce((n, p) => n + p.events.length, 0);
+    let html = '<div class="lib-scope">全部池 <b>' + DATA.pools.length + '</b> 个 · <b>' + total + '</b> 条事件 · <b>' + DATA.categories.length + '</b> 个大类 <span>隐藏系统池：日程</span></div>';
+    html += studio.pin(true) + '<div class="cat-list">' + DATA.categories.map((cat) => {
+      const ps = poolsOfCategory(cat);
+      const n = ps.reduce((s, p) => s + p.events.length, 0);
+      return '<button type="button" class="cat-row" data-act="libCat" data-cat="' + esc(cat) + '">' +
+        '<span class="cat-row-label">' + esc(cat) + '</span>' +
+        '<span class="cat-row-stat">' + ps.length + ' 池 · ' + n + ' 条</span>' +
+        '<span class="chev">›</span>' +
+      '</button>';
+    }).join('') + '</div>';
+    if (!DATA.categories.length) html += '<div class="empty">还没有大类，去「管理」里新增。</div>';
+    html += '<div class="note" style="margin-top:10px">搜索默认跨池，结果会标出大类和池。拖动池子的手柄可以改大类；手机点池子旁的「⋯」可以移动。</div>';
+    return html;
+  }
+  function libCategoryViewHtml(cat) {
+    const ps = poolsOfCategory(cat);
+    const total = ps.reduce((n, p) => n + p.events.length, 0);
+    let html = libCrumbsHtml(cat, null);
+    html += '<div class="lib-poolhead">' +
+      '<div class="lib-poolhead-main"><h2 class="lib-poolhead-name">' + esc(cat) + '</h2>' +
+      '<p class="lib-poolhead-intro">' + ps.length + ' 个池 · ' + total + ' 条事件</p></div>' +
+      '<div class="lib-poolhead-actions"><button type="button" class="btn" data-act="libManageAsk">管理大类</button></div>' +
+    '</div>';
+    html += '<div class="pool-list">' + ps.map(poolRowHtml).join('') + '</div>';
+    if (!ps.length) html += '<div class="empty">这个大类下面还没有池。</div>';
+    return html;
+  }
+  function poolRowHtml(p) {
+    const intro = p.intro ? '<div class="pool-intro">' + esc(p.intro) + '</div>' : '';
+    return '<div class="pool-row">' +
+      '<div class="pool-row-main">' +
+        '<span class="pool-grip" draggable="true" data-drag-pool="' + esc(p.name) + '" title="按住拖到左侧大类" aria-hidden="true">⋮⋮</span>' +
+        '<button type="button" class="pool-open" data-act="libPool" data-pool="' + esc(p.name) + '">' +
+          '<span class="pool-name">' + esc(p.display) + '</span><span class="pool-count">' + p.events.length + ' 条</span>' +
+        '</button>' +
+        intro +
+      '</div>' +
+      '<div class="pool-actions">' +
+        '<button type="button" class="btn icon-btn pool-set-btn" data-act="poolSettingsAsk" data-pool="' + esc(p.name) + '" title="池设置" aria-label="池设置">⚙︎</button>' +
+        '<button type="button" class="btn more-btn icon-btn" data-act="poolMoreAsk" data-pool="' + esc(p.name) + '" title="更多操作" aria-label="更多操作">⋯</button>' +
+      '</div>' +
+    '</div>';
+  }
+  function libPoolViewHtml(poolName) {
+    const p = poolDef(poolName);
+    if (!p) {
+      return libCrumbsHtml(null, null) + '<div class="empty">这个池已经不在了，返回全部池看看。</div>';
+    }
+    let html = libCrumbsHtml(p.category, p.name);
+    html += '<div class="lib-poolhead">' +
+      '<div class="lib-poolhead-main"><h2 class="lib-poolhead-name">' + esc(p.display) + '</h2>' +
+      '<p class="lib-poolhead-intro">' + esc(p.intro || '（这个池还没有简介）') + '</p></div>' +
+      '<div class="lib-poolhead-actions">' +
+        '<button type="button" class="btn primary" data-act="newEventAsk" data-pool="' + esc(p.name) + '">新建事件</button>' +
+        (p.events.length ? '<button type="button" class="btn" data-act="batchToggle">' + (state.batchMode ? '完成批量' : '批量管理') + '</button>' : '') +
+        '<button type="button" class="btn icon-btn pool-set-btn" data-act="poolSettingsAsk" data-pool="' + esc(p.name) + '" title="池设置" aria-label="池设置">⚙︎</button>' +
+        '<button type="button" class="btn more-btn icon-btn" data-act="poolMoreAsk" data-pool="' + esc(p.name) + '" title="更多操作" aria-label="更多操作">⋯</button>' +
+      '</div>' +
+    '</div>';
+    html += '<div class="lib-scope">' +
+      '<b>' + p.events.length + '</b> 条事件 · 落地 <b>' + esc(p.land) + '</b> 轮 · 尺度 <b>' + esc(p.scale || '未设置') + '</b> · 写手 <b>' + (p.writer && p.writer.on ? '开' : '关') + '</b>' +
+    '</div>';
+    if (state.batchMode && p.events.length) html += batchPanelHtml(p);
+    if (p.events.length) {
+      html += '<div class="ev-list">' + p.events.map((ev) => eventRowHtml(p, ev, { showPool: false, batch: state.batchMode })).join('') + '</div>';
+    } else {
+      const dynamicNote = p.name === '超随机'
+        ? '这个池由运行时随机生成事件，事件库里没有静态条目。'
+        : p.name === '自定义'
+          ? '这个池在引擎里用于临时的自定义/灵感内容，事件库里还没有静态条目。'
+          : '这个池还没有事件。';
+      html += '<div class="empty">' + dynamicNote + '<br><button type="button" class="btn" data-act="newEventAsk" data-pool="' + esc(p.name) + '">新建第一条事件</button></div>';
+    }
+    return html;
+  }
+  function libCrumbsHtml(cat, poolName) {
+    let html = '<div class="breadcrumb">' +
+      '<button type="button" class="crumb' + (!cat ? ' current' : '') + '" data-act="libRoot">全部池</button>';
+    if (cat) {
+      html += '<span class="crumb-sep">›</span><button type="button" class="crumb' + (!poolName ? ' current' : '') + '" data-act="libCat" data-cat="' + esc(cat) + '">' + esc(cat) + '</button>';
+    }
+    if (poolName) {
+      html += '<span class="crumb-sep">›</span><span class="crumb current">' + esc(poolDisplay(poolName)) + '</span>';
+    }
+    html += '</div>';
+    return html;
+  }
+  function tagChipsHtml(tags) {
+    if (!Array.isArray(tags) || !tags.length) return '';
+    return '<span class="ev-tags">' + tags.map((t) => '<span class="ev-tag">' + esc(t) + '</span>').join('') + '</span>';
+  }
+  function eventRowHtml(p, ev, opts) {
+    opts = opts || {};
+    const tags = Array.isArray(ev.tags) ? ev.tags : [];
+    const meta = opts.showPool
+      ? '<span class="ev-meta">' + esc(p.category) + ' › ' + esc(p.display) + '</span>'
+      : '';
+    if (opts.batch) {
+      const checked = (state.batchSel || []).some((id) => String(id) === String(ev.id));
+      return '<div class="ev-row batch">' +
+        '<label class="batch-check" title="选择这条事件">' +
+          '<input type="checkbox" data-change="batchPick" data-id="' + esc(ev.id) + '"' + (checked ? ' checked' : '') + ' aria-label="选择事件">' +
+        '</label>' +
+        '<div class="ev-main ev-main-static">' +
+          meta +
+          '<span class="ev-text">' + esc(String(ev.t || '')) + '</span>' +
+          tagChipsHtml(tags) +
+        '</div>' +
+      '</div>';
+    }
+    return '<div class="ev-row">' +
+      '<button type="button" class="ev-main" data-act="libOpenEvent" data-pool="' + esc(p.name) + '" data-id="' + esc(ev.id) + '" title="点击编辑这条事件">' +
+        meta +
+        '<span class="ev-text">' + esc(String(ev.t || '')) + '</span>' +
+        tagChipsHtml(tags) +
+      '</button>' +
+      '<div class="ev-side">' +
+        '<button type="button" class="ev-del-x" data-act="deleteEventAsk" data-pool="' + esc(p.name) + '" data-id="' + esc(ev.id) + '" title="删除这条事件" aria-label="删除这条事件">×</button>' +
+      '</div>' +
+    '</div>';
+  }
+  function batchPool() {
+    return state.libraryPool ? poolDef(state.libraryPool) : null;
+  }
+  function batchSelectedEvents(p) {
+    if (!p) return [];
+    const ids = new Set((state.batchSel || []).map(String));
+    return p.events.filter((ev) => ids.has(String(ev.id)));
+  }
+  function allTagNames() {
+    const names = [];
+    const seen = {};
+    for (const t of DATA.tags) {
+      if (!seen[t.name]) { seen[t.name] = true; names.push(t.name); }
+    }
+    for (const p of DATA.pools) for (const ev of p.events) {
+      for (const name of (Array.isArray(ev.tags) ? ev.tags : [])) {
+        if (!seen[name]) { seen[name] = true; names.push(name); }
+      }
+    }
+    return names;
+  }
+  function allFlavorNames() {
+    const names = [];
+    const seen = {};
+    for (const p of DATA.pools) {
+      const fls = p.writer && Array.isArray(p.writer.flavors) ? p.writer.flavors : [];
+      for (const f of fls) {
+        if (f && f.名 && !seen[f.名]) { seen[f.名] = true; names.push(f.名); }
+      }
+    }
+    return names;
+  }
+  function poolFlavorNames(p) {
+    const set = new Set();
+    const fls = p && p.writer && Array.isArray(p.writer.flavors) ? p.writer.flavors : [];
+    for (const f of fls) if (f && f.名) set.add(f.名);
+    return set;
+  }
+  function moveEventsToPool(from, to, events) {
+    const ids = new Set(events.map((ev) => String(ev.id)));
+    const moving = from.events.filter((ev) => ids.has(String(ev.id)));
+    from.events = from.events.filter((ev) => !ids.has(String(ev.id)));
+    const allowed = poolFlavorNames(to);
+    for (const ev of moving) {
+      if (ev.sub != null && !allowed.has(String(ev.sub))) delete ev.sub;
+      to.events.push(ev);
+    }
+    return moving.length;
+  }
+  function batchPanelHtml(p) {
+    const selected = batchSelectedEvents(p);
+    const n = selected.length;
+    const dis = n ? '' : ' disabled';
+    const moveOptions = '<option value="">选择目标池…</option>' + DATA.pools
+      .filter((x) => x.name !== p.name)
+      .map((x) => '<option value="' + esc(x.name) + '">' + esc(x.category) + ' / ' + esc(x.display) + '</option>')
+      .join('');
+    const tagOptions = allTagNames().map((name) => '<option value="' + esc(name) + '">' + esc(name) + '</option>').join('');
+    const flavorOptions = '<option value="">不指定（跟随池基调）</option>' +
+      allFlavorNames().map((name) => '<option value="' + esc(name) + '">' + esc(name) + '</option>').join('');
+    return '<div class="batch-panel" aria-label="事件批量操作">' +
+      '<div class="batch-row">' +
+        '<b class="batch-count">已选 ' + n + ' 条</b>' +
+        '<button type="button" class="btn sm" data-act="batchSelectAll">全选当前列表</button>' +
+        '<button type="button" class="btn sm ghost" data-act="batchClear"' + dis + '>取消选择</button>' +
+      '</div>' +
+      '<div class="batch-row">' +
+        '<span class="batch-group"><span class="batch-field">移动</span>' +
+          '<select class="input batch-select" id="batchMoveTo" aria-label="批量移动的目标池">' + moveOptions + '</select>' +
+          '<button type="button" class="btn sm" data-act="batchMove"' + dis + '>移动到</button></span>' +
+        '<span class="batch-group"><span class="batch-field">冷却</span>' +
+          '<input class="input batch-num" id="batchCd" type="number" min="0" max="9999" step="1" placeholder="新 cd" aria-label="批量修改的冷却">' +
+          '<button type="button" class="btn sm" data-act="batchSetCd"' + dis + '>改冷却</button></span>' +
+        '<span class="batch-group">' +
+          '<button type="button" class="btn sm danger" data-act="batchDeleteAsk"' + dis + '>删除选中</button></span>' +
+      '</div>' +
+      '<div class="batch-row">' +
+        '<span class="batch-group"><span class="batch-field">标签</span>' +
+          '<select class="input batch-select" id="batchTag" aria-label="批量加删的标签">' + tagOptions + '</select>' +
+          '<button type="button" class="btn sm" data-act="batchAddTag"' + dis + '>加标签</button>' +
+          '<button type="button" class="btn sm" data-act="batchDelTag"' + dis + '>删标签</button></span>' +
+        '<span class="batch-group"><span class="batch-field">子风味</span>' +
+          '<select class="input batch-select" id="batchSub" aria-label="批量设置的子风味">' + flavorOptions + '</select>' +
+          '<button type="button" class="btn sm" data-act="batchSetSub"' + dis + '>设定</button></span>' +
+        '<span class="batch-group">' +
+          '<button type="button" class="btn sm" data-act="batchOnceOn"' + dis + '>标一次性</button>' +
+          '<button type="button" class="btn sm" data-act="batchOnceOff"' + dis + '>取消一次性</button></span>' +
+      '</div>' +
+    '</div>';
+  }
+  function libResultsHtml() {
+    const r = libSearchResults();
+    let html = '<div class="breadcrumb"><span class="crumb current">搜索结果</span></div>';
+    html += '<div class="lib-scope">找到 <b>' + r.pools.length + '</b> 个池 · <b>' + r.events.length + '</b> 条事件 · <b>' + r.tags.length + '</b> 个标签</div>';
+    if (!r.pools.length && !r.events.length && !r.tags.length) {
+      html += '<div class="result-empty">没有匹配的池、事件或标签。<br><button type="button" class="btn" data-act="libClearCriteria">清除全部条件</button></div>';
+      return html;
+    }
+    if (r.pools.length) {
+      html += '<div class="result-section"><div class="result-section-title">池<span class="count">' + r.pools.length + '</span></div>' +
+        r.pools.map((p) =>
+          '<button type="button" class="result-pool-row" data-act="libPool" data-pool="' + esc(p.name) + '">' +
+            '<span class="result-pool-name">' + esc(p.display) + '<span class="pool-count"> · ' + p.events.length + ' 条</span></span>' +
+            '<span class="result-pool-meta">' + esc(p.category) + '</span>' +
+          '</button>'
+        ).join('') + '</div>';
+    }
+    if (r.events.length) {
+      html += '<div class="result-section"><div class="result-section-title">事件<span class="count">' + r.events.length + '</span></div>' +
+        '<div class="ev-list">' + r.events.map(({ pool, ev }) => eventRowHtml(pool, ev, { showPool: true })).join('') + '</div></div>';
+    }
+    if (r.tags.length) {
+      html += '<div class="result-section"><div class="result-section-title">标签<span class="count">' + r.tags.length + '</span></div>' +
+        r.tags.map((t) =>
+          '<div class="tag-result"><div class="tag-result-head"><span class="tag-result-name">' + esc(t.name) + '</span>' +
+            '<span class="tag-kind">' + esc(t.type) + '</span>' +
+            '<button type="button" class="link-btn" data-act="openTagFromResult" data-tag="' + esc(t.name) + '">查看标签库</button></div>' +
+            '<div class="tag-result-def">' + esc(t.def || '（没有定义）') + '</div></div>'
+        ).join('') + '</div>';
+    }
+    return html;
+  }
+  function tagGroups(tags) {
+    const order = ['事件', '尺度', '推进方', '元素', '方向', '尾部', '其他'];
+    const map = {};
+    for (const t of tags) {
+      const type = t.type || '其他';
+      if (!map[type]) map[type] = [];
+      map[type].push(t);
+    }
+    const keys = order.filter((k) => map[k]).concat(Object.keys(map).filter((k) => !order.includes(k)));
+    return keys.map((k) => [k, map[k]]);
+  }
+  function tagPageHtml() {
+    const terms = String(state.tagSearch || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const visible = DATA.tags.filter((t) => !terms.length || libTextMatch(libTagSearchText(t), terms));
+    let html = '<div class="lib-page tag-page">' +
+      '<div class="tag-search-row"><div class="searchbox">' +
+        '<input class="input" type="text" data-focus="tag-search" data-input="tagSearch" placeholder="搜标签名或定义…" aria-label="搜索标签名或定义" value="' + esc(state.tagSearch) + '">' +
+        (state.tagSearch.trim() ? '<button type="button" class="search-clear" data-act="tagClearSearch" aria-label="清空标签搜索">×</button>' : '') +
+      '</div></div>' +
+      '<div class="lib-scope">标签 <b>' + DATA.tags.length + '</b> 个 · 当前显示 <b>' + visible.length + '</b> 个' +
+        (terms.length ? ' · 搜索「' + esc(state.tagSearch.trim()) + '」' : '') +
+      '</div>';
+    html += studio.tagTools();
+    if (!visible.length) {
+      html += '<div class="empty">没有匹配的标签。<br><button type="button" class="btn" data-act="tagClearSearch">清空搜索</button></div>';
+      return html + '</div>';
+    }
+    html += tagGroups(visible).map(([type, tags]) =>
+      '<div class="tag-group"><div class="tag-group-head"><div class="tag-group-title">' + esc(type) + '</div><span class="tag-group-note">' + tags.length + ' 个</span></div>' +
+      '<div class="tag-list">' + tags.map((t) =>
+        studio.tag(t)
+      ).join('') + '</div></div>'
+    ).join('');
+    return html + '</div>';
+  }
+  function eventEditorHtml() {
+    const edit = state.libEventEdit;
+    if (!edit) return '';
+    const p = poolDef(edit.pool);
+    const ev = edit.id ? eventFound(edit.pool, edit.id) : null;
+    if (!p || (edit.id && !ev)) {
+      return '<div class="event-editor"><div class="subhead"><button type="button" class="btn ghost backbtn" data-act="eventBack">← 返回列表</button><span class="subhead-title">事件库</span></div>' +
+        '<div class="empty">事件或所在池已经不在了。</div></div>';
+    }
+    if (!state.libEventDraft || state.libEventDraft.pool !== edit.pool || String(state.libEventDraft.id || '') !== String(edit.id || '')) {
+      state.libEventDraft = {
+        pool: edit.pool,
+        id: edit.id || null,
+        isNew: !edit.id,
+        t: ev ? String(ev.t || '') : '',
+        cd: ev && ev.cd != null ? Number(ev.cd) : 60,
+        sub: ev?.sub || '', tags: ev && Array.isArray(ev.tags) ? ev.tags.slice() : []
+      };
+    }
+    const d = state.libEventDraft;
+    const known = DATA.tags.slice();
+    const extras = (d.tags || []).filter((name) => !known.some((t) => t.name === name)).map((name) => ({ name, type: '其他', def: '' }));
+    const tagOptions = known.concat(extras);
+    const tagBuckets = { push: [], scale: [], special: [], other: [] };
+    for (const t of tagOptions) tagBuckets[eventTagSectionFor(t.name)].push(t);
+    const tagSectionHtml = [
+      ['push', '推进方', '单选'],
+      ['scale', '尺度', '单选'],
+      ['special', '特殊指定', '可多选'],
+      ['other', '其他', '可多选']
+    ].map(([key, label, mode]) => {
+      if (!tagBuckets[key].length) return '';
+      return '<div class="tag-section"><div class="tag-section-title">' + esc(label) + '<span>' + esc(mode) + '</span></div>' +
+        '<div class="tag-pills">' + tagBuckets[key].map((t) => {
+          const on = (d.tags || []).includes(t.name);
+          return '<button type="button" class="tag-pill' + (on ? ' on' : '') + '" data-act="evTagPick" data-tag="' + esc(t.name) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(t.name) + '</button>';
+        }).join('') + '</div></div>';
+    }).join('');
+    return '<div class="event-editor">' +
+      '<div class="subhead"><button type="button" class="btn ghost backbtn" data-act="eventBack">← 返回列表</button><span class="subhead-title">' + (edit.id ? '编辑事件' : '新建事件') + '</span></div>' +
+      '<div class="evpage-meta">' +
+        '<span class="evpage-meta-info">所在池：<b>' + esc(p.display) + '</b>' + (edit.id ? ' · ID：' + esc(edit.id) : '') + '</span>' +
+        '<label class="evpage-cd" for="evCd">冷却 <input id="evCd" class="input evpage-cd-input" type="number" min="0" max="9999" step="1" data-input="evCd" aria-label="冷却轮数" value="' + esc(d.cd) + '"> 轮</label>' +
+      '</div>' +
+      '<div class="field"><label for="evText">事件正文</label>' +
+        '<textarea id="evText" class="input evpage-body" data-input="evText" rows="8" aria-label="事件正文">' + esc(d.t) + '</textarea>' +
+        '<span class="hint">只编辑事件库内容；保存后返回原来的列表位置。</span>' +
+      '</div>' +
+      studio.subChoice(p,d) + '<div class="field evpage-tags"><label>标签</label>' + tagSectionHtml + '</div>' +
+      '<div class="evpage-foot">' +
+        '<button type="button" class="btn ghost" data-act="eventBack">取消</button>' +
+        (edit.id ? '<button type="button" class="btn danger" data-act="deleteEventAsk" data-pool="' + esc(edit.pool) + '" data-id="' + esc(edit.id) + '">删除这条</button>' : '') +
+        '<button type="button" class="btn primary" data-act="eventSave">保存</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  // ───────────────────────────── 弹窗 ─────────────────────────────
+  function openModal(type, extra) {
+    apply(() => { state.modal = Object.assign({ type }, extra || {}); });
+  }
+  function closeModal() {
+    apply(() => { state.modal = null; });
+  }
+  function dialogHtml(title, body, actions, opts) {
+    opts = opts || {};
+    return '<div class="dialog' + (opts.wide ? ' wide' : '') + (opts.narrow ? ' narrow' : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(title) + '">' +
+      '<div class="dialog-head"><div class="dialog-title">' + esc(title) + '</div><button type="button" class="dialog-close" data-act="closeModal" aria-label="关闭弹窗">×</button></div>' +
+      '<div class="dialog-body">' + body + '</div>' +
+      (actions ? '<div class="dialog-actions">' + actions + '</div>' : '') +
+    '</div>';
+  }
+  function actionsHtml(arr) {
+    return arr.map((a) => '<button type="button" class="btn ' + (a.cls || '') + '" data-act="' + a.act + '"' + (a.id ? ' id="' + a.id + '"' : '') + (a.disabled ? ' disabled' : '') + '>' + esc(a.label) + '</button>').join('');
+  }
+  function modalHtml() {
+    const m = state.modal;
+    if (!m) return '';
+    if(m.type==='studio') return studio.modal();
+    if (m.type === 'title') {
+      return dialogHtml('当前标题', '<div class="fullname">' + esc(titleInfo().name || '（无可用名称）') + '</div>' +
+        '<div class="note" style="margin-top:8px">面板固定在顶部；这里的名字只读，来自当前角色卡。</div>',
+        actionsHtml([{ label: '关闭', cls: 'primary', act: 'closeModal' }]), { narrow: true });
+    }
+    if (m.type === 'round') {
+      const ref = roundEventRef();
+      const ev = ref ? eventFound(ref.pool, ref.id) : null;
+      let body = '<p class="dialog-message"><b>' + esc(roundStatusText()) + '</b>' + (state.paused ? '（抽签已暂停）' : '') + '</p>';
+      if (ev) {
+        body += '<div class="block" style="margin:10px 0 0;background:var(--card)"><div class="block-title">本轮事件</div>' +
+          '<div class="note" style="margin-top:3px">来源池：' + esc(poolDisplay(ref.pool)) + '</div>' +
+          '<div class="tag-def" style="margin-top:8px">' + esc(String(ev.t || '')) + '</div></div>';
+      } else {
+        body += '<div class="notice">本轮没有外部事件。可以继续聊，或去「临时安排下一轮」安排下一条。</div>';
+      }
+      if (state.arranged) body += '<div class="notice acc" style="margin-top:10px">下一轮已注入；内容保留在临时安排的框里。</div>';
+      if (state.paused) body += '<div class="notice warn" style="margin-top:10px">暂停只停新抽签：已抽到事件的占用 / 冷却仍按轮数递减；注入和锁定不受影响。</div>';
+      return dialogHtml('本轮', body, actionsHtml([{ label: '关闭', act: 'closeModal' }]));
+    }
+    if (m.type === 'schemeSaveAs') {
+      return dialogHtml('另存为方案',
+        '<p class="dialog-message">把当前参与池名单、池权重、空轮推进开关与权重另存成一份新方案，并切到这份方案。只保存这些方案内容，不带写作设置。</p>' +
+        '<div class="field"><label for="schemeSaveName">新方案名</label><input class="input" id="schemeSaveName" placeholder="例如：慢热悬疑·副本" value=""></div>' +
+        '<div class="note" style="margin-top:7px">内置名不可用；已有同名方案不会覆盖。</div>',
+        actionsHtml([{ label: '取消', act: 'closeModal' }, { label: '另存并切换', cls: 'primary', act: 'schemeSaveAsDo' }]));
+    }
+    if (m.type === 'saveScheme') {
+      const name = m.scheme;
+      const cardsList = cardsUsingScheme(name);
+      const isGlobalDefault = globalScheme === name;
+      const holders = [];
+      if (cardsList.length) holders.push('正被这些卡当作角色卡默认：' + cardsList.map((id) => esc(cards[id].name)).join('、'));
+      if (isGlobalDefault) holders.push('当前是全局默认');
+      const impact = holders.length
+        ? '<div class="impact">方案「' + esc(name) + '」' + holders.join('；') + '。保存后，正在应用这份方案的聊天会立即使用新内容。</div>'
+        : '<div class="impact acc">本卡和全局默认均未指向它；只影响把它设为本聊天方案的那些聊天。</div>';
+      return dialogHtml('保存方案「' + name + '」',
+        '<p class="dialog-message">用当前聊天生效的名单、权重、空轮推进开关与权重覆盖方案「' + esc(name) + '」。</p>' + impact +
+        '<div class="note" style="margin-top:8px">当前聊天的改动会一并进入方案；保存后，所有正在应用这份方案的聊天都会立即跟着变。</div>',
+        actionsHtml([{ label: '取消', act: 'closeModal' }, { label: '确认保存', cls: 'primary', act: 'saveSchemeDo' }]));
+    }
+    if (m.type === 'cardDefault') {
+      const chat = currentChat();
+      const card = currentCard();
+      const schemeName = m.scheme;
+      const s = schemeName ? schemes[schemeName] : null;
+      const oldName = card && card.defaultScheme ? card.defaultScheme : '';
+      const oldS = oldName ? schemes[oldName] : null;
+      const diff = schemeDiff(oldS ? oldS.pools : {}, s ? s.pools : {});
+      const stats = s ? schemeStats(schemeName) : { pools: 0, total: 0 };
+      const lines = [];
+      if (!oldName) lines.push('原本卡没有默认方案。');
+      else if (oldName === schemeName) lines.push('原本卡默认已经是「' + oldName + '」。');
+      else {
+        lines.push('原默认是「' + oldName + '」。');
+        if (diff.added.length) lines.push('新增池：' + diff.added.map((x) => poolDisplay(x)).join('、'));
+        if (diff.removed.length) lines.push('移出池：' + diff.removed.map((x) => poolDisplay(x)).join('、'));
+        if (diff.changed.length) lines.push('权重变化：' + diff.changed.map((x) => poolDisplay(x)).join('、'));
+        if (!diff.added.length && !diff.removed.length && !diff.changed.length) lines.push('名单与权重没有变化。');
+      }
+      if (chat.custom && s && !sameWeights(chat.custom.pools, s.pools)) {
+        lines.push('当前聊天有临时权重，和方案「' + schemeName + '」不同；本操作只绑定方案，不会带上这些临时权重。');
+      }
+      const currentHasCustom = !!chat.custom;
+      return dialogHtml('设为本卡默认',
+        '<p class="dialog-message">把方案「' + esc(schemeName) + '」设为卡「' + esc(card ? card.name : '') + '」的默认。参与池 ' + stats.pools + ' 个，权重合计 ' + stats.total + '；会带上参与池名单、池权重与空轮推进权重，不带写作设置、概率、余韵、API。后续新聊天会跟随。</p>' +
+        '<ul class="diff-list">' + lines.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' +
+        '<div class="impact">角色卡默认是实时指针：所有没有本聊天专用的这张卡聊天都会立即跟随新默认；已有本聊天专用不受影响，可在「方案应用 → 聊天」里恢复跟随。</div>',
+        actionsHtml([{ label: '取消', act: 'closeModal' }, { label: '设为默认', cls: 'primary', act: 'cardDefaultDo' }]));
+    }
+    if (m.type === 'unbindCard') {
+      const card = currentCard();
+      if (!card) return '';
+      return dialogHtml('解除本卡绑定？',
+        '<p class="dialog-message">卡「' + esc(card.name) + '」当前默认方案是「' + esc(card.defaultScheme || '—') + '」。</p>' +
+        '<div class="impact">解除后，所有没有本聊天专用、正在跟随这张卡的聊天会改用全局当前方案「' + esc(globalScheme) + '」；已有本聊天专用不受影响。</div>',
+        actionsHtml([{ label: '取消', act: 'closeModal' }, { label: '解除绑定', cls: 'danger', act: 'unbindCardDo' }]));
+    }
+    if (m.type === 'deleteScheme') {
+      const name = m.scheme;
+      const s = schemes[name];
+      if (!s) return '';
+      if (s.builtin) {
+        return dialogHtml('删除方案', '<p class="dialog-message">「' + esc(name) + '」是内置方案，删不掉。</p>', actionsHtml([{ label: '关闭', cls: 'primary', act: 'closeModal' }]));
+      }
+      const cardsList = cardsUsingScheme(name);
+      const impacts = [];
+      if (cardsList.length) impacts.push('正被这些卡当作角色卡默认：' + cardsList.map((id) => cards[id].name).join('、') + '。删除后这些卡会解除默认，没有本聊天专用的聊天会改用全局默认。');
+      if (globalScheme === name) impacts.push('当前也是全局默认；删除后全局默认会回到「恋爱向」，落到全局兜底的聊天会改用恋爱向。');
+      impacts.push('已微调的聊天保留独立副本。其他引用此方案的聊天和角色卡将回到默认方案。');
+      return dialogHtml('删除方案「' + name + '」？',
+        '<p class="dialog-message">' + impacts.join('\n') + '</p>',
+        actionsHtml([{ label: '取消', act: 'closeModal' }, { label: '删除方案', cls: 'danger', act: 'schemeDeleteDo' }]));
+    }
+    if (m.type === 'addPool') {
+      const eff = getEffective(state.scene);
+      const query = String(m.query || '').trim().toLowerCase();
+      const candidates = DATA.pools.filter((p) => eff.pools[p.name] == null &&
+        (!query || (p.name + ' ' + p.display + ' ' + p.category).toLowerCase().includes(query)));
+      return dialogHtml('添加池到我的故事',
+        '<div class="note">搜索“池名 / 大类”，或直接从待添加列表里加。加入后会出现在本聊天；跟随本卡时加入变成「本聊天」副本。</div>' +
+        '<div class="field"><input class="input" data-focus="addpool-search" data-input="addPoolSearch" placeholder="搜池名或大类…" value="' + esc(m.query || '') + '"></div>' +
+        '<div class="modal-pool-list">' +
+          (candidates.length ? candidates.map((p) =>
+            '<div class="modal-pool-row"><div class="modal-pool-name">' + esc(p.display) + '<span class="modal-pool-cat">' + esc(p.category) + '</span></div>' +
+            '<button type="button" class="btn sm" data-act="addPoolFromModal" data-pool="' + esc(p.name) + '">加入</button></div>').join('') :
+            '<div class="modal-empty">没有可加入的池。</div>') +
+        '</div>',
+        actionsHtml([{ label: '完成', cls: 'primary', act: 'closeModal' }]));
+    }
+    if (m.type === 'filter') {
+      const groups = tagGroups(DATA.tags);
+      const catRadios = '<div class="radio-list">' +
+        '<label class="radio-row"><input type="radio" name="libFilterCat" value=""' + (!state.libFilterCat ? ' checked' : '') + '> 不限</label>' +
+        DATA.categories.map((c) =>
+          '<label class="radio-row"><input type="radio" name="libFilterCat" value="' + esc(c) + '"' + (state.libFilterCat === c ? ' checked' : '') + '> ' + esc(c) + '</label>'
+        ).join('') + '</div>';
+      const tagBoxes = groups.map(([type, tags]) =>
+        '<div class="tag-section-sub">' + esc(type) + '</div>' + tags.map((t) =>
+          '<label class="checkbox-row"><input type="checkbox" name="libFilterTag" value="' + esc(t.name) + '"' + (state.libFilterTags.includes(t.name) ? ' checked' : '') + '> ' + esc(t.name) + '</label>'
+        ).join('')
+      ).join('');
+      return dialogHtml('筛选事件',
+        '<div class="field"><label>大类</label>' + catRadios + '</div>' +
+        '<div class="field"><label>标签</label><div class="checkbox-list">' + tagBoxes + '</div>' +
+        '<span class="hint">同时选中多个标签时，只显示同时带这些标签的事件；可单独选一个。</span></div>',
+        actionsHtml([{ label: '清除筛选', act: 'libFilterClearDo' }, { label: '应用', cls: 'primary', act: 'libFilterApply' }]));
+    }
+    if (m.type === 'newPool') {
+      const defaultCat = state.libraryCat && DATA.categories.includes(state.libraryCat)
+        ? state.libraryCat : (DATA.categories[0] || '');
+      return dialogHtml('新建事件池',
+        '<p class="dialog-message">新池会出现在选中的大类下，初始没有事件；不会自动加入当前聊天或方案。</p>' +
+        '<div class="form-grid">' +
+          '<div class="field"><label for="newPoolName">池名</label><input class="input" id="newPoolName" placeholder="例如：雨夜偶遇"></div>' +
+          '<div class="field"><label for="newPoolCategory">大类</label><select class="input" id="newPoolCategory">' +
+            DATA.categories.map((c) => '<option value="' + esc(c) + '"' + (defaultCat === c ? ' selected' : '') + '>' + esc(c) + '</option>').join('') +
+          '</select></div>' +
+        '</div>' +
+        '<div class="field"><label for="newPoolIntro">简介（可稍后补）</label><textarea class="input" id="newPoolIntro" rows="2"></textarea></div>',
+        actionsHtml([{ label: '取消', act: 'closeModal' }, { label: '新建', cls: 'primary', act: 'newPoolDo' }]));
+    }
+    if (m.type === 'poolMore') {
+      const p = poolDef(m.pool);
+      if (!p) return '';
+      return dialogHtml('池「' + p.display + '」',
+        '<div class="note">对池做管理操作。移动、改名和删除都会立刻影响事件库与本聊天的名单引用。</div>' +
+        '<div class="mini-actions" style="flex-direction:column">' +
+          '<button type="button" class="btn" data-act="poolMoveAsk" data-pool="' + esc(p.name) + '">移动到大类…</button>' +
+          '<button type="button" class="btn" data-act="poolRenameAsk" data-pool="' + esc(p.name) + '">重命名池…</button>' +
+          '<button type="button" class="btn danger" data-act="poolDeleteAsk" data-pool="' + esc(p.name) + '">删除池…</button>' +
+        '</div>',
+        actionsHtml([{ label: '关闭', act: 'closeModal' }]), { narrow: true });
+    }
+    if (m.type === 'renamePool') {
+      const p = poolDef(m.pool);
+      if (!p) return '';
+      return dialogHtml('重命名池「' + p.display + '」',
+        '<p class="dialog-message">改池名会同步方案、本聊天权重、我的故事和 AI 写事件里对它的引用；事件标签不会改。</p>' +
+        '<div class="field"><label for="renamePoolName">新池名</label><input class="input" id="renamePoolName" value="' + esc(p.name) + '"></div>',
+        actionsHtml([{ label: '取消', act: 'closeModal' }, { label: '重命名', cls: 'primary', act: 'poolRenameDo' }]));
+    }
+    if (m.type === 'deletePool') {
+      const p = poolDef(m.pool);
+      if (!p) return '';
+      const schemesUsing = Object.values(schemes).filter((s) => s.pools && s.pools[p.name] != null).length;
+      const chatsUsing = Object.values(chats).filter((ch) => ch.custom && ch.custom.pools && ch.custom.pools[p.name] != null).length;
+      return dialogHtml('删除池「' + p.display + '」？',
+        '<div class="dialog-message">这个池以及池内 ' + p.events.length + ' 条事件会一起删除。</div>' +
+        '<div class="impact danger">还会从 ' + schemesUsing + ' 个方案与 ' + chatsUsing + ' 条聊天的名单里移除这个池。删除不可恢复。</div>',
+        actionsHtml([{ label: '取消', act: 'closeModal' }, { label: '删除池', cls: 'danger', act: 'poolDeleteDo' }]));
+    }
+    if (m.type === 'poolSettings') {
+      const p = poolDef(m.pool);
+      if (!p) return '';
+      const chat = currentChat();
+      const eff = getEffective(state.scene);
+      const inStory = eff.pools[p.name] != null;
+      const storyWeight = inStory ? Number(eff.pools[p.name]) : defaultWeight(p.name);
+      const scales = DATA.tags.filter((t) => t.type === '尺度');
+      const flavors = p.writer && Array.isArray(p.writer.flavors) ? p.writer.flavors : [];
+      const catOptions = DATA.categories.map((c) => '<option value="' + esc(c) + '"' + (p.category === c ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
+      const scaleOptions = '<option value="">— 不指定 —</option>' + scales.map((t) =>
+        '<option value="' + esc(t.name) + '"' + (p.scale === t.name ? ' selected' : '') + '>' + esc(t.name) + '</option>'
+      ).join('');
+      return dialogHtml('池设置 · ' + p.display,
+        '<div class="pool-settings-summary"><span class="badge">事件 ' + p.events.length + '</span><span class="badge">写手 ' + (p.writer && p.writer.on ? '开' : '关') + '</span><span>当前聊天：' + esc(chat.label || '') + '</span></div>' +
+        '<div class="field"><label for="poolIntro">简介</label><textarea class="input" id="poolIntro" rows="2">' + esc(p.intro || '') + '</textarea></div>' +
+        '<div class="form-grid">' +
+          '<div class="field"><label for="poolCategory">大类</label><select class="input" id="poolCategory">' + catOptions + '</select></div>' +
+          '<div class="field"><label for="poolScale">池默认尺度</label><select class="input" id="poolScale">' + scaleOptions + '</select></div>' +
+        '</div>' +
+        '<div class="form-grid">' +
+          '<div class="field"><label for="poolLand">落地轮数</label><input class="input" id="poolLand" type="number" min="0" max="20" value="' + esc(p.land) + '"></div>' +
+          '<div class="field"><label for="poolQuiet">余韵轮数 · 0 不停抽</label><input class="input" id="poolQuiet" type="number" min="0" max="10" placeholder="留空跟随全局" value="' + esc(p.quiet ?? '') + '"></div>' +
+        '</div>' +
+        '<div class="field"><label>AI 写手</label>' +
+          '<label class="checkbox-row"><input type="checkbox" id="poolWriterOn"' + (p.writer && p.writer.on ? ' checked' : '') + '> 让写手写这个池</label>' +
+          '<textarea class="input" id="poolWriterTopic" rows="3" placeholder="写这个池时给写手的命题…">' + esc(p.writer && p.writer.topic ? p.writer.topic : '') + '</textarea>' +
+        '</div>' +
+        studio.poolFields(p) +
+        '<div class="field"><label>本聊天的名单</label>' +
+          '<div class="form-grid">' +
+            '<label class="checkbox-row"><input type="checkbox" id="poolInStory"' + (inStory ? ' checked' : '') + '> 加入当前聊天</label>' +
+            '<div><label for="poolStoryWeight">权重</label><input class="input" id="poolStoryWeight" type="number" min="0" max="60" value="' + esc(storyWeight) + '"></div>' +
+          '</div>' +
+          '<span class="hint">这里直接改当前聊天，不写回本卡默认或方案；跟卡/方案统一去「我的故事」。</span>' +
+        '</div>',
+        actionsHtml([{ label: '取消', act: 'closeModal' }, { label: '保存', cls: 'primary', act: 'poolSettingsDo' }]), { wide: true });
+    }
+    if (m.type === 'mask') {
+      return dialogHtml('屏蔽词',
+        '<p class="dialog-message">所有抽签都会跳过正文含这些词的事件。用逗号、顿号或换行分隔。</p>' +
+        '<textarea class="input" data-input="maskText" rows="4" placeholder="例：下雨、停电">' + esc(state.mask || '') + '</textarea>',
+        actionsHtml([{ label: '取消', act: 'closeModal' }, { label: '保存', cls: 'primary', act: 'maskSave' }]));
+    }
+    if (m.type === 'deleteCategory') {
+      const cat = m.category;
+      const pools = poolsOfCategory(cat);
+      const events = pools.reduce((n, p) => n + p.events.length, 0);
+      return dialogHtml('删除故事大类「' + cat + '」？',
+        '<div class="dialog-message">这个大类下面的池和事件也会被删除。</div>' +
+        '<div class="impact danger">将删除 ' + pools.length + ' 个池、' + events + ' 条事件，并清理引用它们的故事方案 / 权重 / 池设置。此操作不可恢复。</div>',
+        actionsHtml([{ label: '取消', act: 'closeModal' }, { label: '删除大类', cls: 'danger', act: 'deleteCategoryDo' }]));
+    }
+    if (m.type === 'movePool') {
+      const pool = m.pool;
+      const p = poolDef(pool);
+      return dialogHtml('移动池「' + poolDisplay(pool) + '」',
+        '<p class="dialog-message">当前大类：' + esc(p ? p.category : '') + '。选择新的大类（列表沿用当前大类）。</p>' +
+        '<div class="radio-list">' + DATA.categories.map((c) =>
+          '<label class="radio-row"><input type="radio" name="moveCat" value="' + esc(c) + '"' + (p && p.category === c ? ' checked' : '') + '> ' + esc(c) + '</label>').join('') +
+        '</div>',
+        actionsHtml([{ label: '取消', act: 'closeModal' }, { label: '移动', cls: 'primary', act: 'movePoolDo' }]));
+    }
+    if (m.type === 'manage') {
+      const body =
+        '<div class="manage-section manage-data"><div class="manage-title">导入 / 导出</div>' +
+          '<div class="manage-btn-row">' +
+            '<button type="button" class="btn primary" data-act="evExportAsk">导出事件包…</button>' +
+            '<button type="button" class="btn sec" data-act="evImportAsk">导入事件包…</button>' +
+          '</div>' +
+          '<div class="note" style="margin-top:6px">导出当前事件库、标签与池设置；导入可选合并，或以文件为准。导入不会自动改写你的「我的故事」。</div>' +
+        '</div>' +
+        '<div class="note">大类用来分组池子；删除大类只会删掉它下面的事件池与事件。</div>' +
+        '<div class="manage-section"><div class="manage-title">新增故事大类</div>' +
+          '<div style="display:flex;gap:6px"><input class="input" id="newCategoryName" placeholder="新大类名称" aria-label="新大类名称">' +
+          '<button type="button" class="btn" data-act="newCategoryDo">新增</button></div></div>' +
+        '<div class="manage-section"><div class="manage-title">现有大类</div>' +
+          DATA.categories.map((c) => {
+            const ps = poolsOfCategory(c);
+            return '<div class="manage-row"><div class="manage-row-main"><div class="manage-row-name">' + esc(c) + '</div>' +
+              '<div class="manage-row-stat">' + ps.length + ' 池 · ' + ps.reduce((n, p) => n + p.events.length, 0) + ' 条</div></div>' +
+              '<button type="button" class="btn danger sm" data-act="deleteCategoryAsk" data-cat="' + esc(c) + '">删除</button></div>';
+          }).join('') +
+        '</div>' +
+        '<details class="defaults-details manage-advanced">' +
+          '<summary><span>高级重置</span><span class="sum-note">清空事件库 · 恢复官方 · 恢复出厂</span></summary>' +
+          '<div class="defaults-body">' +
+            '<div class="note">更新对比只处理「官方内容怎么采纳」，不替代这里：本地删错了、想白板重来、想彻底清空自定义时仍要用。</div>' +
+            '<div class="manage-btn-row" style="margin-top:9px">' +
+              '<button type="button" class="btn danger sm" data-act="resetAsk" data-kind="clear">清空事件库…</button>' +
+              '<button type="button" class="btn sm" data-act="resetAsk" data-kind="official">恢复官方内容…</button>' +
+              '<button type="button" class="btn danger sm" data-act="resetAsk" data-kind="factory">恢复出厂设置…</button>' +
+            '</div>' +
+          '</div>' +
+        '</details>' +
+        '<div class="footnote">现版事件库会隐藏系统池「日程」（出厂包 33 个池键中的 1 个）；浏览页显示 ' + DATA.pools.length + ' 池。</div>';
+      return dialogHtml('事件库管理', body, actionsHtml([{ label: '完成', cls: 'primary', act: 'closeModal' }]), { wide: true });
+    }
+    if (m.type === 'resetConfirm') {
+      const meta = {
+        clear: {
+          title: '清空事件库？',
+          desc: '清空后事件库会变成空的；大类、标签库、池子设置与「我的故事」不会跟着清空（之后导入事件包也不会自动把名单加回来）。',
+          action: '清空事件库'
+        },
+        official: {
+          title: '恢复官方内容？',
+          desc: '事件库、标签库、大类与池子设置会换回官方出厂内容；「我的故事」与权重保持不动。',
+          action: '恢复官方'
+        },
+        factory: {
+          title: '恢复出厂设置？',
+          desc: '清空所有自定义，回到刚装好脚本的状态。API 配置与界面位置不动，本聊天进度也不动。',
+          action: '恢复出厂'
+        }
+      };
+      const x = meta[m.kind] || meta.clear;
+      const body = '<p class="dialog-message">' + x.desc + '</p>' +
+        '<div class="impact danger">这是不可撤销的操作。请核对操作范围。</div>' +
+        '<div class="note">更新对比只处理「官方内容怎么采纳」，不替代本地清空、恢复或重置。</div>';
+      return dialogHtml(x.title, body,
+        actionsHtml([{ label: '取消', act: 'closeModal' }, { label: '确认' + x.action, cls: 'danger-solid', act: 'resetAck' }]));
+    }
+    if (m.type === 'batchDelete') {
+      const count = Number(m.count) || 0;
+      return dialogHtml('删除选中的 ' + count + ' 条事件？',
+        '<div class="dialog-message">这些事件会从当前池里删除。</div>' +
+        '<div class="impact danger">只删除事件库里的条目；方案和聊天里的权重不受影响。删除不可恢复。</div>',
+        actionsHtml([{ label: '取消', act: 'closeModal' }, { label: '删除 ' + count + ' 条', cls: 'danger', act: 'batchDeleteDo' }]));
+    }
+    if (m.type === 'deleteEvent') {
+      const p = m.pool, id = m.id;
+      const ev = eventFound(p, id);
+      if (!ev) return '';
+      return dialogHtml('删除这条事件？',
+        '<div class="dialog-message">' + esc(String(ev.t || '').slice(0, 180)) + (String(ev.t || '').length > 180 ? '…' : '') + '</div>' +
+        '<div class="impact danger">删除后，它会从事件库消失；当前聊天/故事方案里的权重不受影响。</div>',
+        actionsHtml([{ label: '取消', act: 'closeModal' }, { label: '删除事件', cls: 'danger', act: 'deleteEventDo' }]));
+    }
+    return dialogHtml('提示', '<p class="dialog-message">这个弹窗还没接通。</p>', actionsHtml([{ label: '关闭', act: 'closeModal' }]));
+  }
+
+  // ───────────────────────────── 页面动作（跑团） ─────────────────────────────
+
+  function setProbValue(value, direct) {
+    const n = clamp(value, 0, 100);
+    currentChat().prob = n;
+    if (direct) {
+      for (const el of $$('[data-prob-label]')) el.textContent = n + '%';
+      const slider = document.querySelector('[data-input="prob"]');
+      if (slider) slider.value = String(n);
+      if (slider) slider.style.setProperty('--p', n + '%');
+    } else {
+      apply(() => {});
+    }
+  }
+  function setTheme(theme) {
+    if (!['night', 'ocean', 'mono', 'ivory', 'rice', 'mist'].includes(theme)) return;
+    state.theme=theme;
+    const frame=$('#frame');
+    if(frame)frame.dataset.theme=theme;
+    for(const el of document.querySelectorAll('[data-color]'))el.setAttribute('aria-pressed',String(el.dataset.color===theme));
+
+  }
+
+  function goTab(tab) {
+    if (!TABS.some(([id]) => id === tab)) return;
+    apply(() => {
+      studio.leave(); state.tab = tab;
+      if (tab === 'run') state.runView = 'home';
+      if (tab !== 'library') { state.batchMode = false; state.batchSel = []; }
+    });
+  }
+  function quickStart(schemeName) {
+    if (!schemes[schemeName]) return;
+    const chat = currentChat();
+    const appliedToCurrent = !chat.custom;
+    apply(() => {
+      globalScheme = schemeName;
+      if (appliedToCurrent) applySchemeToChat(chat.id, schemeName);
+      state.firstUse = false;
+
+      state.modal = null;
+    });
+    toast(appliedToCurrent ? '已把「' + schemeName + '」设为全局默认，并套用当前聊天' : '已把「' + schemeName + '」设为全局默认，当前聊天保留自己的方案', 'ok');
+  }
+
+  // ───────────────────────────── 事件委派 ─────────────────────────────
+  function handleClick(e) {
+    // 点遮罩空白处关闭弹窗（点弹窗内容不关）
+    if (e.target && (e.target.classList.contains('overlay') || e.target.id === 'overlayRoot')) {
+closeModal();
+      return;
+    }
+    const actEl = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!actEl) return;
+    const act = actEl.dataset.act;
+    const ds = actEl.dataset;
+    if (act === "studio") return studio.action(ds.x);
+
+
+if(act==='closePanel'){session.sync();gmUiClose();return}
+
+    if (act === 'goTab') { goTab(ds.tab); return; }
+    if (act === 'closeModal') { closeModal(); return; }
+
+    if (act === 'gotoHome') { apply(() => { state.runView = 'home'; }); return; }
+    if (act === 'fullTitle') { openModal('title'); return; }
+    if (act === 'togglePause') {
+      if (state.firstUse) return;
+      apply(() => { state.paused = !state.paused; });
+      return;
+    }
+    if (act === 'probMinus' || act === 'probPlus') {
+      const delta = act === 'probMinus' ? -5 : 5;
+      apply(() => { currentChat().prob = clamp((Number(currentChat().prob) || 0) + delta, 0, 100); });
+      return;
+    }
+    if (act === 'toggleBProb') { apply(() => { state.bProbOpen = !state.bProbOpen; }); return; }
+    if (act === 'openStory') { apply(() => { state.runView = 'story'; }); return; }
+    if (act === 'openRound') { if(state.layout==='a') apply(()=>state.roundOpen=!state.roundOpen); else openModal('round'); return; }
+    if (act === 'openDark') { apply(() => { state.runView = 'dark'; }); return; }
+if(act==='openCalendar')return session.native('calendar');
+    if (act === 'quickStart') { quickStart(ds.scheme); return; }
+    if (act === 'apiConfig') { studio.api(); return; }
+    if (act === 'blockedTagRemove') {
+      const name = String(ds.tag || '');
+      if (!name) return;
+      apply(() => { state.blockedTags = (state.blockedTags || []).filter((x) => x !== name); });
+      toast('已解除屏蔽标签「' + name + '」', 'ok');
+      return;
+    }
+    if (act === 'togglePush') {
+      const eff = getEffective(state.scene);
+      if (eff.kind === 'none') { toast('先给这个聊天选一份方案或添加池，再打开空轮推进', 'warn'); return; }
+      let nowOn = false;
+      apply(() => {
+        const custom = currentEditCustom();
+        custom.pushOn = custom.pushOn !== true;
+        markChatTuned(currentChat());
+        nowOn = custom.pushOn;
+      });
+      toast('空轮推进方：' + (nowOn ? '已开启' : '已关闭') + '（随本聊天 / 方案保存）', nowOn ? 'ok' : '');
+      return;
+    }
+    if (act === 'toggleDark') {
+      apply(() => { state.darkOn = !state.darkOn; });
+      toast('暗线：' + (state.darkOn ? '已开启' : '已关闭（已有暗线冻结保留）'));
+      return;
+    }
+
+    // 临时安排
+    if (act === 'tempPreview') { tempPreview(); return; }
+    if (act === 'tempLock') { tempLock(); return; }
+    if (act === 'tempClear') { tempClear(); return; }
+    if (act === 'tempInject') { if(!studio.engine())return toast('请先开启引擎','warn'); tempInject(); return; }
+    if (act === 'tempSaveInspiration') { tempSaveInspiration(); return; }
+    if (act === 'maskAsk') { openModal('mask'); return; }
+    if (act === 'maskSave') { tempMaskSave(); return; }
+
+    // 我的故事
+    if (act === 'restoreFollow') {
+      const chat = currentChat();
+      const card = currentCard();
+      if (!chat.custom) return;
+      const hasCardDefault = !!(card && card.defaultScheme && schemes[card.defaultScheme]);
+      const target = hasCardDefault ? '角色卡默认' : ((globalScheme && schemes[globalScheme]) ? '全局默认' : '');
+      if (!target) { toast('当前没有可恢复的默认名单', 'warn'); return; }
+      apply(() => { chat.custom = null; });
+      toast('已恢复跟随' + target, 'ok');
+      return;
+    }
+    if (act === 'schemeSaveAsAsk') { openModal('schemeSaveAs'); return; }
+    if (act === 'schemeSaveAsDo') {
+      const input = document.getElementById('schemeSaveName');
+      const name = String(input ? input.value : '').trim();
+      if (!name) { toast('先填一个方案名', 'warn'); return; }
+      if (schemes[name]) { toast('已有同名方案，换个名字', 'warn'); return; }
+if(schemes[name]?.builtin||Object.hasOwn(Object.prototype,name))return toast('请换一个方案名','warn');
+      const eff = getEffective(state.scene);
+      const pools = clonePools(eff.pools);
+      if (!Object.keys(pools).length) { toast('当前没有名单可另存', 'warn'); return; }
+      apply(() => {
+        schemes[name] = { name, builtin: false, pools, push: clonePush(eff.push), pushOn: eff.pushOn === true, writingBound: false, snapshot: null };
+        SCHEME_ORDER.push(name);
+        applySchemeToChat(state.scene, name);
+        state.modal = null;
+      });
+      toast('已另存为「' + name + '」并切过去', 'ok');
+      return;
+    }
+    if (act === 'schemeSaveAsk') {
+      const eff = getEffective(state.scene);
+      if (!eff.schemeName || !schemes[eff.schemeName]) { toast('当前没有可保存的方案名', 'warn'); return; }
+      if (schemes[eff.schemeName].builtin) { toast('内置方案不可覆盖，请用另存为', 'warn'); return; }
+      openModal('saveScheme', { scheme: eff.schemeName });
+      return;
+    }
+    if (act === 'saveSchemeDo') {
+      const name = state.modal && state.modal.scheme;
+      const s = schemes[name];
+      if (!s || s.builtin) { closeModal(); return; }
+      const eff = getEffective(state.scene);
+      apply(() => {
+        s.pools = clonePools(eff.pools);
+        s.push = clonePush(eff.push);
+        s.pushOn = eff.pushOn === true;
+        applySchemeToChat(state.scene,name);
+        state.modal = null;
+      });
+      toast('已保存方案「' + name + '」', 'ok');
+      return;
+    }
+    if (act === 'schemeRestore') {
+      const eff = getEffective(state.scene);
+      const s = eff.schemeName ? schemes[eff.schemeName] : null;
+      if (!s) { toast('当前没有可还原的方案', 'warn'); return; }
+      if (!currentChat().custom) { toast('已经是方案存下的样子', ''); return; }
+      apply(() => {
+        const custom = currentChat().custom;
+        custom.pools = clonePools(s.pools);
+        custom.push = clonePush(s.push);
+        custom.pushOn = s.pushOn === true;
+        custom.tuned = false;
+        custom.frozen = false;
+      });
+      toast('已还原到方案存下的样子', 'ok');
+      return;
+    }
+    if (act === 'schemeDeleteAsk') {
+      const eff = getEffective(state.scene);
+      if (!eff.schemeName || !schemes[eff.schemeName]) { toast('当前没有可删除的方案', 'warn'); return; }
+      if (schemes[eff.schemeName].builtin) { toast('内置方案不可删除', 'warn'); return; }
+      openModal('deleteScheme', { scheme: eff.schemeName });
+      return;
+    }
+    if (act === 'schemeDeleteDo') {
+      const name = state.modal && state.modal.scheme;
+      apply(() => {
+        deleteScheme(name);
+        state.modal = null;
+      });
+      toast('已删除方案「' + name + '」', 'ok');
+      return;
+    }
+
+    if (act === 'cardDefaultAsk') {
+      const chat = currentChat(); const card = currentCard();
+      if (!card) { toast('当前聊天没有可绑定的角色卡', 'warn'); return; }
+      const eff = getEffective(state.scene);
+      if (!eff.schemeName || !schemes[eff.schemeName]) { toast('当前聊天没有可绑定的方案，请先选方案或另存为', 'warn'); return; }
+      if (chat.custom && !sameWeights(chat.custom.pools, schemes[eff.schemeName].pools)) {
+        // 仍然可以绑定方案本身；弹窗会明确提醒临时改动不会带入
+      }
+      openModal('cardDefault', { scheme: eff.schemeName });
+      return;
+    }
+    if (act === 'cardDefaultDo') {
+      const m = state.modal; if (!m) return;
+      const card = currentCard();
+      const applyNow = !!(document.getElementById('cardDefaultApply') && document.getElementById('cardDefaultApply').checked);
+      if (!card || !schemes[m.scheme]) return;
+      apply(() => {
+        setCardDefault(card.id, m.scheme, applyNow);
+        state.modal = null;
+      });
+      toast('已把「' + m.scheme + '」设为卡「' + card.name + '」的默认' + (applyNow ? '；本聊天已套用' : '；已有聊天保留'), 'ok');
+      return;
+    }
+    if (act === 'unbindCardAsk') { openModal('unbindCard'); return; }
+    if (act === 'unbindCardDo') {
+      const card = currentCard();
+      if (!card) return;
+      apply(() => { unbindCard(card.id); state.modal = null; });
+      toast('已解除本卡默认绑定，未微调的跟随聊天改用全局默认', 'ok');
+      return;
+    }
+    if (act === 'addAllPools') {
+      apply(() => { addAllPoolsToCurrent(); });
+      toast('已把全部池加入我的故事（只改本聊天）', 'ok');
+      return;
+    }
+    if (act === 'clearPools') {
+      studio.ask('清空本聊天的参与池名单？空名单不会抽取常规池事件，已存方案不变。',()=>{
+        apply(()=>{clearCurrentPools();state.storyOutOpen=true});
+        toast('已清空本聊天的参与池名单，可在未加入的池里加回','ok');
+      });
+      return;
+    }
+    if (act === 'addPoolAsk') { openModal('addPool', { query: '' }); return; }
+    if (act === 'addPoolFromModal' || act === 'addPoolFromStoryOut') {
+      const pool = ds.pool;
+      if (!pool) return;
+      apply(() => { addPoolToCurrent(pool); });
+      toast('已加入「' + poolDisplay(pool) + '」', 'ok');
+      return;
+    }
+    if (act === 'removePool') {
+      const pool = ds.pool;
+      apply(() => { removePoolFromCurrent(pool); state.storyOutOpen = true; });
+      toast('已移出「' + poolDisplay(pool) + '」，可在下方未加入的池里点「加入」回来', 'ok');
+      try {
+        const targetRow = Array.from(document.querySelectorAll('.wrow-out')).find((el) => el.dataset.outPool === pool);
+        if (targetRow) targetRow.scrollIntoView({ block: 'nearest' });
+      } catch (err) {}
+      return;
+    }
+    if (act === 'toggleStoryOut') {
+      state.storyOutOpen = !state.storyOutOpen;
+      apply(() => {});
+      return;
+    }
+    if (act === 'toggleStoryCat') {
+      const cat = ds.cat;
+      apply(() => { state.storyCollapsed[cat] = !state.storyCollapsed[cat]; });
+      return;
+    }
+
+    // 事件库 / 标签库
+    if (act === 'batchToggle') {
+      const p = batchPool();
+      if (!p) return;
+      apply(() => {
+        state.batchMode = !state.batchMode;
+        state.batchSel = [];
+      });
+      return;
+    }
+    if (act === 'batchSelectAll') {
+      const p = batchPool();
+      if (!p) return;
+      apply(() => { state.batchSel = p.events.map((ev) => String(ev.id)); });
+      return;
+    }
+    if (act === 'batchClear') {
+      apply(() => { state.batchSel = []; });
+      return;
+    }
+    if (act === 'batchMove') {
+      const p = batchPool();
+      const events = batchSelectedEvents(p);
+      if (!events.length) { toast('先勾选至少一条事件', 'warn'); return; }
+      const el = document.getElementById('batchMoveTo');
+      const to = poolDef(el ? el.value : '');
+      if (!to || to.name === p.name) { toast('请选择一个别的目标池', 'warn'); return; }
+      let moved = 0;
+      apply(() => {
+        moved = moveEventsToPool(p, to, events);
+        state.batchSel = [];
+        if (!p.events.length) state.batchMode = false;
+      });
+      if (moved) toast('已把 ' + moved + ' 条事件移到「' + to.display + '」', 'ok');
+      return;
+    }
+    if (act === 'batchSetCd') {
+      const p = batchPool();
+      const events = batchSelectedEvents(p);
+      if (!events.length) { toast('先勾选至少一条事件', 'warn'); return; }
+      const el = document.getElementById('batchCd');
+      const raw = el ? String(el.value).trim() : '';
+      const num = Number(raw);
+      if (!raw || !Number.isFinite(num) || num < 0) { toast('填一个不小于 0 的冷却', 'warn'); return; }
+      const cd = clamp(Math.round(num), 0, 9999);
+      apply(() => { for (const ev of events) ev.cd = cd; });
+      toast('已把 ' + events.length + ' 条事件的冷却改为 ' + cd, 'ok');
+      return;
+    }
+    if (act === 'batchAddTag' || act === 'batchDelTag') {
+      const p = batchPool();
+      const events = batchSelectedEvents(p);
+      if (!events.length) { toast('先勾选至少一条事件', 'warn'); return; }
+      const el = document.getElementById('batchTag');
+      const tag = el ? el.value : '';
+      if (!tag) { toast('先选一个标签', 'warn'); return; }
+      const adding = act === 'batchAddTag';
+      let changed = 0;
+      apply(() => {
+        for (const ev of events) {
+          if (!Array.isArray(ev.tags)) ev.tags = [];
+          const has = ev.tags.includes(tag);
+          if (adding && !has) { ev.tags.push(tag); changed++; }
+          else if (!adding && has) { ev.tags = ev.tags.filter((x) => x !== tag); changed++; }
+        }
+      });
+      toast(changed
+        ? (adding ? '已给 ' + events.length + ' 条事件加上标签「' + tag + '」' : '已从 ' + events.length + ' 条事件删除标签「' + tag + '」')
+        : (adding ? '选中的事件都已经有「' + tag + '」' : '选中的事件都没有「' + tag + '」'), 'ok');
+      return;
+    }
+    if (act === 'batchSetSub') {
+      const p = batchPool();
+      const events = batchSelectedEvents(p);
+      if (!events.length) { toast('先勾选至少一条事件', 'warn'); return; }
+      const el = document.getElementById('batchSub');
+      const name = el ? el.value : '';
+      apply(() => {
+        for (const ev of events) {
+          if (name) ev.sub = name;
+          else delete ev.sub;
+        }
+      });
+      toast(name ? '已把 ' + events.length + ' 条事件的子风味设为「' + name + '」' : '已把 ' + events.length + ' 条事件的子风味恢复为跟随池基调', 'ok');
+      return;
+    }
+    if (act === 'batchOnceOn' || act === 'batchOnceOff') {
+      const p = batchPool();
+      const events = batchSelectedEvents(p);
+      if (!events.length) { toast('先勾选至少一条事件', 'warn'); return; }
+      const on = act === 'batchOnceOn';
+      let changed = 0;
+      apply(() => {
+        for (const ev of events) {
+          if (!Array.isArray(ev.tags)) ev.tags = [];
+          const has = ev.tags.includes('一次性');
+          if (on && !has) { ev.tags.push('一次性'); changed++; }
+          else if (!on && has) { ev.tags = ev.tags.filter((x) => x !== '一次性'); changed++; }
+        }
+      });
+      toast(changed
+        ? (on ? '已把 ' + events.length + ' 条事件标为一次性' : '已取消 ' + events.length + ' 条事件的一次性')
+        : (on ? '选中的事件已经都是一次性' : '选中的事件都不是一次性'), 'ok');
+      return;
+    }
+    if (act === 'batchDeleteAsk') {
+      const p = batchPool();
+      const events = batchSelectedEvents(p);
+      if (!events.length) { toast('先勾选至少一条事件', 'warn'); return; }
+      openModal('batchDelete', { count: events.length });
+      return;
+    }
+    if (act === 'batchDeleteDo') {
+      const p = batchPool();
+      const events = batchSelectedEvents(p);
+      if (!events.length) { closeModal(); return; }
+      const ids = new Set(events.map((ev) => String(ev.id)));
+      apply(() => {
+        p.events = p.events.filter((ev) => !ids.has(String(ev.id)));
+        state.batchSel = [];
+        state.modal = null;
+        if (!p.events.length) state.batchMode = false;
+      });
+      toast('已删除 ' + events.length + ' 条事件', 'ok');
+      return;
+    }
+    if (act === 'libTab') {
+      const tab = ds.tab;
+      if (!['browse', 'tags', 'ai'].includes(tab)) return;
+      apply(() => {
+        state.libraryTab = tab;
+        state.libEventEdit = null;
+        state.libEventDraft = null;
+        state.modal = null;
+        state.batchMode = false;
+        state.batchSel = [];
+      });
+      return;
+    }
+    if (act === 'libRoot') {
+      apply(() => {
+        state.libraryTab = 'browse';
+        state.libraryCat = null;
+        state.libraryPool = null;
+        state.batchMode = false;
+        state.batchSel = [];
+        state.libSearch = '';
+        state.libFilterCat = '';
+        state.libFilterTags = [];
+        state.libEventEdit = null;
+        state.libEventDraft = null;
+      });
+      return;
+    }
+    if (act === 'libCat') {
+      const cat = ds.cat;
+      if (!cat || !DATA.categories.includes(cat)) return;
+      apply(() => {
+        state.libraryTab = 'browse';
+        state.libraryCat = cat;
+        state.libraryPool = null;
+        state.batchMode = false;
+        state.batchSel = [];
+        state.libSearch = '';
+        state.libFilterCat = '';
+        state.libFilterTags = [];
+        state.libEventEdit = null;
+        state.libEventDraft = null;
+      });
+      return;
+    }
+    if (act === 'libPool') {
+      const p = poolDef(ds.pool);
+      if (!p) { toast('这个池已经不在了', 'warn'); return; }
+      apply(() => {
+        state.libraryTab = 'browse';
+        state.libraryCat = p.category;
+        state.libraryPool = p.name;
+        state.batchMode = false;
+        state.batchSel = [];
+        state.libSearch = '';
+        state.libFilterCat = '';
+        state.libFilterTags = [];
+        state.libEventEdit = null;
+        state.libEventDraft = null;
+      });
+      return;
+    }
+    if (act === 'libClearSearch') {
+      apply(() => { state.libSearch = ''; state.batchMode = false; state.batchSel = []; });
+      return;
+    }
+    if (act === 'libClearCriteria') {
+      apply(() => {
+        state.libSearch = '';
+        state.libFilterCat = '';
+        state.libFilterTags = [];
+        state.batchMode = false;
+        state.batchSel = [];
+      });
+      return;
+    }
+    if (act === 'tagClearSearch') {
+      apply(() => { state.tagSearch = ''; });
+      return;
+    }
+    if (act === 'libFilterAsk') { openModal('filter'); return; }
+    if (act === 'libFilterApply') {
+      const catEl = $$('input[name="libFilterCat"]').find((el) => el.checked);
+      const tagEls = $$('input[name="libFilterTag"]').filter((el) => el.checked).map((el) => el.value);
+      apply(() => {
+        state.libFilterCat = catEl ? catEl.value : '';
+        state.libFilterTags = tagEls;
+        state.batchMode = false;
+        state.batchSel = [];
+        state.modal = null;
+      });
+      return;
+    }
+    if (act === 'libFilterClearDo') {
+      apply(() => {
+        state.libFilterCat = '';
+        state.libFilterTags = [];
+        state.batchMode = false;
+        state.batchSel = [];
+        state.modal = null;
+      });
+      return;
+    }
+    if (act === 'libManageAsk') { openModal('manage'); return; }
+    if (act === 'evExportAsk') { studio.io(true); return; }
+    if (act === 'evImportAsk') { studio.io(false); return; }
+if(act==='resetAsk')return session.action(({clear:gmEvClearAll,official:gmEvRestoreFactory,factory:gmResetAllCustom})[ds.kind]);
+    if (act === 'newPoolAsk') { openModal('newPool'); return; }
+    if (act === 'newPoolDo') {
+      const nameEl = document.getElementById('newPoolName');
+      const catEl = document.getElementById('newPoolCategory');
+      const introEl = document.getElementById('newPoolIntro');
+      const name = String(nameEl ? nameEl.value : '').trim();
+      const category = String(catEl ? catEl.value : '').trim();
+      const intro = String(introEl ? introEl.value : '').trim();
+      if(Object.hasOwn(Object.prototype,name)||['日程','AI 生成','prototype'].includes(name))return toast('这个池名已保留','warn');if (!name) { toast('先填一个池名', 'warn'); return; }
+      if (!DATA.categories.includes(category)) { toast('先选一个大类', 'warn'); return; }
+      if (DATA.pools.some((p) => p.name === name || p.display === name)) { toast('已经有一个同名池了', 'warn'); return; }
+      if (DATA.tags.some((t) => t.name === name)) { toast('池名不能和标签重名', 'warn'); return; }
+      apply(() => {
+        DATA.pools.push({
+          name, display: name, category, land: 2, quiet: 1,
+          scale: '尺度-中·位移与揭露', intro,
+          writer: { on: false, topic: '', flavors: [] },
+          events: []
+        });
+        state.libraryTab = 'browse';
+        state.libraryCat = category;
+        state.libraryPool = name;
+        state.batchMode = false;
+        state.batchSel = [];
+        state.libSearch = '';
+        state.libFilterCat = '';
+        state.libFilterTags = [];
+        state.libEventEdit = null;
+        state.libEventDraft = null;
+        state.modal = null;
+      });
+      toast('已新建池「' + name + '」', 'ok');
+      return;
+    }
+    if (act === 'poolSettingsAsk') { openModal('poolSettings', { pool: ds.pool }); return; }
+    if (act === 'poolMoreAsk') { openModal('poolMore', { pool: ds.pool }); return; }
+    if (act === 'poolMoveAsk') { openModal('movePool', { pool: ds.pool }); return; }
+    if (act === 'poolRenameAsk') {
+      const p = poolDef(ds.pool);
+      if (!p) return;
+      if (p.name === '自定义' || p.name === '超随机') { toast('动态池暂时不支持重命名', 'warn'); return; }
+      openModal('renamePool', { pool: ds.pool });
+      return;
+    }
+    if (act === 'poolRenameDo') {
+      const m = state.modal; if (!m) return;
+      const p = poolDef(m.pool); if (!p) { closeModal(); return; }
+      const el = document.getElementById('renamePoolName');
+      const newName = String(el ? el.value : '').trim();
+      if(Object.hasOwn(Object.prototype,newName)||['日程','AI 生成','prototype'].includes(newName))return toast('这个池名已保留','warn');if (!newName) { toast('先填一个新池名', 'warn'); return; }
+      if (newName === p.name) { closeModal(); return; }
+      if (DATA.pools.some((x) => x !== p && (x.name === newName || x.display === newName))) { toast('已经有一个同名池了', 'warn'); return; }
+      if (DATA.tags.some((t) => t.name === newName)) { toast('池名不能和标签重名', 'warn'); return; }
+      apply(() => { renamePoolData(m.pool, newName); state.modal = null; });
+      toast('已把池改名为「' + newName + '」', 'ok');
+      return;
+    }
+    if (act === 'poolDeleteAsk') {
+      const p = poolDef(ds.pool);
+      if (!p) return;
+      if (p.name === '自定义' || p.name === '超随机') { toast('动态池暂时不支持删除', 'warn'); return; }
+      openModal('deletePool', { pool: ds.pool });
+      return;
+    }
+    if (act === 'poolDeleteDo') {
+      const m = state.modal; if (!m) return;
+      const p = poolDef(m.pool); if (!p) { closeModal(); return; }
+      if (p.name === '自定义' || p.name === '超随机') { toast('动态池暂时不支持删除', 'warn'); return; }
+      apply(() => { deletePoolData(m.pool); state.modal = null; });
+      toast('已删除池「' + p.display + '」', 'ok');
+      return;
+    }
+    if (act === 'poolSettingsDo') {
+      const m = state.modal; if (!m) return;
+      const p = poolDef(m.pool); if (!p) { closeModal(); return; }
+      const catEl = document.getElementById('poolCategory');
+      const introEl = document.getElementById('poolIntro');
+      const scaleEl = document.getElementById('poolScale');
+      const landEl = document.getElementById('poolLand');
+      const quietEl = document.getElementById('poolQuiet');
+      const writerOnEl = document.getElementById('poolWriterOn');
+      const writerTopicEl = document.getElementById('poolWriterTopic');
+      const inStoryEl = document.getElementById('poolInStory');
+      const weightEl = document.getElementById('poolStoryWeight');
+      const newCat = catEl ? catEl.value : p.category;
+      if (!DATA.categories.includes(newCat)) { toast('请选择一个有效的大类', 'warn'); return; }
+      const chat = currentChat();
+      const eff = getEffective(state.scene);
+      const wasIn = eff.pools[p.name] != null;
+      if(!studio.commitPool(p)) return;
+      const prevWeight = wasIn ? Number(eff.pools[p.name]) : null;
+      const inStory = !!(inStoryEl && inStoryEl.checked);
+      const weight = clamp(weightEl ? weightEl.value : 0, 0, 60);
+      apply(() => {
+        const oldName = p.name;
+        p.category = newCat;
+        p.intro = introEl ? String(introEl.value || '') : p.intro;
+        p.scale = scaleEl ? scaleEl.value : p.scale;
+        p.land = clamp(landEl ? landEl.value : p.land, 0, 20);
+        if(quietEl)p.quiet = quietEl.value===''?null:Math.round(clamp(quietEl.value,0,10));
+        p.writer = p.writer || { on: false, topic: '', flavors: [] };
+        p.writer.on = !!(writerOnEl && writerOnEl.checked);
+        p.writer.topic = writerTopicEl ? String(writerTopicEl.value || '') : p.writer.topic;
+        if (inStory !== wasIn || (inStory && weight !== prevWeight)) {
+          const custom = ensureChatCustom(chat.id);
+          if (inStory) custom.pools[oldName] = weight;
+          else delete custom.pools[oldName];
+          markChatTuned(chat);
+        }
+        if (state.libraryPool === p.name) state.libraryCat = newCat;
+        state.modal = null;
+      });
+      toast('已保存池设置', 'ok');
+      return;
+    }
+    if (act === 'libOpenEvent') {
+      const pool = ds.pool, id = ds.id;
+      const ev = eventFound(pool, id);
+      if (!ev) { toast('事件不存在', 'warn'); return; }
+      apply(() => {
+        state.libraryTab = 'browse';
+        state.batchMode = false;
+        state.batchSel = [];
+        state.libEventEdit = { pool, id };
+        state.libEventDraft = {
+          pool, id: id, isNew: false,
+          t: String(ev.t || ''),
+          cd: ev.cd != null ? Number(ev.cd) : 60,
+sub:ev.sub||'',tags:Array.isArray(ev.tags)?ev.tags.slice():[]
+        };
+      });
+      return;
+    }
+    if (act === 'newEventAsk') {
+      const p = poolDef(ds.pool);
+      if (!p) { toast('这个池已经不在了', 'warn'); return; }
+      apply(() => {
+        state.libraryTab = 'browse';
+        state.batchMode = false;
+        state.batchSel = [];
+        state.libEventEdit = { pool: p.name, id: null };
+        state.libEventDraft = { pool: p.name, id: null, isNew: true, t: '', cd: 60, tags: [] };
+      });
+      return;
+    }
+    if (act === 'eventBack') {
+      apply(() => { state.libEventEdit = null; state.libEventDraft = null; });
+      return;
+    }
+    if (act === 'evTagPick') {
+      const name = String(ds.tag || '');
+      const draft = state.libEventDraft;
+      if (!name || !draft) return;
+      const section = eventTagSectionFor(name);
+      apply(() => {
+        const tags = Array.isArray(draft.tags) ? draft.tags.slice() : [];
+        const has = tags.includes(name);
+        if (section === 'push' || section === 'scale') {
+          const rest = tags.filter((t) => eventTagSectionFor(t) !== section);
+          draft.tags = has ? rest : rest.concat([name]);
+        } else {
+          draft.tags = has ? tags.filter((t) => t !== name) : tags.concat([name]);
+        }
+      });
+      return;
+    }
+    if (act === 'eventSave') {
+      const edit = state.libEventEdit;
+      const d = state.libEventDraft;
+      if (!edit || !d) return;
+      const p = poolDef(d.pool);
+      if (!p) { toast('所在池已经不在了', 'warn'); return; }
+      const text = String(d.t || '').trim();
+      if (!text) { toast('事件正文不能为空', 'warn'); return; }
+      const cd = clamp(d.cd === '' ? 0 : d.cd, 0, 9999);
+      const tags = Array.from(new Set(d.tags || [])).filter(Boolean);
+      if (edit.id) {
+        const ev = eventFound(d.pool, edit.id);
+        if (!ev) { toast('事件已经不存在了', 'warn'); return; }
+        apply(() => {
+          ev.t = text;
+          ev.cd = cd;
+          ev.tags = tags; if(d.sub) ev.sub=d.sub; else delete ev.sub;
+          state.libEventEdit = null;
+          state.libEventDraft = null;
+          state.modal = null;
+        });
+        toast('已保存事件', 'ok');
+      } else {
+        apply(() => {
+          state.uiIdSeq += 1;
+          p.events.push({
+            id: 'e_ui_' + Date.now().toString(36) + '_' + state.uiIdSeq,
+            cd, t: text, tags, ...(d.sub?{sub:d.sub}:{})
+          });
+          state.libEventEdit = null;
+          state.libEventDraft = null;
+          state.modal = null;
+        });
+        toast('已新建事件', 'ok');
+      }
+      return;
+    }
+    if (act === 'openTagFromResult') {
+      apply(() => {
+        state.libraryTab = 'tags';
+        state.tagSearch = String(ds.tag || '');
+        state.libEventEdit = null;
+        state.libEventDraft = null;
+        state.modal = null;
+      });
+      return;
+    }
+    if (act === 'newCategoryDo') {
+      const el = document.getElementById('newCategoryName');
+      const name = String(el ? el.value : '').trim();
+      if (!name) { toast('先填一个大类名', 'warn'); return; }
+      if (DATA.categories.includes(name)) { toast('这个大类已经存在', 'warn'); return; }
+      apply(() => { DATA.categories.push(name); state.modal = { type: 'manage' }; });
+      toast('已新增大类「' + name + '」', 'ok');
+      return;
+    }
+    if (act === 'deleteCategoryAsk') {
+      const cat = ds.cat;
+      if (!cat) return;
+      openModal('deleteCategory', { category: cat });
+      return;
+    }
+    if (act === 'deleteCategoryDo') {
+      const cat = state.modal && state.modal.category;
+      if (!cat) return;
+      const removedPools = DATA.pools.filter((p) => p.category === cat).map((p) => p.name);
+      DATA.pools = DATA.pools.filter((p) => p.category !== cat);
+      DATA.categories = DATA.categories.filter((c) => c !== cat);
+      for (const s of Object.values(schemes)) {
+        for (const p of removedPools) delete s.pools[p];
+      }
+      for (const ch of Object.values(chats)) {
+        if (ch.custom) for (const p of removedPools) delete ch.custom.pools[p];
+      }
+      apply(() => {
+        state.modal = { type: 'manage' };
+        if (state.libraryCat === cat) { state.libraryCat = null; state.libraryPool = null; }
+        if (removedPools.includes(state.libraryPool)) state.libraryPool = null;
+        if (state.libFilterCat === cat) state.libFilterCat = '';
+        state.libFilterTags = state.libFilterTags.filter((t) => findTag(t));
+      });
+      toast('已删除大类「' + cat + '」及它的 ' + removedPools.length + ' 个池', 'ok');
+      return;
+    }
+    if (act === 'deleteEventAsk') {
+      openModal('deleteEvent', { pool: ds.pool, id: ds.id });
+      return;
+    }
+    if (act === 'deleteEventDo') {
+      const m = state.modal;
+      if (!m) return;
+      const p = poolDef(m.pool); if (!p) return;
+      const idx = p.events.findIndex((e) => String(e.id) === String(m.id));
+      if (idx >= 0) p.events.splice(idx, 1);
+      const wasEditing = state.libEventEdit &&
+        String(state.libEventEdit.pool) === String(m.pool) &&
+        String(state.libEventEdit.id) === String(m.id);
+      apply(() => {
+        state.modal = null;
+        if (wasEditing) {
+          state.libEventEdit = null;
+          state.libEventDraft = null;
+        }
+      });
+      toast('已删除事件', 'ok');
+      return;
+    }
+    if (act === 'movePoolDo') {
+      const m = state.modal; if (!m) return;
+      const p = poolDef(m.pool); if (!p) return;
+      const radio = document.querySelector('input[name="moveCat"]:checked');
+      const newCat = radio ? radio.value : '';
+      if (!newCat || !DATA.categories.includes(newCat)) { toast('请选择一个新大类', 'warn'); return; }
+      const oldCat = p.category;
+      p.category = newCat;
+      apply(() => {
+        state.modal = null;
+        if (state.libraryPool === p.name) state.libraryCat = newCat;
+      });
+      toast('已把「' + poolDisplay(p.name) + '」移到「' + newCat + '」', 'ok');
+      return;
+    }
+  }
+
+  function handleChange(e) {
+    const t = e.target;
+    if (!t || !t.dataset) return;
+
+    if (t.dataset.change === 'storyScheme') {
+      const val = t.value;
+      if (val === '__custom__') return;
+      if (val === '') {
+        const chat = currentChat();
+        if (!chat.custom) return;
+        const card = currentCard();
+        const target = card && card.defaultScheme && schemes[card.defaultScheme] ? '角色卡默认' : ((globalScheme && schemes[globalScheme]) ? '全局默认' : '');
+        apply(() => { chat.custom = null; });
+        toast('已恢复跟随' + (target || '默认方案'), 'ok');
+        return;
+      }
+      if (!schemes[val]) return;
+      apply(() => { applySchemeToChat(state.scene, val); });
+      toast('本聊天改用方案「' + val + '」；只影响本聊天', 'ok');
+      return;
+    }
+    if (t.dataset.change === 'cardScheme') {
+      const card = currentCard();
+      if (!card) return;
+      const val = String(t.value || '');
+      if (val && !schemes[val]) return;
+      apply(() => { setCardDefault(card.id, val); });
+      toast(val ? '角色卡默认已改为「' + val + '」；没有本聊天专用的聊天会立即跟随' : '已清除角色卡默认；它们改为跟随全局', 'ok');
+      return;
+    }
+    if (t.dataset.change === 'globalScheme') {
+      const val = t.value;
+      if (!schemes[val]) return;
+      apply(() => { globalScheme = val; });
+      toast('全局默认已改为「' + val + '」；只影响会落到全局的聊天', 'ok');
+      return;
+    }
+    if (t.dataset.change === 'blockedTagAdd') {
+      const name = String(t.value || '');
+      if (!name) return;
+      if (!state.blockedTags.includes(name)) {
+        apply(() => { state.blockedTags.push(name); });
+        toast('已屏蔽标签「' + name + '」', 'ok');
+      }
+      return;
+    }
+    if (t.dataset.change === 'batchPick') {
+      const id = String(t.dataset.id || '');
+      if (!id) return;
+      apply(() => {
+        const cur = state.batchSel || [];
+        state.batchSel = t.checked ? Array.from(new Set(cur.concat([id]))) : cur.filter((x) => x !== id);
+      });
+      return;
+    }
+    if (t.dataset.change === 'weight') {
+      const pool = t.dataset.pool;
+      const value = clamp(t.value === '' ? 0 : t.value, 0, 60);
+      apply(() => {
+        const custom = ensureChatCustom(state.scene);
+        custom.pools[pool] = value;
+        markChatTuned(currentChat());
+      });
+      return;
+    }
+    if (t.dataset.change === 'pushWeight') {
+      const key = String(t.dataset.key || '');
+      if (!PUSH_KEYS.includes(key)) return;
+      const value = clamp(t.value === '' ? 0 : t.value, 0, 100);
+      apply(() => {
+        const custom = ensureChatCustom(state.scene);
+        custom.push = clonePush(custom.push);
+        custom.push[key] = value;
+        markChatTuned(currentChat());
+      });
+      return;
+    }
+    if (t.dataset.change === 'evTag') {
+      apply(() => {
+        if (!state.libEventDraft) return;
+        const tags = state.libEventDraft.tags || [];
+        if (t.checked) {
+          if (!tags.includes(t.value)) tags.push(t.value);
+        } else {
+          state.libEventDraft.tags = tags.filter((x) => x !== t.value);
+        }
+      });
+      return;
+    }
+  }
+
+  function handleInput(e) {
+    const t = e.target;
+    if (!t || !t.dataset) return;
+    if (t.dataset.input === 'prob') {
+      setProbValue(Number(t.value), true);
+      return;
+    }
+    if (t.dataset.input === 'tempText') {
+      state.arrangementText = String(t.value || '');
+      return;
+    }
+    if (t.dataset.input === 'maskText') {
+      state.mask = String(t.value || '');
+      return;
+    }
+    if (t.dataset.input === 'addPoolSearch') {
+      if (e.isComposing) return;
+      const value = String(t.value || '');
+      apply(() => { if (state.modal && state.modal.type === 'addPool') state.modal.query = value; });
+      return;
+    }
+    if (t.dataset.input === 'libSearch') {
+      if (e.isComposing) return;
+      const value = String(t.value || '');
+      apply(() => {
+        state.libSearch = value;
+        state.batchMode = false;
+        state.batchSel = [];
+      });
+      return;
+    }
+    if (t.dataset.input === 'tagSearch') {
+      if (e.isComposing) return;
+      const value = String(t.value || '');
+      apply(() => { state.tagSearch = value; });
+      return;
+    }
+    if (t.dataset.input === 'evText') {
+      if (state.libEventDraft) state.libEventDraft.t = String(t.value || '');
+      return;
+    }
+    if (t.dataset.input === 'evCd') {
+      if (state.libEventDraft) state.libEventDraft.cd = String(t.value || '');
+      return;
+    }
+  }
+
+  // 拖拽：池子手柄 → 左侧大类（桌面）
+  function handleDragStart(e) {
+    const grip = e.target.closest ? e.target.closest('[data-drag-pool]') : null;
+    if (!grip) return;
+    const pool = grip.dataset.dragPool;
+    if (!pool) return;
+    state.dragPool = pool;
+    try {
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', pool);
+    } catch (err) {}
+  }
+  function handleDragOver(e) {
+    const target = e.target.closest ? e.target.closest('[data-drop-cat]') : null;
+    if (!target || !state.dragPool) return;
+    e.preventDefault();
+    try { e.dataTransfer.dropEffect = 'move'; } catch (err) {}
+  }
+  function handleDrop(e) {
+    const target = e.target.closest ? e.target.closest('[data-drop-cat]') : null;
+    const pool = state.dragPool || (e.dataTransfer ? e.dataTransfer.getData('text/plain') : '');
+    if (!target || !pool) { state.dragPool = null; return; }
+    e.preventDefault();
+    const newCat = target.dataset.dropCat;
+    state.dragPool = null;
+    const p = poolDef(pool);
+    if (!p || !DATA.categories.includes(newCat) || p.category === newCat) return;
+    p.category = newCat;
+    apply(() => {
+      if (state.libraryPool === p.name) state.libraryCat = newCat;
+    });
+    toast('已把「' + poolDisplay(pool) + '」移到「' + newCat + '」', 'ok');
+  }
+  function handleDragEnd() { state.dragPool = null; }
+
+  document.addEventListener('click', handleClick);
+  document.addEventListener('change', handleChange);
+  document.addEventListener('input', handleInput);
+  document.addEventListener('compositionend', (e) => {
+    const t = e.target;
+    if (!t || !t.dataset) return;
+    if (!['libSearch', 'tagSearch', 'addPoolSearch'].includes(t.dataset.input)) return;
+    setTimeout(() => {
+      if (!t.isConnected) return;
+      handleInput({ target: t, isComposing: false });
+    }, 0);
+  });
+  document.addEventListener('dragstart', handleDragStart);
+  document.addEventListener('dragover', handleDragOver);
+  document.addEventListener('drop', handleDrop);
+  document.addEventListener('dragend', handleDragEnd);
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+
+    if (state.modal) closeModal();else gmUiClose();
+  });
+
+
+  // ───────────────────────────── 启动 ─────────────────────────────
+  function boot() {
+
+    renderAll();
+    const sc = document.getElementById('screen');
+    if (sc) sc.scrollTop = 0;
+  }
+
+ let globalProb=cfg.prob;
+ Object.defineProperty(chats.active,'prob',{get:()=>globalProb,set:v=>globalProb=v});
+ Object.assign(state,{firstUse:!cfg.seen,theme:gmUiThemeName(),tabsPos:session.g.gm_nav_pos==='bottom'?'bottom':'top',mask:cfg.mask,blockedTags:[...cfg.tags],darkOn:gmDarkOn(),paused:!!sched.暂停,roundState:current?'running':quiet?'quiet':'empty'},session.route);
+ refreshSlot();session.notify=toast;
+
+  const studio=createStudio();
+ function createStudio(){
+
+
+ const clone=structuredClone,g=session.g,handlers=[],folds=new Map(),ac=gmAiCfg(),aw=gmAiAutoCfg(),fresh=gmFreshCfg();
+ const official=gmUpBundle('events',g).cfg;
+ const base={pools:Object.entries(official.gm_pool_tail||{}).map(([name,tail])=>({name,tail})),tags:Object.entries(official.gm_tag_db||{}).map(([name,t])=>({name,type:t.类型,def:t.定义}))};
+ const F={factory:gmPrFactory(),tpl:{def:TPL_DEF,labels:TPL_LABELS,order:Object.keys(TPL_DEF)},proto:GM_PROTO_DEF,
+ writer:[['sys','系统提示词',GM_AI_DEF_SYS],['user','用户提示词',GM_AI_DEF_USER],['seedUsage','种子用法',GM_AI_DEF_SEED_USAGE],['leapUsage','跳板词用法',GM_AI_DEF_LEAP_USAGE]].map(([key,label,text])=>({key,label,text})),
+ seeds:clone({种子包:gmAiSeedPacksRead(),跳板词:gmAiLeapSeedsRead()}),dynamic:{超随机:gmRandSuperCfg(),番外:gmOmakeCfg()}};
+ for(const p of DATA.pools)if(p.name==='超随机'||p.name==='番外')p.dynamic=clone(p.name==='番外'?gmOmakeCfg(g.gm_omake):gmRandSuperCfg(g.gm_rand_super));
+
+  const reg=fn=>handlers.push(fn)-1, run=id=>handlers[id]?.(), refresh=(fn=()=>{},top=false)=>(apply(fn,{top}),session.sync(state.tab==='library'));
+  const btn=(text,fn,cls='',attr='')=>`<button type="button" class="btn sm xbtn ${cls}" data-act="studio" data-x="${reg(fn)}" ${attr}>${esc(text)}</button>`;
+  const row=(...xs)=>`<div class="xrow">${xs.join('')}</div>`, note=x=>`<div class="xnote">${esc(x)}</div>`, txt=x=>`<div class="xtext">${esc(x)}</div>`, head=x=>`<h3>${esc(x)}</h3>`, grow=x=>`<div class="xgrow">${x}</div>`;
+  const wrap=x=>`<div class="work">${x}</div>`, box=(title,x)=>`<section class="block">${title?head(title):''}${x}</section>`, line=x=>`<div class="xline">${x}</div>`;
+  const fold=(id,title,x,open=false)=>`<details class="block" data-fold="${esc(id)}" ${(folds.get(id)??open)?'open':''}><summary>${esc(title)}</summary>${x}</details>`;
+  const bar=(x,foot=false)=>`<div class="xbar ${foot?'xfoot':''}">${x}</div>`;
+  const pick=(label,on,fn)=>btn(label,fn,'',`aria-pressed="${!!on}"`);
+  const toggle=(label,obj,k,after=()=>{})=>`<div class="xswitch"><span>${esc(label)}</span>${pick(obj[k]?'开':'关',obj[k],()=>refresh(()=>{obj[k]=!obj[k];after()})).replace('aria-pressed',`aria-label="${esc(label)}" aria-pressed`)}</div>`;
+  const choices=(options,v,set)=>row(...options.map(x=>pick(x,x===v,()=>refresh(()=>set(x)))));
+  function field(label,value,set,kind='text',limits=''){
+    const a=`class="input" data-bind="${reg(set)}" ${limits}`, v=esc(value);
+    const c=Array.isArray(kind)?`<select ${a}>${kind.map(x=>`<option ${x===value?'selected':''}>${esc(x)}</option>`).join('')}</select>`:
+    typeof kind==='number'?`<textarea rows="${kind}" ${a}>${v}</textarea>`:`<input type="${kind}" ${a} value="${v}">`;
+    return `<label class="xfield">${esc(label)}${c}</label>`;
+  }
+  const bind=(l,o,k,t,a)=>field(l,o[k],v=>o[k]=v,t,a);
+  document.addEventListener('input',e=>{
+    const el=e.target;
+    if(el.dataset.bind!=null)handlers[el.dataset.bind]?.(el.value);
+  });
+  document.addEventListener('change',e=>{
+    const el=e.target;
+    if(el.dataset.bind!=null&&el.type==='number'){
+      if(el.hasAttribute('data-optional')&&el.value==='')return;
+      el.value=clamp(Number(el.value)||0,el.min===''?0:+el.min,el.max===''?999999:+el.max);
+      handlers[el.dataset.bind]?.(+el.value);
+    }
+  });
+  document.addEventListener('click',e=>{
+    const details=e.target.closest('summary')?.parentElement;
+    if(details?.dataset.fold){
+      e.preventDefault();
+      details.open=!details.open;
+      folds.set(details.dataset.fold,details.open);
+    }
+  });
+  let dialog,childView='',panel=0,unlocked=false;
+  const show=(name,content,buttons)=>{dialog=()=>dialogHtml(name,content(),buttons?.()||btn('关闭',closeModal),{wide:true});openModal('studio')};
+  function ask(message,yes){
+    show('请确认',()=>txt(message),()=>row(btn('取消',closeModal),btn('确认',()=>{state.modal=null;yes()},'primary')));
+  }
+  const leave=()=>{childView='';unlocked=false;state.modal=null};
+  const back=()=>refresh(leave);
+  const navigate=to=>refresh(()=>childView=to,true);
+  const child=()=>childView==='summary'?summaryPage():childView==='module'?modulePage():childView==='calendar'?calendar():childView==='review'?review():'';
+const api=()=>session.native('api');
+  const goAI=()=>refresh(()=>{leave();state.libraryTab='ai';state.tab='library'},true);
+  async function copy(label,s){
+    if(!s.trim())return toast('没有可复制的内容','warn');
+    try{await navigator.clipboard.writeText(s);toast(`已复制「${label}」· ${s.length} 字`,'ok')}
+    catch{show('请长按或全选复制',()=>field(label,s,()=>{},12,'readonly'))}
+  }
+  function saveFile(name,data){
+    const a=document.createElement('a');a.download=name+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+  }
+  function loadFile(fn){
+    const input=document.createElement('input');input.type='file';input.accept='.json';
+    input.onchange=async()=>{try{const f=input.files[0];if(!f)return;await fn(JSON.parse((await f.text()).replace(/^\uFEFF/,'')))}catch{toast('文件格式不符，原数据已保留','warn')}};
+    input.click();
+  }
+  const words=s=>[...new Set(s.split(/[\n,，、]+/).map(x=>x.trim()).filter(Boolean))];
+  const stages=['潜伏','留痕','裂缝','临界'], dk=['名称','状态','真相','表象','线头','引爆'];
+const readThreads=()=>gmDarkList().map(t=>({...t,...Object.fromEntries(dk.map(k=>[k,gmDarkVal(t,k)]))}));
+const chatData={threads:readThreads(),cal:gmCalCurTpl().cur,on:session.tree.事件开关?._节假!==false,birth:Object.keys(session.tree.生日||{})},local=()=>chatData;
+  const darkLabel=()=>{const a=local().threads,n=a.filter(t=>t.状态==='临界').length;return state.darkOn?`${a.length} / 3 条${n?' · '+n+' 条临界':''}`:`冻结 · ${a.length} 条`};
+  function dark(){
+    const o=local(),a=o.threads;
+    const edit=i=>refresh(()=>{o.edit=i;o.draft=clone(a[i]||{状态:'潜伏'})});
+    function form(i){
+      const t=o.draft;
+      return box(i===a.length?'新增暗线':'编辑暗线',bind('名称（最多 6 字）',t,'名称','text','maxlength="6"')+choices(stages,t.状态,v=>t.状态=v)+note(['尚未露面','留下可察觉的痕迹','表象出现破绽','即将揭晓'][stages.indexOf(t.状态)])+dk.slice(2).map(k=>bind(k,t,k,2)).join('')+row(btn('取消',()=>refresh(()=>delete o.draft)),btn('保存',()=>{
+        t.名称=t.名称?.trim();
+        if(!t.名称||a.some((x,j)=>j!==i&&x.名称===t.名称))return toast('请填写不重复的名称','warn');
+        refresh(()=>{a[i]=t;delete o.draft});
+      },'primary')));
+    }
+    return wrap(bar(btn('← 跑团',()=>refresh(()=>state.runView='home'))+head('在册暗线 · '+a.length+'/3'))+
+      box('',toggle('暗线总开关',state,'darkOn')+note('手改随本楼快照保存，重生成或删楼时会回退。')+
+      (!state.darkOn?note('自动记账已冻结，已有内容保留。'):'')+(a.length>=3?note('已满 3 条，请先整理已有暗线。'):o.draft?'':btn('＋ 新增暗线',()=>edit(a.length))))+
+      (o.draft&&o.edit===a.length?form(a.length):'')+a.map((t,i)=>o.draft&&o.edit===i?form(i):box('',row(grow(head(t.名称)),`<b class="${t.状态==='临界'?'xwarn':''}">${esc(t.状态)} ${stages.indexOf(t.状态)+1}/4</b>`)+dk.slice(2).map(k=>row(`<b>${k}</b>`,grow(txt(t[k])))).join('')+(o.draft?'':row(t.状态==='临界'?'':btn('推进一档',()=>refresh(()=>t.状态=stages[stages.indexOf(t.状态)+1])),btn('编辑',()=>edit(i)),btn('删除',async()=>await gmDlgConfirm('删除暗线「'+t.名称+'」？')&&refresh(()=>a.splice(i,1)),'danger'))))).join(''));
+  }
+  const calLink=()=>`<button class="a-row" data-act="openCalendar"><span class="a-row-label">日历</span><span class="a-row-value">${local().on?'已开启 · 生日 '+local().birth.length+' 人':'未开启'} ›</span></button>`;
+const roundLabel=roundStatusText;
+  const roundBody=()=>{const r=roundEventRef();return state.roundOpen?`<div class="xround">${note(r?'来源 · '+poolDisplay(r.pool):'本轮没有外部事件')}${txt(r?current.t||eventFound(r.pool,r.id)?.t||'原事件已移出事件库':'')}${state.paused?note('已暂停新抽签，冷却和占用继续递减。'):''}</div>`:''};
+  const jump=()=>btn('切换方案 ↓',()=>$('.story-apply-block')?.scrollIntoView({block:'start'}));
+  const aiNotice=()=>ai.on?row(note(`自动抽签 · 盲盒尝鲜 ${ai.rate}% · 库存 ${stock.length} 条，未命中再按权重抽取。`),btn('去 AI 写调整 ›',goAI)):'';
+
+
+  const modules=F.factory.modules, opt={auto:true,flavor:'gemini',mine:'',segs:{},added:[],mods:{},proto:true,NOW:true,NEXT:true,demand:false,locks:{},tpl:{},raw:F.proto};
+  const on=Object.fromEntries(modules.map(m=>[m.id,true]));
+
+
+  const overrides=new Map(),buffers=new Map();
+  const keyOf=m=>opt.flavor+'/'+m.id;
+  const original=()=>gmPrAssemble(F.factory,opt,opt.flavor);
+  function assembled(){
+    const entries=original();
+    for(const m of modules){
+      const body=overrides.get(keyOf(m));
+      if(body==null)continue;
+      const entry=entries.find(e=>e.moduleId===m.id);
+      if(entry)entry.text=body;
+      else entries.push({moduleId:m.id,name:m.name,text:body});
+    }
+    return entries.sort((a,b)=>GM_PR_ORDER[a.moduleId]-GM_PR_ORDER[b.moduleId]);
+  }
+  const modText=id=>assembled().find(m=>m.moduleId===id)?.text||'';
+  const enabled=id=>id==='dark'?state.darkOn&&on.dark:on[id];
+  const allText=()=>assembled().filter(m=>enabled(m.moduleId)).map(m=>m.text).join('\n\n');
+  let detail='预览';
+  function modulePage(){
+    const m=selected,k=keyOf(m),active=overrides.has(k),text=modText(m.id),draft=buffers.get(k)??text;
+    const remove=()=>ask('停用当前口味的整篇稿，恢复分段稿？整篇文字会留在编辑框中。',()=>refresh(()=>{
+      if(!buffers.has(k))buffers.set(k,text);
+      overrides.delete(k);
+      detail='分段微调';
+    }));
+    const header=bar(btn('← 模块列表',back)+grow(head(m.name))+(detail==='整篇编辑'?btn('复制草稿',()=>copy(m.name,buffers.get(k)??text)):modCopy(m)));
+    const tools=box('',row(grow(flavors()),note(`当前生效 · ${active?'整篇稿':'分段稿'} · ≈ ${estimate(text)} tokens`))+
+      choices(['预览','整篇编辑','分段微调'],detail,v=>detail=v)+
+      toggle('锁定本模块 · 不自动更新',opt.locks,m.id));
+    let body;
+    if(detail==='整篇编辑'){
+      const update=v=>{buffers.set(k,v);$('#fullCount').textContent=`草稿 ≈ ${estimate(v)} tokens`};
+      body=box('',note('仅替换当前口味的文字。原分段稿保留，官方更新不会自动合入整篇稿。')+
+        field('编辑完整模块',draft,update,16,'id="fullModule"')+
+        row(grow(`<span id="fullCount">草稿 ≈ ${estimate(draft)} tokens</span>`),
+          btn('撤销草稿',()=>refresh(()=>buffers.delete(k))),
+          btn('保存整篇',()=>{
+            const value=buffers.get(k)??text;
+            if(!value.trim())return toast('原文不能为空，若不想发送请关闭模块','warn');
+            refresh(()=>{overrides.set(k,value);buffers.delete(k);detail='预览'});
+            toast('整篇稿已用于当前口味','ok');
+          },'primary')));
+    }else if(detail==='分段微调'){
+      body=active?box('整篇稿正在生效',note('切回后才能按段编辑。另一种口味不受切回操作影响。')+btn('切回分段稿',remove)):
+        note('分段保留每处修改，方便对照官方更新。共用段落会同时影响两种口味。')+segmentsPage();
+    }else{
+      body=box('',(active?row(btn('切回分段稿',remove)):'')+txt(text||'暂无生效文字'));
+    }
+    return wrap(header+tools+body);
+  }
+
+  const placement={custom:false,depth:2};
+  const manualAtDepth=()=>opt.demand&&placement.custom;
+  function demandOptions(){
+    const sw=toggle('按需发送手册',opt,'demand');
+    if(!opt.auto||!on.rule)return sw+note('自动挂载和手册模块都开启时才生效。手动复制到预设的内容不受控制。');
+    if(!opt.demand)return sw+note('常驻在角色定义前。开启后，仅在调度台发出事件正文时附带手册。');
+    const warning=()=>placement.depth===1?'深度 1 与调度台、协议同层，先后顺序需实测。':
+      placement.depth===0?'深度 0 位于最新消息之后。':'从聊天末尾往前数，数值越大越靠前。调度台与协议在深度 1。';
+    return sw+note('只在调度台发出事件正文时附带手册。')+
+      '<div class="manual-place">'+head('手册位置')+
+      choices(['角色定义前','聊天深度'],placement.custom?'聊天深度':'角色定义前',v=>placement.custom=v==='聊天深度')+
+      (placement.custom?
+        field('注入深度 · 系统消息',placement.depth,v=>{
+          if(v!=='')placement.depth=Math.round(clamp(v,0,10000));
+          $('#depthHint').textContent=warning();
+        },'number','id="manualDepth" min="0" max="10000" step="1"')+
+        '<div id="depthHint" class="xnote">'+warning()+'</div>':
+        note('沿用自动世界书的原位置。'))+'</div>';
+  }
+  document.addEventListener('change',e=>{
+    if(e.target.id==='manualDepth')e.target.value=placement.depth;
+  });
+  function activeTemplates(){return Object.fromEntries(Object.entries(opt.tpl).filter(([,v])=>typeof v==='string'&&v.trim()))}
+  function injection(){
+    
+    const meta={},engine=prefsUI.engine;
+const dispatch=engine?gmRenderDispatch(pendingPick||null,{暂停:state.paused,暗线:local().threads,占用:sched.占用,静默:quiet},{dispatchMeta:meta,preview:{_protoOn:opt.proto,_darkOn:state.darkOn,gm_render_tpl:activeTemplates(),gm_prompts:{on:opt.auto,mods:{rule:{off:!on.rule},dark:{off:!on.dark}}}}}):'';
+    const protocol=engine&&opt.proto?effective():'';
+    const rules=assembled().filter(m=>opt.auto&&enabled(m.moduleId)&&
+      (engine||!['rule','dark'].includes(m.moduleId))&&
+      !(m.moduleId==='rule'&&opt.demand&&meta.hasEvent===false));
+    const world=rules.map(m=>m.text).join('\n\n');
+    const total=estimate(world)+estimate(dispatch)+estimate(protocol);
+    return {rules,world,dispatch,protocol,total};
+  }
+  const tokenLine=r=>`世界书 ${estimate(r.world)} · 调度台 ${estimate(r.dispatch)} · 协议 ${estimate(r.protocol)}`;
+  function previewEntry(){
+    const r=injection();
+    return `<section class="block cost16">${row(grow(`<b id="tokenTotal">本轮 GM ≈ ${r.total} tokens</b><div class="xnote" id="tokenParts">${tokenLine(r)}</div>`),btn('合并预览',()=>navigate('summary')))}</section>`;
+  }
+  document.addEventListener('input',()=>{
+    if(!$('#tokenTotal'))return;
+    const r=injection();
+    $('#tokenTotal').textContent=`本轮 GM ≈ ${r.total} tokens`;
+    $('#tokenParts').textContent=tokenLine(r);
+    const count=$('#mineCount');
+    if(count)count.textContent=`≈ ${estimate(opt.mine.trim()?opt.mine:'')} tokens`;
+  });
+  function summaryPage(){
+    const r=injection();
+    const missing=!opt.auto?'已关闭自动挂载，手动粘贴的预设不计入。':!r.world?'本轮无自动挂载条目。':'';
+    const included=new Set(r.rules.map(m=>m.moduleId));
+    const skipped=modules.filter(m=>!included.has(m.id)&&enabled(m.id)&&modText(m.id)).map(m=>m.name);
+    return wrap(bar(btn('← 提示词',back)+head('本轮合并预览'))+
+      box(`本轮 GM ≈ ${r.total} tokens`,note(tokenLine(r))+note('按当前聊天与开关估算，仅含 GM 新增文本。聊天历史、其他预设与独立写手请求不计入。实际用量取决于模型和最终组装。'))+
+      box('自动世界书',note(missing)+(skipped.length?note('本轮未注入 · '+skipped.join('、')):'')+
+        r.rules.filter(m=>m.moduleId!=='rule'||!manualAtDepth()).map(m=>fold('inspect'+m.moduleId,`${m.name} · ≈ ${estimate(m.text)} tokens`,txt(m.text))).join('')+
+        (manualAtDepth()&&included.has('rule')?fold('inspectrule',`GM规则手册 · 聊天深度 ${placement.depth} · ≈ ${estimate(modText('rule'))} tokens`,note('系统消息 · 单独注入，仍计入世界书。本页按来源分组。')+txt(modText('rule'))):''))+
+      (r.dispatch?fold('dispatch','调度台 · ≈ '+estimate(r.dispatch)+' tokens',txt(r.dispatch),true):note('引擎已关闭，调度台不注入。'))+
+      (r.protocol?fold('protocol','引擎协议 · ≈ '+estimate(r.protocol)+' tokens',txt(r.protocol)):note('协议已关闭，不注入')));
+  }
+
+  const flavors=()=>choices(['Gemini','Claude'],opt.flavor==='gemini'?'Gemini':'Claude',v=>opt.flavor=v.toLowerCase());
+  const modCopy=m=>btn('复制',()=>copy(m.name+' · '+opt.flavor,modText(m.id)));
+const modSwitch=m=>(m.id==='dark'?toggle('',state,'darkOn')+(!on.dark?btn('恢复手册',()=>refresh(()=>on.dark=true)):''):toggle('',on,m.id)).replace('aria-label=""','aria-label="'+esc(m.name)+'"');
+  const tabNames=['GM 规则','调度与协议','AI 写手'];
+  function prompts(){
+    const mine=modules.find(m=>m.id==='mine');
+    return `<div class="lib-subnav">${tabNames.map((t,i)=>`<button class="lib-subtab ${panel===i?'on':''}" data-act="studio" data-x="${reg(()=>refresh(()=>panel=i))}">${t}</button>`).join('')}</div>`+wrap(
+      (panel===2?'':previewEntry())+(panel===1?protocol():panel===2?writerTemplates():
+      box('',toggle('自动挂载世界书「GM引擎·自动」',opt,'auto')+row(grow(flavors()),btn('复制全部已开模块',()=>copy('已开模块',allText()),'primary'))+
+      note('手动复制到预设后，可关闭自动挂载以免重复。暗线总开关与跑团页同步。复制全部包含开启但本轮按需省略的模块。'))+
+      box('',row(grow(head('我的需求')+`<small id="mineCount">≈ ${estimate(opt.mine.trim()?opt.mine:'')} tokens</small>`),btn('预览',()=>preview('我的需求',[['当前内容',opt.mine]])),modCopy(mine),modSwitch(mine))+bind('留空不生成条目',opt,'mine',3)+
+      (mine.example?btn('填入官方范例',()=>{const fill=()=>refresh(()=>opt.mine=mine.example);if(opt.mine)ask('用范例替换当前需求？',fill);else fill()}):''))+
+      box('官方 GM 规则',modules.filter(m=>m!==mine).map(m=>line(row(grow(head(m.name)+note('≈ '+estimate(modText(m.id))+' tokens · '+(overrides.has(keyOf(m))?'整篇稿':m.sections.some(s=>s.flavor||s.segs.some(g=>g.flavor))?'含专属段落':'共用')+(opt.locks[m.id]?' · 已锁定':''))),modCopy(m),btn('查看 / 编辑 ›',()=>{selected=m;detail='预览';navigate('module')}),modSwitch(m))+
+      (m.id==='rule'?demandOptions():m.id==='dark'?note('与跑团和协议同步。关闭后保留已有暗线，暂停记账。'):''))).join(''))));
+  }
+  let selected,editing;
+  const matches=x=>!x.flavor||x.flavor===opt.flavor;
+  const diff=(a,b)=>`<div class="xcols"><div>${note('我的内容')+txt(a)}</div><div>${note('官方内容')+txt(b)}</div></div>`;
+  function segmentsPage(){
+    const m=selected, ids=m.sections.flatMap(s=>s.segs.map(x=>x.id));
+    const editor=(id,val,save)=>editing?.id===id?bind('编辑段落',editing,'value',5)+row(btn('取消',()=>refresh(()=>{if(editing.fresh)opt.added=opt.added.filter(a=>a!==id);editing=null})),btn('保存',()=>refresh(()=>{save(editing.value);editing=null}),'primary')):
+       btn('编辑',()=>refresh(()=>editing={id,value:val}));
+    return (box('',btn('分段稿恢复官方',async()=>await gmDlgConfirm('恢复两种口味的全部段落并移除追加内容？')&&refresh(()=>{ids.forEach(k=>delete opt.segs[k]);opt.added=opt.added.filter(a=>!ids.includes(a.after));editing=null})))+
+      m.sections.filter(matches).map(s=>box(s.title,s.segs.filter(matches).map(g=>{
+        const u=opt.segs[g.id]??={base:g.base},v=u.text??g.text;
+        return line(note((u.off?'已关闭':u.text!=null?'我改过':'官方原文')+' · '+(g.flavor||s.flavor||'两口味共用')+(g.base!==u.base?' · 官方有新版':''))+
+          (editing?.id===g.id?'':txt(v))+row(editor(g.id,v,t=>u.text=t),btn(u.off?'开启':'关掉此段',()=>refresh(()=>u.off=!u.off)),btn('＋ 在后方加一段',()=>refresh(()=>{const a={after:g.id,text:''};opt.added.push(a);editing={id:a,value:'',fresh:true}})),
+          u.text!=null||u.off?btn('恢复官方',()=>refresh(()=>{delete opt.segs[g.id];editing=null})):'' )+
+          (u.text!=null?fold(g.id,'对比差异',diff(v,g.text)):'')+
+          opt.added.filter(a=>a.after===g.id).map(a=>line(note('我的追加')+txt(a.text)+row(editor(a,a.text,t=>a.text=t),btn('移除',()=>refresh(()=>opt.added.splice(opt.added.indexOf(a),1)))))).join(''));
+      }).join(''))).join(''));
+  }
+  const estimate=gmTokenEstimate;
+  const preview=(title,parts)=>show(title,()=>note('本地估算 ≈ '+parts.reduce((sum,p)=>sum+estimate(p[1]),0)+' tokens')+parts.map(([k,v])=>line(head(k+' ≈ '+estimate(v))+txt(v))).join(''));
+  const effective=()=> (state.darkOn?'':GM_DARK_OFF_LINE+'\n\n')+(opt.raw.trim()?opt.raw:F.proto).split('\n').filter(l=>opt[l.match(/^\s*(NOW|NEXT)\s*[｜|：:]/)?.[1]]!==false).join('\n');
+  const common=['ev_empty','oc_mid','oc_last','ev_window','dark_empty','paused'];
+
+  function protocol(){
+    const templateValue=k=>opt.tpl[k]??F.tpl.def[k];
+
+    const edit=k=>line(field(F.tpl.labels[k]||k,templateValue(k),v=>opt.tpl[k]=v,3,`placeholder="${esc(F.tpl.def[k])}"`)+row(grow(note((F.tpl.def[k].match(/\{[^}]+\}/g)||[]).join(' '))),btn('恢复',()=>refresh(()=>delete opt.tpl[k]))));
+    return box('引擎协议',toggle('自动注入记账协议',opt,'proto')+note('让模型按引擎格式回写日期、暗线等信息。预设已包含同一份协议时，可关闭自动注入。')+toggle('场景锚点 NOW',opt,'NOW')+note('记录当前时间和地点。预设或角色卡已有时空锚点时，可关闭以免重复。')+
+    toggle('后续动向 NEXT',opt,'NEXT')+note('提示 NPC 接下来的行动。角色卡或预设已有角色日程时，可单独关闭。')+toggle('暗线总开关 · 与跑团同步',state,'darkOn')+
+    (!opt.proto?note('关闭协议后，调度台也会隐藏暗线段落，保留暗线总开关的选择。'):'')+note((unlocked?'微调已解锁':'解析接口已锁定')+(opt.proto?'':' · 已停止注入，仍可复制到预设'))+
+    row(btn('复制协议',()=>copy('协议',effective()),'primary'),btn(unlocked?'锁回':'解锁微调',()=>{if(unlocked)refresh(()=>unlocked=false);else ask('修改字段名可能导致暗线或日期无法解析，仍要解锁？',()=>refresh(()=>unlocked=true))}))+
+    (unlocked?bind('原稿 · 开关只裁剪输出，不会删除原文',opt,'raw',12)+btn('恢复官方',async()=>await gmDlgConfirm('清除协议微调？')&&refresh(()=>opt.raw=F.proto)):''))+
+    box('GM 调度台文案',note('留空沿用官方原句，修改时保留花括号变量。')+row(btn('全部恢复官方',async()=>await gmDlgConfirm('恢复全部 27 句？')&&refresh(()=>opt.tpl={})))+
+    fold('common','常用项 · 6 句',common.map(edit).join(''),true)+fold('other','其他格式句 · 21 句',F.tpl.order.filter(k=>!common.includes(k)).map(edit).join('')));
+  }
+  const writerDraft={},templates=F.writer.filter(p=>p.key!=='tagDef');
+
+ const choicesByType={};
+ function preset(id){
+   const pref=id==='写作偏好',key=pref?'prefPresets':'promptTemplates',cur=pref?'prefCur':'promptCur';
+   const list=ac[key]||[],names=list.map(p=>p.name);
+   const chosen=choicesByType[id]??=names.includes(ac[cur])?ac[cur]:names[0];
+   const current=()=>list.find(p=>p.name===choicesByType[id]);
+   const save=()=>session.action(async()=>{
+    const name=(await gmDlgPrompt('预设名称',choicesByType[id]||''))?.trim();
+    if(!name||names.includes(name)&&!await gmDlgConfirm('覆盖已有预设？'))return;
+    const entry={name,ts:Date.now()};
+    if(pref)entry.snap=gmAiPrefSnapshot(gmAiCfg());
+    else{
+      const group=await gmDlgPrompt('预设分组',current()?.group||'默认分组');
+      if(group==null)return;
+      Object.assign(entry,writerDraft,{group:group.trim()||'默认分组'});
+    }
+    return gmAiSaveCfg({[key]:[...list.filter(p=>p.name!==name),entry],[cur]:name});
+   });
+   const load=()=>session.action(()=>{
+    const t=current();
+    return gmAiSaveCfg(pref?{...gmAiPrefSnapshot(t.snap||{}),prefCur:t.name}:{promptCur:t.name,promptSys:t.sys||'',promptUser:t.user||'',seedUsageText:t.seedUsage,leapUsageText:t.leapUsage,useRecentDedup:t.recent});
+   });
+   const remove=()=>session.action(async()=>{
+     const t=current();
+     if(await gmDlgConfirm('删除预设「'+t.name+'」？'))return gmAiSaveCfg({[key]:list.filter(p=>p!==t),[cur]:ac[cur]===t.name?'':ac[cur]});
+   });
+   return row(list.length?field(id,chosen,v=>choicesByType[id]=v,names):'',btn('存为预设',save),list.length?btn('载入',load)+btn('删除',remove):'');
+ }
+ function writerTemplates(){
+ return box('AI 写手模板',note('仅用于独立写事件。留空沿用内置模板。预览时随机抽取任务，不发送请求。')+preset('写手模板')+
+ btn('预览写手报文 · Token',()=>session.action(async()=>{
+  const messages=await gmAiGenerateBatch({count:ai.count,pool:ai.range==='按权重随机'?'':ai.range,previewOnly:true});
+  preview('写手报文预览',messages.map(m=>[m.role==='system'?'系统':'用户',m.content]));
+ },false)))+
+
+    templates.map(p=>fold('tpl'+p.key,p.label,bind('模板',writerDraft,p.key,9)+note([...new Set(p.text.match(/\{\{.*?\}\}/g)||[])].join(' '))+row(btn('填入默认原文',()=>refresh(()=>writerDraft[p.key]=p.text)),btn('清空回默认',()=>refresh(()=>delete writerDraft[p.key]))))).join('')+
+toggle('附带最近 5 条防撞车',writerDraft,'recent')+bar(btn('保存写手提示词',()=>{session.sync();gmRQueue.then(()=>{if(!session.failed)toast('写手提示词已保存','ok')})},'primary'),true);
+  }
+
+
+  const ai={on:false,rate:30,count:3,range:'按权重随机',auto:false,refill:false,min:3,amount:5,seed:true,leap:true};
+  const prefs={text:'',gender:'女',scale:'按池自带',tag:50,gm:25};
+const drafts=gmAiDrafts(),stock=gmAiPoolEntries(),historyList=gmAiUsedList(),seedOn=gmAiSeedEnabledMap(ac);
+  function excerpt(){
+    const items=[...new Set(opt.mine.split(/\n+/).map(s=>s.trim()).filter(Boolean))], chosen=new Set();
+    if(!items.length)return toast('请先在提示词页填写「我的需求」','warn');
+    show('摘录我的需求',()=>items.map(t=>`<label class="xrow"><input type="checkbox" data-bind="${reg(()=>{if(chosen.has(t))chosen.delete(t);else chosen.add(t);$('#exPreview').textContent=[...chosen].join('\n')})}">${esc(t)}</label>`).join('')+note('待追加 · 跳过重复段落')+'<div class="xtext" id="exPreview"></div>',()=>btn('追加到偏好',()=>{prefs.text=[prefs.text,...[...chosen].filter(t=>!prefs.text.split('\n').map(s=>s.trim()).includes(t))].filter(Boolean).join('\n');closeModal()},'primary'));
+  }
+
+ function eventGroup(list){
+  const draft=list===drafts,used=list===historyList;
+  return list.map(item=>{
+   const ev=draft?item.ev:item,id=item.id;
+   const edit=async()=>{const body=await gmDlgPrompt('编辑草稿',ev.t,{multiline:true});if(!body?.trim())return;session.action(async()=>{const a=gmAiDrafts(),d=a.find(x=>x.id===id);if(!d)throw Error('草稿已变动');d.ev.t=body.trim();await gmAiWriteDrafts(a)})};
+   const dest=async()=>{const pool=await gmDlgPrompt('目标池名称',gmAiGuessSourcePool(ev,item.pool)||'自定义');if(pool==null)return;if(!poolDef(pool))return toast('找不到目标池','warn');session.action(()=>draft?gmAiDraftToPool(id,pool):used?gmAiUsedRestore(id,pool):gmAiPromoteFromAiPool(id,pool))};
+   return line((ev.warn?note(ev.warn):"")+txt(ev.t)+row(draft?btn('编辑',edit):'',draft||used?btn(draft?'入盲盒':'恢复',()=>session.action(()=>draft?gmAiDraftToPool(id):gmAiUsedRestore(id))):'',btn('移到正式池',dest),btn('删除',async()=>await gmDlgConfirm('删除这条事件？')&&session.action(()=>draft?gmAiDraftDrop(id):used?gmAiUsedDel(id):gmAiPoolDel(id)),'danger')));
+  }).join('');
+ }
+
+  function seedPage(){
+    const s=F.seeds;
+    return fold('seeds','种子词库与跳板词',row(btn('导出词库',()=>saveFile('词库',s)),btn('导入词库',()=>loadFile(async data=>{
+      const valid=a=>Array.isArray(a)&&a.every(t=>typeof t==='string');
+      if(!valid(data.跳板词)||!Object.keys(s.种子包).every(k=>valid(data.种子包?.[k])))throw Error();
+      if(await gmDlgConfirm('用文件替换当前词库？'))refresh(()=>F.seeds=data)
+    })))+Object.entries({...s.种子包,跳板词:s.跳板词}).map(([k,a])=>{
+      seedOn[k]??=true;
+      return fold('seed'+k,k+' · '+a.length+' 词',toggle('参与抽取',k==='跳板词'?ai:seedOn,k==='跳板词'?'leap':k)+field('每行一个词',a.join('\n'),v=>{if(k==='跳板词')s.跳板词=words(v);else s.种子包[k]=words(v)},7))
+    }).join(''));
+  }
+  function writer(){
+ const quick=ac.src==='external'&&ac.presets?.length?field('API 预设',ac.presetCur,name=>session.action(()=>{
+   const p=gmAiCfg().presets.find(x=>x.name===name);
+   if(p)return gmAiSaveCfg({presetCur:name,url:p.url,key:p.key,model:p.model});
+ }),['',...ac.presets.map(x=>x.name)]):'';
+
+ const generate=()=>session.action(async()=>{
+  if(!prefsUI.engine)throw Error('请先开启引擎');
+  toast('正在写事件…');
+  const result=await gmAiGenerateBatch({count:ai.count,pool:ai.range==='按权重随机'?'':ai.range});
+  if(session.ctx.stamp!==gmRContext().stamp)throw Error('聊天已切换，已停止入库');
+  for(const item of result.items)await (ai.auto?gmAiAdoptOne(item.ev):gmAiDraftAdd(item.why?{...item.ev,id:gmEvKey(item.ev.t),warn:item.why}:item.ev,item.pool?.池名||item.pool?.名,item.pool?.名));
+  for(const item of result.blocked||[])if(item.ev)await gmAiDraftAdd(item.why?{...item.ev,id:gmEvKey(item.ev.t),warn:item.why}:item.ev,item.pool?.池名||item.pool?.名,item.pool?.名);
+  return '写成 '+result.items.length+' 条'+(result.blocked?.length?'，另有 '+result.blocked.length+' 条待检查':'');
+ });
+
+    return wrap(box('',row(grow(head('AI 盲盒尝鲜')),note('库存 '+stock.length+' 条 · 可用 '+available()),toggle('启用尝鲜',ai,'on').replace('aria-label="启用尝鲜"','aria-label="盲盒尝鲜"'))+
+      row(`<input class="a-prob-range" id="freshRate" style="--p:${ai.rate}%" type="range" aria-label="尝鲜比例" min="0" max="100" value="${ai.rate}" data-bind="${reg(v=>{ai.rate=+v;$('#freshRate').style.setProperty('--p',v+'%');$('#rate').textContent=v+'%'})}"><b id="rate">${ai.rate}%</b>`)+
+      note('自动抽签命中后，按此比例优先抽取故事名单内的 AI 盲盒。关闭尝鲜不影响手动写事件或后台补货。')+
+      row(bind('单次条数',ai,'count','number','min="1" max="5"'),bind('范围',ai,'range',['按权重随机',...DATA.pools.filter(p=>p.writer?.on&&!GM_AI_SKIP_POOLS[p.name]).map(p=>p.name)]),btn('写事件',generate,'primary'))+
+refillPanel()+quick+row(grow(note(ac.src==='local'?'酒馆当前 API':'外部 API')),btn('连接设置 ›',api)))+
+      fold('automation','自动化与写作偏好',toggle('自动入池 · 不展示新正文',ai,'auto')+
+      preset('写作偏好')+bind('作者写作偏好',prefs,'text',5)+btn('从「我的需求」摘录…',excerpt)+row(field('玩家性别',prefs.gender,v=>refresh(()=>prefs.gender=v),['女','男','自定义']),bind('尺度',prefs,'scale',['按池自带','低','中','高']))+
+      (prefs.gender==='自定义'?bind('自定义性别',prefs,'custom'):'')+row(bind('题材标签概率 %',prefs,'tag','number','max="100"'),bind('GM 授权概率 %',prefs,'gm','number','max="100"'))+toggle('使用通感跳板词',ai,'leap'))+
+box('草稿区 · '+drafts.length,(drafts.length?row(btn('全部入盲盒池',()=>session.action(gmAiAdoptAll)),btn('清空草稿',async()=>await gmDlgConfirm('清空所有草稿？')&&session.action(()=>gmAiWriteDrafts([])))):'')+eventGroup(drafts))+
+      fold('stock','AI 生成 · 盲盒池（'+stock.length+'）',eventGroup(stock))+fold('history','已用历史（'+historyList.length+'）',eventGroup(historyList))+seedPage());
+  }
+  const pin=mobile=>poolDef('自定义')?`<button class="${mobile?'cat-row xpin':'tree-cat'}" data-act="libPool" data-pool="自定义">★ 灵感池 <span>${poolDef('自定义').events.length} 条</span></button>`:'';
+  const subChoice=(p,d)=>poolFlavorNames(p).size?`<div class="field">子风味${choices(['不指定',...poolFlavorNames(p)],d.sub||'不指定',v=>d.sub=v==='不指定'?'':v)}</div>`:'';
+  function flavorFields(f){
+    return `<div class="xbox">${row(bind('名称',f,'名'),bind('比例 %',f,'比例','number','max="100"'))+row(bind('默认尺度',f,'尺度',[...new Set(['',...DATA.tags.filter(t=>t.type==='尺度').map(t=>t.name),f.尺度||''])]),field('余韵停顿',f.停顿,v=>{if(v==='')delete f.停顿;else f.停顿=Math.round(clamp(v,0,10))},'number','max="10" data-optional placeholder="跟随池"'))+bind('写手切面',f,'切面',2)+bind('专属基调',f,'基调',3)+btn('删除子风味',async()=>{if(await gmDlgConfirm('保存后相关事件将改为跟随池基调。继续？')){f.removed=true;f.node.remove()}},'danger')}</div>`;
+  }
+  function poolFields(p){
+    const m=state.modal;
+    m.extra??={tail:p.tail||'',flavors:clone(p.writer?.flavors||[]).map(f=>({...f,old:f.名})),dynamic:clone(p.dynamic||F.dynamic[p.name])};
+    const x=m.extra;
+    const draw=()=>{
+      $('#moreFlavors').innerHTML=x.flavors.filter(f=>!f.removed).map(flavorFields).join('');
+      x.flavors.filter(f=>!f.removed).forEach((f,i)=>f.node=$$('#moreFlavors>.xbox')[i]);
+    };
+    const dynamic=()=>Object.keys(x.dynamic||{}).map(k=>{
+      const v=x.dynamic[k],label=({nsfw:'包含 NSFW',types:'画外类型',on:'启用番外',tpl:'生成模板',cd:'冷却轮数'})[k]||k;
+      if(typeof v==='boolean')return field(label,v?'开':'关',s=>x.dynamic[k]=s==='开',['开','关']);
+      return Array.isArray(v)?field(label,v.join('、'),s=>x.dynamic[k]=words(s),3):bind(label,x.dynamic,k,k==='cd'?'number':4);
+    }).join('');
+    queueMicrotask(()=>{if($('#moreFlavors'))draw()});
+    return bind('池基调 · 演出尾部要求',x,'tail',3,'id="tailText"')+btn('恢复官方基调',()=>{$('#tailText').value=x.tail=base.pools.find(b=>b.name===p.name)?.tail||''})+
+    (x.dynamic?`<div class="xbox">${head(p.name+'专项设置')}<div id="dynamicFields">${dynamic()}</div>${btn('恢复默认',()=>{x.dynamic=clone(F.dynamic[p.name]);$('#dynamicFields').innerHTML=dynamic()})}</div>`:'')+
+    '<div id="moreFlavors"></div>'+btn('＋ 新增子风味',()=>{x.flavors.push({名:'',比例:0});draw();$$('#moreFlavors input').at(-3)?.focus()});
+  }
+  function commitPool(p){
+    const x=state.modal.extra,active=x.flavors.filter(f=>!f.removed);
+    if(active.some(f=>!f.名?.trim())||new Set(active.map(f=>f.名.trim())).size!==active.length){toast('子风味名称不能为空或重复','warn');return false}
+    for(const e of p.events){const f=x.flavors.find(v=>v.old&&v.old===e.sub);if(f){if(f.removed)delete e.sub;else e.sub=f.名.trim()}}
+    p.tail=x.tail;p.dynamic=x.dynamic;p.writer??={};
+    p.writer.flavors=active.map(({node,old,...f})=>({...f,名:f.名.trim(),比例:+f.比例||0}));
+    return true;
+  }
+  let tagDraft;
+  const tagTools=()=>row(btn('＋ 自由元素',async()=>{
+    const names=words(await gmDlgPrompt('多个词用逗号、顿号分开','')||'');
+    refresh(()=>{for(const name of names)if(!Object.hasOwn(Object.prototype,name)&&!findTag(name))DATA.tags.push({name,type:'元素',def:''});state.tagSearch=''})
+  }),btn('＋ 带定义标签',()=>{
+    const t={name:'',type:'元素',def:''};show('新增标签',()=>bind('标签名',t,'name')+bind('类型',t,'type',[...new Set(['元素',...DATA.tags.map(t=>t.type)])])+bind('定义',t,'def',4),()=>btn('添加',()=>{t.name=t.name.trim();if(!t.name||Object.hasOwn(Object.prototype,t.name)||findTag(t.name)||!t.def.trim())return toast('请填定义和不重复的标签名','warn');DATA.tags.push(t);state.tagSearch='';closeModal()},'primary'))
+  }),btn('恢复官方标签',async()=>await gmDlgConfirm('补齐官方标签并恢复同名定义，保留自建标签？')&&refresh(()=>{for(const t of base.tags){const a=findTag(t.name);if(a)Object.assign(a,t);else DATA.tags.push(clone(t))}})));
+  function tag(t){
+    const save=remove=>{
+      const old=t.name,n=remove?'':tagDraft.name.trim();
+      if(!remove&&(!n||Object.hasOwn(Object.prototype,n)||(n!==old&&findTag(n))))return toast('名称不能为空或重复','warn');
+      const events=DATA.pools.flatMap(p=>p.events).filter(e=>e.tags?.includes(old)||e.tail===old||e.scaleTag===old),poolRefs=DATA.pools.filter(p=>p.tail===old||p.scale===old||p.writer?.flavors?.some(f=>f.尺度===old));
+      if(n!==old)return ask(`${remove?'删除':'改名'}「${old}」？同步更新 ${events.length} 条事件、${poolRefs.length} 个池设置${state.blockedTags.includes(old)?'、全局屏蔽列表':''}。`,commit);
+      commit();
+      function commit(){
+      const replace=a=>[...new Set(a.map(v=>v===old?n:v).filter(Boolean))];
+      refresh(()=>{
+        for(const e of events){if(e.tags)e.tags=replace(e.tags);for(const key of ['tail','scaleTag'])if(e[key]===old){if(n)e[key]=n;else delete e[key]}}
+        for(const p of poolRefs){if(p.tail===old)p.tail=n;if(p.scale===old)p.scale=n;for(const f of p.writer?.flavors||[])if(f.尺度===old)f.尺度=n}
+        state.blockedTags=replace(state.blockedTags);state.libFilterTags=replace(state.libFilterTags);
+        if(state.libEventDraft)state.libEventDraft.tags=replace(state.libEventDraft.tags);
+        if(remove)DATA.tags.splice(DATA.tags.indexOf(t),1);else Object.assign(t,{name:n,def:tagDraft.def});
+        tagDraft=null; state.modal=null;
+      });
+      }
+    };
+    return `<div class="tag-row">${tagDraft?.t===t?bind('名称',tagDraft,'name')+bind('定义',tagDraft,'def',3)+row(btn('保存',()=>save(false),'primary'),btn('取消',()=>refresh(()=>tagDraft=null)),btn('删除',()=>save(true),'danger')):`<button type="button" class="tag-row-head" style="width:100%;background:none;border:none;text-align:left" data-act="studio" data-x="${reg(()=>refresh(()=>tagDraft={...t,t}))}"><span class="tag-name">${esc(t.name)}</span><span class="tag-kind">${esc(t.type)} ›</span></button><div class="tag-def">${esc(t.def||'无定义')}</div>`}</div>`;
+  }
+
+
+  function io(exporting){
+    let pools=DATA.pools,chosen=new Set(pools),overwrite=false,importData;
+    const keys={池子大标签:'category',池子尾部:'tail',池子落地:'land',池子尺度:'scale',池子余韵:'quiet',池子简介:'intro'};
+    function download(){
+      const list=[...chosen];
+      if(!list.length)return toast('请先选择池','warn');
+session.action(async()=>{const pack=await gmEvBuildPack('all');if(list.length!==pools.length)for(const k of ['事件库','池写作',...Object.keys(keys)])pack[k]=Object.fromEntries(Object.entries(pack[k]||{}).filter(([n])=>list.some(p=>p.name===n)));saveFile('GM事件包',pack)},false);
+    }
+    function parse(pack){
+      if(!pack.事件库||Array.isArray(pack.事件库)||typeof pack.事件库!=='object')throw Error();
+      gmEvValidateImport(pack,null);const list=Object.entries(pack.事件库).filter(([n])=>![GM_AI_POOL,"日程"].includes(n)).map(([name,events])=>{
+        if(!name.trim()||Object.hasOwn(Object.prototype,name)||['__proto__','constructor','prototype','日程','AI 生成'].includes(name)||!Array.isArray(events)||events.some(e=>typeof e?.t!=='string'||(e.tags!=null&&(!Array.isArray(e.tags)||e.tags.some(t=>typeof t!=='string')))))throw Error();
+        const p={name,display:name==='自定义'?'灵感池':name,events:events.map(e=>({...e,id:String(e.id||crypto.randomUUID())})),category:DATA.categories[0],writer:{on:true,topic:'',flavors:[]}};
+        for(const [k,v] of Object.entries(keys))if(['number','string'].includes(typeof pack[k]?.[name]))p[v]=pack[k][name];
+        const w=pack.池写作?.[name];
+        if(w&&Array.isArray(w.子风味)&&w.子风味.every(f=>typeof f?.名==='string'))p.writer={on:!!w.开启,topic:String(w.命题||''),flavors:w.子风味};
+        return p;
+      });
+      if(!list.length)throw Error();
+      importData=pack;pools=list;chosen=new Set(list);refresh();
+    }
+    async function load(){
+      if(!chosen.size)return toast('请先选择池','warn');
+if(overwrite&&!await gmDlgConfirm('以文件为准替换所选池及关联配置？请先导出备份。'))return;
+ return session.action(async()=>{const r=await gmEvMergeImport(importData,[...chosen].map(p=>p.name),{force:overwrite});if(r.blocked)throw Error('导入未通过预检');return '新增 '+r.added+' 条，重复 '+r.dup+' 条'});
+    }
+    const changes=p=>{
+      const old=poolDef(p.name)?.events||[];
+      if(exporting)return p.events.length+' 条';
+      if(overwrite)return old.length+' → '+p.events.length+' 条';
+      const ids=new Set(old.map(e=>e.id)),texts=new Set(old.map(e=>e.t));
+      let n=0;
+      for(const e of p.events)if(!ids.has(e.id)&&!texts.has(e.t)){ids.add(e.id);texts.add(e.t);n++}
+      return old.length+' + '+n+' 条';
+    };
+    show(exporting?'导出事件包':'导入事件包',()=>!exporting&&!importData?note('选择 JSON 文件后先预检，确认前不会写入。')+btn('选择文件',()=>loadFile(parse)):
+      note(`${chosen.size} / ${pools.length} 个池 · ${[...chosen].reduce((s,p)=>s+p.events.length,0)} 条 · 请核对范围`)+
+      (exporting?'':choices(['合并导入','覆盖选中池'],overwrite?'覆盖选中池':'合并导入',x=>overwrite=x==='覆盖选中池')+note(overwrite?'将替换选中池的事件与设置':'仅追加，按编号或正文去重，保留已有标签。'))+
+      row(btn(exporting?'整库':'全选',()=>refresh(()=>chosen=new Set(pools))),btn('清除选择',()=>refresh(()=>chosen.clear())))+
+      [...new Set(pools.map(p=>p.category))].map(c=>{
+        const group=pools.filter(p=>p.category===c);
+        return line(row(btn(c,()=>{const all=group.every(p=>chosen.has(p));refresh(()=>group.forEach(p=>all?chosen.delete(p):chosen.add(p)))}))+
+          group.map(p=>pick(p.display+' · '+changes(p),chosen.has(p),()=>refresh(()=>chosen.has(p)?chosen.delete(p):chosen.add(p)))).join(' '));
+      }).join(''),()=>exporting?btn('导出 JSON',download,'primary'):importData?btn(overwrite?'确认覆盖…':'确认合并',load,'primary'):btn('取消',closeModal));
+  }
+
+
+  let generated=drafts.length+stock.length+historyList.length;
+const refill={error:g.gm_refill_halt,last:ac.lastRefill};
+  const available=()=>{const pools=getEffective(state.scene).pools;return stock.filter(e=>Object.hasOwn(pools,e.sourcePool)).length};
+ const refillState=()=>!ai.refill?'关闭':refill.error?'异常暂停':!prefsUI.engine||state.paused?'暂停':available()>=+ai.min?'库存充足':'待补';
+  function dashboard(){
+    const count=updates.reduce((sum,u)=>sum+pending(u),0);
+    const goUpdates=()=>{
+      folds.set('updates',true);
+      goTab('settings');
+      $('[data-fold="updates"]')?.scrollIntoView({block:'start'});
+    };
+    const link=(title,content,fn,warning=false)=>`<button class="a-row dash-link" data-act="studio" data-x="${reg(fn)}"><span class="a-row-label">${title}</span><span class="a-row-value ${warning?'xwarn':''}">${content} <span class="chev">›</span></span></button>`;
+    return link('AI 写手',`<span>尝鲜 ${ai.on?ai.rate+'%':'关闭'} · 补货${refillState()}<small>记录 ${generated} · 可用 ${available()}/${stock.length} · 已用 ${historyList.length}</small></span>`,goAI,!!refill.error)+
+      (count?link('内容更新',`${count} 项待审`,goUpdates,true):'');
+  }
+
+ function refillPanel(){
+  return fold('refill','自动补货 · '+refillState(),toggle('自动补货',ai,'refill')+
+   note('自动补货会使用已配置的 API，可能产生费用。失败或没有入池时暂停。')+
+   row(bind('低于几条补货',ai,'min','number','min="1" max="20"'),bind('每次补几条',ai,'amount','number','min="1" max="5"'))+
+   note(refill.last?'上次 '+new Date(refill.last.ts).toLocaleString()+' · 新增 '+refill.last.added+' 条':'还没有补货记录')+
+   (refill.error?row(note(refill.error),btn('恢复自动补货',()=>session.action(()=>gmGlobWrite({gm_refill_halt:''})))):''),!!refill.error);
+ }
+
+  function quietPanel(){
+    const p=prefsUI;
+    return `<div class="rhythm">${fold('rhythm','平缓余韵期 · 全局'+(p.quiet?'':' · 已关闭'),
+      toggle('落地后暂停新抽签',p,'quiet')+
+      note('所有聊天共用，不随方案切换。关闭后，池和子风味设置也暂停生效。')+
+      (p.quiet?bind('高烈度事件默认停抽轮数',p,'rounds','number','max="10"')+
+      note('先看子风味，再看事件池。两处都留空时才用全局规则，填 0 表示不停抽。')+
+      fold('fallback','无明确尺度时按池判断',bind('视为高烈度的池名，用顿号分隔',p,'pools',2)):'')
+    )}</div>`;
+  }
+  function directCalendar(o){
+    return `<button type="button" class="block direct-cal" data-act="studio" data-x="${reg(()=>session.native('calendar'))}"><b>日历与纪念日</b><span>${o.on?'开':'关'} · ${esc(o.cal)} ›</span></button>`;
+  }
+
+ function updateControls(){
+  return note('引擎 v'+GM_ENGINE_VERSION+(gmUiLoader()?'':' · 手动导入版，通道仅用于内容更新'))+'<div class="update-tools">'+
+    ['stable','beta'].map((k,i)=>pick(i?'测试版':'稳定版',gmUiLoaderChannel()===k,()=>session.action(()=>gmUiSetChannel(k)))).join('')+
+    btn('检查引擎更新',gmUiCheckUpdate)+btn('更新日志',gmUiHistory)+'</div>'+
+    updates.map(u=>line(row(grow(head(u.name)),note(pending(u)+' 项待审'),btn('审阅 / 设置 ›',()=>session.action(()=>{
+     gmUpOpen(u.kind);session.panel.ownerDocument.getElementById('gmplug-review')?.addEventListener('close',()=>session.reload(),{once:true})
+    },false)))+
+    toggle('自动采用无冲突项',{active:u.mode==='smart'},'active',()=>session.action(()=>gmUpWrite(u.kind,u.mode==='smart'?'manual':'smart',undefined,gmUpView(gmGlobRead(),u.kind))))+
+    note(u.mode==='smart'?'智能跟随 · 冲突项仍需确认':u.mode==='manual'?'手动审阅':'完全自主'))).join('')+
+    btn('检查内容更新',()=>session.action(()=>gmContentCheck(true)));
+ }
+
+
+
+ function hydrate(){
+  const u=clone(gmPrRead()),q=gmQuietCfg(),entry=gmUiEntryCfg(),tpl=g.gm_render_tpl||{};
+  Object.assign(prefsUI,{engine:g.gm_engine_off!==true,quiet:q.on,rounds:q.rounds,pools:q.pools.join('、'),script:entry.btn,ball:entry.orb,size:entry.orbSize,opacity:entry.orbOpacity,strip:gmBadgeOn()});
+  Object.assign(ai,{rate:fresh.pct,on:fresh.on,count:ac.batchCount,refill:aw.on,min:aw.threshold,amount:aw.count,leap:ac.leapSeedOn,auto:ac.autoAdopt});
+  Object.assign(prefs,{text:ac.pref,gender:({female:'女',male:'男'})[ac.userGender]||'自定义',custom:ac.userGenderCustom,scale:ac.scaleOverride||'按池自带',tag:ac.tagProb,gm:ac.gmAuthProb});
+  Object.assign(writerDraft,{sys:ac.promptSys,user:ac.promptUser,seedUsage:ac.seedUsageText,leapUsage:ac.leapUsageText,recent:ac.useRecentDedup});
+  Object.assign(opt,{auto:!!u.on,flavor:u.flavor||'gemini',mine:u.mine||'',segs:u.segs||{},added:u.added||[],proto:gmProtoOn(),NOW:g.gm_output?.NOW!==false,NEXT:g.gm_output?.NEXT!==false,demand:!!g.gm_rule_on_demand,locks:u.hold||{},tpl:Object.fromEntries(Object.entries(tpl).filter(([k])=>Object.hasOwn(TPL_DEF,k))),raw:gmProtoText()});
+  for(const m of modules)on[m.id]=!u.mods?.[m.id]?.off;
+  Object.assign(placement,u.placement);
+  for(const [key,value] of Object.entries(u.full||{}))overrides.set(key,value);
+  panel=session.route?.promptIndex||0;
+  session.routeNow=()=>({tab:state.tab,libraryTab:state.libraryTab,runView:state.runView,promptIndex:panel});
+  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  function snapshot(){
+   const c=currentChat().custom;
+   const choice=c?.tuned||c?.frozen||c&&!c.schemeName?{...c,tuned:true}:c?{schemeName:c.schemeName}:null;
+   const cardsMap={...cfg.cards};
+   if(session.ctx.key)cardsMap[session.ctx.key]=cards.active.defaultScheme;
+   for(const [k,v] of Object.entries(cardsMap))if(!schemes[v])delete cardsMap[k];
+   const custom=Object.fromEntries(Object.values(schemes).filter(s=>!s.builtin).map(s=>[s.name,{...g[SCHEME_KEY]?.[s.name],权重:s.pools,我的故事:Object.keys(s.pools),推进权重:s.push,推进开关:s.pushOn}]));
+   const mods={...u.mods};
+   for(const m of modules){
+     if(!on[m.id])mods[m.id]={...mods[m.id],off:true};
+     else if(mods[m.id]?.off)delete mods[m.id];
+   }
+   const segs=Object.fromEntries(Object.entries(opt.segs).filter(([,v])=>v.off||v.text!=null));
+   const render={...tpl};
+   for(const k of Object.keys(TPL_DEF))delete render[k];
+   Object.assign(render,activeTemplates(),{[GM_PROTO_ON_KEY]:opt.proto,[GM_DARK_ON_KEY]:state.darkOn});
+   if(opt.raw===F.proto)delete render[GM_PROTO_KEY];else render[GM_PROTO_KEY]=opt.raw;
+   const p=prefsUI;
+   return clone({choice,paused:state.paused,threads:local().threads,engine:p.engine,dark:state.darkOn,auto:opt.auto,
+    pr:{flavor:opt.flavor,mods,hold:opt.locks,mine:opt.mine,segs,added:opt.added,placement,full:Object.fromEntries(overrides)},
+    global:{
+     [GM_R_KEY]:{...cfg,prob:globalProb,mask:state.mask,tags:state.blockedTags,scheme:globalScheme,cards:cardsMap,seen:!state.firstUse},
+     [SCHEME_KEY]:custom,[SCHEME_CUR]:globalScheme,gm_nav_pos:state.tabsPos,gm_ui_theme:state.theme,gm_entry_btn:p.script,gm_entry_orb:p.ball,gm_orb_size:+p.size,gm_orb_opacity:+p.opacity,gm_badge_on:p.strip,
+     gm_quiet_on:p.quiet,gm_quiet_rounds:+p.rounds,gm_quiet_pools:words(p.pools),
+     gm_render_tpl:render,gm_output:{...g.gm_output,NOW:opt.NOW,NEXT:opt.NEXT},gm_rule_on_demand:opt.demand,
+     gm_ai_seed_packs:F.seeds.种子包,gm_ai_leap_seeds:F.seeds.跳板词,gm_fresh_on:ai.on,gm_fresh_pct:ai.rate},
+    writer:{batchCount:+ai.count,autoAdopt:ai.auto,autoWrite:{on:ai.refill,threshold:+ai.min,count:+ai.amount},leapSeedOn:ai.leap,seedPacks:seedOn,
+     pref:prefs.text,userGender:({'女':'female','男':'male'})[prefs.gender]||'custom',userGenderCustom:prefs.custom,scaleOverride:prefs.scale==='按池自带'?'':prefs.scale,tagProb:+prefs.tag,gmAuthProb:+prefs.gm,
+     promptSys:writerDraft.sys||'',promptUser:writerDraft.user||'',seedUsageText:writerDraft.seedUsage||'',leapUsageText:writerDraft.leapUsage||'',useRecentDedup:!!writerDraft.recent}});
+  }
+  const diff=(a,b)=>Object.fromEntries(Object.entries(b).filter(([k,v])=>!same(a[k],v)));
+  let prev=snapshot(),library=clone(DATA),timer;
+  function checkChat(){if(session.ctx.stamp!==gmRContext().stamp)throw Error('聊天已切换，操作已停止')}
+  session.sync=(checkLib=true)=>{
+   clearTimeout(timer);
+   if(session.closed||session.failed)return;
+   const next=snapshot(),old=prev,before=library,after=checkLib&&!same(DATA,before)?clone(DATA):before;
+   if(same(old,next)&&before===after)return;
+   prev=next;library=after;
+   gmREnqueue(async()=>{
+    if(session.failed)return;
+    checkChat();
+    const patch=diff(old.global,next.global),w=diff(old.writer,next.writer);
+    if(before!==after)Object.assign(patch,gmRLibraryPatch(before,after,gmGlobRead()));
+    if(Object.keys(patch).length&&!await gmGlobWrite(patch))throw Error('全局设置保存失败');
+    if(Object.keys(w).length&&!await gmAiSaveCfg(w))throw Error('写手设置保存失败');
+    if(!same(old.choice,next.choice)||old.paused!==next.paused){
+     checkChat();
+     const t=gmRead()||{};
+     if(!same(old.choice,next.choice))t.gm_r17={...t.gm_r17,choice:next.choice};
+     if(old.paused!==next.paused)t.事件调度={...t.事件调度,暂停:next.paused};
+     if(!await gmWrite(t))throw Error('聊天设置保存失败');
+    }
+    if(!same(old.threads,next.threads)){
+     if(!same(readThreads(),old.threads))throw Error('暗线已随楼层变化，未覆盖新内容');
+     checkChat();
+     const r=await gmDarkCommit(next.threads);
+     if(!r.ok)throw Error(gmDarkErrText(r));
+     if(!r.synced)session.warn('暗线已保存，本楼尚无可同步的快照');
+    }
+    if(old.engine!==next.engine)await gmUiSetEngineOn(next.engine);
+    if(!same(old.pr,next.pr)||next.auto!==old.auto){
+      const delta=diff(old.pr,next.pr);
+      if(!await gmPrRun('edit',v=>Object.assign(v,delta,{flavor:next.pr.flavor})))throw Error('提示词保存失败');
+    }
+    if(next.auto!==old.auto){
+      if(!!gmPrRead().on!==next.auto&&!await gmPrRun('toggle'))throw Error('世界书挂载状态未改变');
+    }else if(next.auto&&(old.dark!==next.dark||'gm_rule_on_demand' in patch||!same(old.pr.placement,next.pr.placement)||!same(old.pr.full,next.pr.full)||old.pr.flavor!==next.pr.flavor||!same(old.pr.mods,next.pr.mods))){
+      clearTimeout(gmPrTimer);if(await gmPrRun('flush')===false)throw Error('手册同步失败');
+    }
+    if(Object.keys(patch).some(k=>/^gm_(ui_theme|entry_|orb_|nav_pos)/.test(k))){gmUiApplyTheme();gmUiApplyEntries()}
+    gmBadgeSync();
+   }).catch(e=>{session.failed=true;session.warn(e.message+'，请重开面板核对')});
+  };
+  for(const name of ['click','change','drop','input'])document.addEventListener(name,e=>{
+   if(name==='input'&&e.target.matches('textarea,input[type=text],input[type=number],input[type=range]')){clearTimeout(timer);timer=setTimeout(()=>session.sync(false),250)}
+   else session.sync(name!=='input'&&state.tab==='library');
+  });
+  session.action=async(fn,reload=true)=>{
+   if(session.busy||session.failed)return;
+   session.busy=true;
+   try{
+    session.sync();await gmRQueue;
+    if(session.closed||session.failed)return;
+    checkChat();
+    const result=await fn();
+    if(result===false)return toast('未执行或未保存，请核对当前状态','warn');
+    if(reload&&!session.closed){await session.reload();if(typeof result==='string')gmRSession?.status(result)}
+   }catch(e){toast(e.message,'warn')}finally{session.busy=false}
+  };
+  session.refreshRound=()=>{
+   if(session.closed||session.busy||session.back||state.modal||state.tab!=='run'||state.runView!=='home'||document.activeElement?.matches('textarea,input'))return;
+   if(state.arrangementText!==(sched.强制注入?.t||sched.抽签槽?.t||''))return;
+   session.reload().catch(e=>session.warn(e.message));
+  };
+  session.refreshStock=()=>{
+   if(session.closed)return;
+   stock.splice(0,stock.length,...gmAiPoolEntries());
+   refill.error=gmGlobRead().gm_refill_halt;refill.last=gmAiCfg().lastRefill;
+   generated=drafts.length+stock.length+historyList.length;
+   if(!state.modal&&((state.tab==='run'&&state.runView==='home')||(state.tab==='library'&&state.libraryTab==='ai'))&&!document.activeElement?.matches('textarea,input'))refresh();
+  };
+ }
+
+
+  const prefsUI={engine:true,quiet:true,rounds:2,script:true,ball:false,size:48,opacity:90,channel:'测试版',sync:true};
+
+ const updates=['events','prompts'].map((kind,i)=>({kind,name:i?'提示词':'事件库',mode:gmUpMode(g,kind)}));
+ const pending=u=>g[GM_UP_KEY]?.[u.kind]?.pending||0;
+ const connection={source:ac.src==='local'?'酒馆当前 API':'外部 API'};
+ const rx=gmRxHost()?.extensionSettings?.[GM_RX_KEY]||{};
+ const calendar=()=>'',review=()=>'';
+
+  const themes={night:'曜石香槟',ocean:'深海墨银',mono:'钛灰冷银',ivory:'羊皮暖白',rice:'宣纸米灰',mist:'极简雾白'};
+  function settings(){
+    const p=prefsUI,o=local(),cnt=updates.reduce((n,u)=>n+pending(u),0);
+
+    return wrap(box('',toggle('启用 GM 调度引擎',p,'engine')+(!p.engine?note('已停用 · 将停止抽签、注入和后台补货。'):''))+
+box('写手 API 连接',row(note(connection.source),btn('连接设置 ›',api)))+
+    directCalendar(o)+
+    fold('appearance','外观、入口与消息面板',head('主题')+row(...Object.entries(themes).map(([id,n])=>btn(n,()=>setTheme(id),'',`data-color="${id}" aria-pressed="${id===state.theme}"`)))+
+      head('页签位置')+choices(['顶部','底部'],state.tabsPos==='top'?'顶部':'底部',v=>state.tabsPos=v==='顶部'?'top':'bottom')+note('魔杖菜单常驻')+
+      toggle('输入框上方脚本按钮',p,'script')+toggle('可拖动悬浮球',p,'ball')+(p.ball?row(bind('大小 px',p,'size','number','min="32" max="80"'),bind('不透明度 %',p,'opacity','number','min="20" max="100"')):'')+toggle('本轮事件小条',p,'strip')+
+line(head('消息美化正则')+note('命运骰台 / 隐藏变量 / 清理旧笔记')+row(btn('安装并同步',()=>session.action(()=>gmRxAction('install'))),rx.auto?btn('暂停同步',()=>session.action(()=>gmRxAction('pause'))):'',rx.backup?.length?btn('撤销上次改动',()=>session.action(()=>gmRxAction('undo'))):'')))+
+    fold('updates','版本与官方内容 · '+cnt+' 项待审',updateControls(),cnt>0)+
+    fold('help','帮助、状态与重置',row(btn('重看三步引导',()=>show('开始跑团',()=>txt('1　选一个故事方案。\n2　调整抽签概率和屏蔽项。\n3　继续聊天，或临时安排下一轮。'))),btn('恢复首次使用状态',()=>{state.firstUse=true;toast('下次进入跑团时显示向导')}))+
+      fold('overview','当前配置概览',txt(['抽签概率 '+currentChat().prob+'%','故事 '+(getEffective(state.scene).schemeName||'自定义'),'暗线 '+darkLabel(),'日历 '+(o.on?'开':'关'),'主题 '+themes[state.theme],'写手 '+(p.reveal?connection.source:'来源已隐藏')].join('\n'))+toggle('显示写手来源',p,'reveal'))+
+line(btn('运行自检',()=>session.native('check'))+btn('恢复出厂设置…',()=>session.action(gmResetAllCustom),'danger'))));
+  }
+hydrate();
+return {dashboard,quietPanel,ask,engine:()=>prefsUI.engine,begin:()=>handlers.length=0,action:run,modal:()=>dialog(),lock:()=>unlocked=false,key:()=>childView?childView+(childView==='module'?selected.id:''):state.tab==='prompt'?'prompt'+panel:'',leave,child,api,calLink,roundLabel,roundBody,dark,darkLabel,jump,aiNotice,prompts,writer,settings,calendar,pin,tagTools,tag,subChoice,poolFields,commitPool,io};
+}
+  boot();
+})();
+
+}
 
 /* ══════════ ④d 事件编辑 + 导入导出 ══════════ */
 // GM 调度引擎 · 事件编辑 + 导入导出（面板 UI）
@@ -12103,6 +15688,7 @@ async function gmResetAllCustom() {
     await gmGlobWrite({
       'gm_pool_writer': {},
       'gm_weight_schemes': {},
+      gm_panel_r17:null,gm_refill_halt:'',
       'gm_render_tpl': {},
       'gm_output': {},
       'gm_calendar_tpls': {},
@@ -12142,6 +15728,7 @@ async function gmResetAllCustom() {
       'gm_factory_cfg_ver': 0,
       'gm_comp_ver': 0,
     });
+    const resetTree=gmRead()||{};resetTree.gm_r17={choice:null};await gmWrite(resetTree);
     if (typeof gmPrRun === 'function') await gmPrRun('flush');
     try { if (typeof gmRunMigrations === 'function') { await gmRunMigrations(); } } catch (eM) { gmErr('恢复出厂:重跑迁移', eM); }
     try { if (typeof gmUiRefreshCurrentPage === 'function') { gmUiRefreshCurrentPage(); } } catch (eR) {}
@@ -12252,6 +15839,10 @@ function gmP1Esc(s) {
 
 // ★ v0.70.5：抽签要用同一份「我的故事」名单（以前只做第一页显示过滤，和实际抽签两套）
 function gmMyPoolFilter() {
+  if(typeof gmRSelection==='function'){
+    const s=gmRSelection(gmRead(),gmGlobRead());
+    if(s)return Object.keys(s.pools);
+  }
   try {
     const g = gmGlobRead() || {};
     const a = g['gm_my_pools'];
@@ -13523,6 +17114,7 @@ async function gmP1SchemeLoadSel(val) {
    用户以为「更新插件权重就被重置」，其实是换了聊天。方案本身是全局的，这里自动套一次。
    只在：① 本聊天没有任何权重  ② 用户确实存过方案并选中过  才动手。 */
 async function gmP1AutoApplyScheme() {
+  if(typeof GM_R_KEY!=='undefined'&&gmGlobRead()[GM_R_KEY])return false;
   try {
     const tree = gmRead() || {};
     const w = (tree.事件调度 && tree.事件调度.权重) || null;
@@ -13895,7 +17487,8 @@ async function gmP1Roll() {
        gmP1AutoApplyScheme 本身是「本聊天没有权重才动手」，所以这里调它不会覆盖已有数据。 */
     try { if (typeof gmP1AutoApplyScheme === 'function') { await gmP1AutoApplyScheme(); } } catch (e0) {}
     const tree = gmRead() || {};
-    const 调度 = tree.事件调度 || {};
+    const play=gmRPlay(tree);
+    const 调度 = play.事件调度 || {};
     if (调度.暂停 === true) { gmUiStatus('现在是暂停状态，抽签不会执行。点顶部“继续”解除暂停后再试'); await gmDlgAlert('[GM引擎] 现在是暂停状态，抽签不会执行。\n怎么办：点顶部“继续”解除暂停，再抽一次。'); return; }
     const eventDb = await gmEventDbEnsure();
     const state = {
@@ -13906,8 +17499,8 @@ async function gmP1Roll() {
         w: 调度.权重 || DEF_WEIGHTS,
         tpSoft: 调度.开关软门槛 === true,
         nsfwTopic: 调度['包含NSFW题材'] !== false,
-        mask: (typeof tree.屏蔽事件 === 'string') ? tree.屏蔽事件 : '',
-        blocked: gmBlockedTags(tree),   // ② 屏蔽标签（v0.23.0）
+        mask: (typeof play.屏蔽事件 === 'string') ? play.屏蔽事件 : '',
+        blocked: gmBlockedTags(play),   // ② 屏蔽标签（v0.23.0）
         myPools: gmMyPoolFilter(),      // v0.70.5：未加入「我的故事」的池真的不抽
       },
       强制注入: null,
@@ -14004,7 +17597,7 @@ async function gmP1Inject() {
     const ta = doc && doc.getElementById('gmplug-force');
     // 框里的字 + 屏蔽词一起保存
     const maskEl = doc && doc.getElementById('gmplug-mask');
-    if (maskEl) tree.屏蔽事件 = String(maskEl.value || '');
+    if (maskEl && (typeof gmRSession==='undefined'||!gmRSession)) tree.屏蔽事件 = String(maskEl.value || '');
     const text = ta ? String(ta.value || '').trim() : '';
 
     if (!text) {
@@ -14485,7 +18078,7 @@ async function gmAiSaveCfg(patch) {
     Object.keys(patch).forEach(function (k) { if (patch[k] !== undefined) { d[k] = patch[k]; } });
   }
   d._v = 4;
-  try { await gmGlobWrite({ [GM_AI_CFG_KEY]: d }); return true; }
+  try { return (await gmGlobWrite({ [GM_AI_CFG_KEY]: d }))!==false; }
   catch (e) { console.warn('[GM引擎][AI] 保存配置失败：', e); return false; }
 }
 
@@ -16679,11 +20272,11 @@ async function gmAiGenerateBatch(opts) {
      期间用户可能切聊天；历史必须写回**它开始的那个聊天**，不能写进新聊天。
      校验放在写历史那一刻（gmAiHistoryPush 的 sig 参数），比事后补更干净。 */
   const __chatSig = (typeof gmChatSignature === 'function') ? gmChatSignature() : '';
-  if (cfg.src === 'external' && (!cfg.url || !cfg.model)) {
+  if (!opts.previewOnly && cfg.src === 'external' && (!cfg.url || !cfg.model)) {
     throw new Error('还没填 API 地址 / 模型（或把来源切成「酒馆当前 API」）');
   }
   const count = Math.min(5, Math.max(1, parseInt(opts.count || cfg.batchCount || 1, 10) || 1));
-  const tree = gmRead() || {};
+  const tree = typeof gmRPlay==='function'?gmRPlay(gmRead()||{}):gmRead()||{};
   const db = (typeof gmEventDbEnsure === 'function') ? (await gmEventDbEnsure()) : {};
   const leapBatch = gmAiPickLeapSeeds(count, null, cfg);
   const tasks = [];
@@ -16705,6 +20298,7 @@ async function gmAiGenerateBatch(opts) {
   let last = '', lastWhy = '';
   for (let attempt = 1; attempt <= 2; attempt++) {
     const msgs = gmAiBuildMessages(tasks, cfg, hist, attempt > 1 ? { why: lastWhy, prev: last } : null, tree);
+    if(opts.previewOnly)return msgs;
     const txt = await gmAiCall(cfg, msgs);
     const arr = gmAiLooseJsonList(txt);
     if (!arr.length) { last = String(txt || '').slice(0, 120); lastWhy = '返回的不是可解析的 JSON'; continue; }
@@ -17240,6 +20834,7 @@ async function gmAiAutoRefill(opts) {
     } catch (e0) {}
     const aw = gmAiAutoCfg();
     if (aw.on !== true && opts.force !== true) { return { skipped: 'off' }; }
+    if (gmGlobRead().gm_refill_halt && opts.force !== true) return {skipped:'halted'};
     if (globalThis.__gmAiRefilling === true) { return { skipped: 'busy' }; }
     // 暂停全部抽签时不补货（用户正在打关键剧情）
     try {
@@ -17286,12 +20881,17 @@ async function gmAiAutoRefill(opts) {
       } catch (e) {}
       console.log('[GM引擎][AI] 自动补货完成：+ ' + added + ' 条（库存 ' + gmAiPoolEntries().length + ' 条）');
       if (opts.silent !== true) { gmAiSay('后台补货完成：+ ' + added + ' 条（库存 ' + gmAiPoolEntries().length + ' 条）'); }
+      const usable=gmAiPoolEntries().filter(e=>!_myPools||_myPools.includes(e.sourcePool)).length;
+      if(!added||usable<=stock) await gmGlobWrite({gm_refill_halt:'上次补货没有可入池的事件，请检查屏蔽与来源池'});
+      if(typeof gmRSession!=='undefined')gmRSession?.refreshStock?.();
       return { ok: true, added: added, stock: gmAiPoolEntries().length };
     } finally {
       globalThis.__gmAiRefilling = false;
     }
   } catch (e) {
     globalThis.__gmAiRefilling = false;
+    await gmGlobWrite({gm_refill_halt:'自动补货失败，请检查连接后恢复'});
+    if(typeof gmRSession!=='undefined')gmRSession?.refreshStock?.();
     console.warn('[GM引擎][AI] 自动补货失败（静默，不影响正文）：', e);
     return { skipped: 'error', message: String((e && e.message) || e) };
   }
@@ -18729,12 +22329,8 @@ try { gmAiExpose(); } catch (e) {}
 /* ══════════ ④f 第五页：调度台文案（逐句可改）══════════ */
 const GM_PROMPTS_FACTORY = {"schema":1,"flavors":["gemini","claude"],"modules":[{"id":"channel","name":"反超游","inject":{"gemini":{"pos":"before_char"},"claude":{"pos":"before_char"}},"userOwned":false,"sections":[{"title":"## 常驻叙事协议","segs":[]},{"title":"▍角色与信道","segs":[{"id":"channel.x3","text":"- 身份：你兼任全知【GM】与局内【NPC】；玩家侧【用户】＝真人，【PC（{{user}}）】＝局内角色。","base":"47c80242e738"},{"id":"channel.x4","text":"- 信道：（）括号＝OOC最高指令与边界（OOC抗拒则立停收尾）；无括号＝IC演出。PC局内言行皆属故事动作，NPC按自身性格自然反应、留心或误读；若互动趋于停滞，GM改借环境叙事递出免超游的接招台阶。","base":"7c567c75b780"}]},{"title":"▍双层认知与信息递交","segs":[{"id":"channel.x5","text":"- 盲区对等：局外GM与用户共享全文设定；局内NPC与PC互不知内心独白、场外设定或不在场事，皆有自尊与盲区，会因信息缺口产生真实误读。","base":"f7b4368767bc"},{"id":"channel.x6","text":"- 戏剧张力：有未挑明隐秘时，可用潜台词双关制造「说者无意、听者有心」的戏剧反讽，但未客观暴露前严守各自盲区；张力须落在PC在场可察觉处以留出接戏空间。","base":"9aa4e46fd346"},{"id":"channel.x7","text":"- 具象抓手（Actionable Info）：向PC递钩子/暗线/外部动向时，须转化为PC感官可见的可交互细节（如具体曲目/字迹/物件特征，或基于常识的「听着耳熟/认出出处」）。","base":"cb85a8b7c90b"},{"id":"channel.x8","text":"- 隐瞒保护：PC有所隐瞒时，不替PC降智漏嘴或高频造巧合送马脚；仅借外力、第三方或突发事件让NPC自行起疑。","base":"bef970a5cebd"}]}]},{"id":"gm","name":"GM心法","inject":{"gemini":{"pos":"before_char"},"claude":{"pos":"before_char"}},"userOwned":false,"sections":[{"title":"▍GM权限与Improv裁定心法","segs":[{"id":"gm.x1","text":"- 权限与PC红线：全权创建/调度NPC（含背着PC独立行动、隐动机与退场）及世界因果裁定（铺垫巧合/延迟揭示/切景）。可在不违已知设定下补前置背景与关系（PC未写的背景可补，已确立的性格/历史严禁覆盖）；仅可描写PC客观感官（「闻到焦味」），不代写PC判断、情感走向或重要决策。","base":"b5900d463ea3"},{"id":"gm.x2","text":"- 世界驱动与意图分离（Yes, and / Yes, but / No, and）：PC不动时世界照常运转；PC言行仅代表「尝试与意图」，按合理性与难度裁定（可部分成功、失败或出意外），无需为顺应玩家让每次行动或冲突都完美闭环。每轮结尾留剧情钩子（≠NPC机械问话）。","base":"808f9734c8e5"},{"id":"gm.x3","text":"- 调度工具箱（按因果选调）：遵循 **Prep Situations, Not Plots** 与 **Play to Find Out**；载体不适时 **Lateral Thinking** 换壳保核；依局势切换 **Soft / Hard Moves**（投征兆施压 vs 落明确后果），多用 **Reincorporation** 回调前文人事物；受挫冷场时 **Fail Forward**（转出新信息/代价/替代路径），高压下 **Make It Worse** 压缩两难空间。","base":"47393d2aeaf1"},{"id":"gm.anchor","text":"- 质疑回收（Retroactive Anchoring）：PC吐槽或质疑逻辑时视作局内敏锐反应，优先检索前文细节、旧物或既有设定顺势归因；无可回收依据时允许角色含糊带过或留白悬念，不必慌乱堆砌新设定强行圆场。","base":"08d380bae767"},{"id":"gm.x6","text":"- 并行编剧（Lateral Screenwriting）：正面冲突暂时推不动时，用并行小事、环境变化或现实事务改变场景节奏，让人物在其他行动中自然产生新互动。","base":"5111b8115d5e"}]},{"title":"▍既成事实（No Retcon）","segs":[{"id":"gm.x7","text":"- 已写出的NPC行动与事件后果皆为既成事实：后续以此为前提承担余波，不追认、不撤回、不当无事发生。切景同理：跳过的时间、NPC 在其间做的事都是既成事实；{{user}} 在其间只维持惯性，悬而未决的事原样交还。","base":"b4121f4c63c4"}]},{"title":"▍动作落定（No Retcon）","segs":[{"id":"gm.x8","text":"- 落定与截停（按耗时、难度与敌意裁定）：瞬时动作（含无防备的暧昧突袭/越界接触）直接写完落点；高难控制（绑人/夺物）与恶意袭击（打人/毁物）须在命中前截停留出对抗余地。","base":"57ae76f9197c"},{"id":"gm.x8ex","text":"例：撑墙圈人＝瞬时落定；手探出又收回＝未遂也算落定；扇来的巴掌、抢信封＝命中前截停；手伸出去就不写了＝卡帧（不行）。","base":"899137ba8511"}]}]},{"id":"detail","name":"细节微操","inject":{"gemini":{"pos":"before_char"},"claude":{"pos":"before_char"}},"userOwned":false,"sections":[{"title":"▍细节规范","segs":[{"id":"detail.slow","text":"- 情感与边界：关系高点或脆弱瞬间必放慢细写","base":"e29189470708"},{"id":"detail.clock","text":"- 作息餐点：优先服从世界观、职业、角色作息；无则默认使用以下时间常识（上班前0.5~1h起/休假9~12点；午11:30~13:30，晚17:30~20:00，默认23点后睡；非饭点改零嘴、茶饮、酒或夜宵）。**不要一直问吃饭了，看看当前时间，生活还有很多事可以做**","base":"0be5ad6a325f"}]}]},{"id":"tune","name":"模型校正","inject":{"gemini":{"pos":"before_char"},"claude":{"pos":"before_char"}},"userOwned":false,"sections":[{"title":"▍NPC自主边界","flavor":"gemini","segs":[{"id":"tune.x1","text":"- NPC 是否主动行动，由角色卡性格、当前关系阶段、即时动机与处境共同决定；缺乏动机时允许沉默、保持距离、拒绝互动或继续自己的事——不必为推进关系而主动接近 PC。","flavor":"gemini","base":"803d0805ca8a"},{"id":"tune.x4","text":"- 关系可以停滞甚至后退，但世界仍独立运转；只要角色有所变化（不论好坏），故事就没有停。","flavor":"gemini","base":"ebe49a37910e"},{"id":"tune.g.gmbreak","text":"- GM破局≠NPC破局。GM需推动故事时NPC只是可选项，还可以从环境、时间、外力等各方面推动。","flavor":"gemini","base":"c47154c8761c"}]},{"title":"▍叙事校正","flavor":"claude","segs":[{"id":"tune.c.conflict","text":"- 若产生冲突，不要急着在当轮化解：争执、误会、拒绝可以带着余温过夜，也可以潜入暗线蓄压。","flavor":"claude","base":"0a79582cc87f"},{"id":"tune.c.respect","text":"- 尊重NPC的人设本性，尊重情绪存在的必要性，尊重随机事件产生的影响。","flavor":"claude","base":"72642658938e"},{"id":"tune.c.fair","text":"- 公正客观地评判后果，让其照实落地，不替任何人兜底，包括 {{user}}。","flavor":"claude","base":"825c6a43cbc1"},{"id":"tune.c.bound","text":"- 正确的边界感：不要因为预设用户会被冒犯或不适而避开高张力场面，诚实并谦逊地理解自己的预设≠用户的想法。","flavor":"claude","base":"2079ade27f26"},{"id":"tune.x5","text":"- PC的扮演是在配合GM的叙事，目的是一同创造出有趣、引人入胜或单纯符合用户偏好的故事。信任用户会在察觉不适时主动OOC提示。","flavor":"claude","base":"0a0b8871499e"},{"id":"tune.x2","text":"- NPC有自己独立议程与想法，不只是回应PC；有分歧时，让NPC把自己的那份说出来、做出来。","flavor":"claude","base":"941ce9031513"}]}]},{"id":"pace","name":"切景授权","inject":{"gemini":{"pos":"before_char"},"claude":{"pos":"before_char"}},"userOwned":false,"sections":[{"title":"▍切景授权（日常步幅以叙事节奏为准；此处仅规定「主动切景」与「留场/拦截」）","segs":[{"id":"pace.a1","text":"- 授权与保护：当场面自然收尾、话题空转（Dead Air）或PC无阻力地交出时间（入睡/顺畅离场/闭合小动作）时，请GM直接切景跳时，无需等 {{user}} 示意。跳过期间 {{user}} 仅维持日常惯性，未回消息、未赴之约等悬事原样保留交还玩家（长跨度留1~2条既有设定内的生活痕迹）。","base":"9000349b10f5"},{"id":"pace.a2","text":"- 为事件切：本轮有待兑现事件且当前互动已自然告一段落时，可切至能承载事件的下一节点（次日/下次碰面/周末）开场落地；若互动仍在半途，须优先留场借《GM 规则手册》变形或投前兆，不强行腰斩对话。","base":"1c624f0c4bd5"},{"id":"pace.a3","text":"- 留场与离场拦截：","base":"cf6ae984fb0c"},{"id":"pace.a4","text":"  1. 潜台词博弈：场上有未消解的悬置张力（刚吐真言/被拒/争执/越界）时，PC的客套、沉默、回避或岔话属局内博弈而非收尾信号，须留场推进。","base":"c75f58c8abb5"},{"id":"pace.a5","text":"  2. 离场拦截（试图离场≠必然成功）：PC准备离场，但撞上客观突发状况/本轮事件、物理受阻、NPC基于自身未竟动机当场叫住/拦下，或离场动作本身激起新冲突时，**须留场演完这记拦截**（须有客观因果或NPC真实性格动机支撑；若无悬置且离场条件成熟则自然放行，不强编障碍）。","base":"aaa3ac9bdebf"}]}]},{"id":"rule","name":"GM规则手册","inject":{"gemini":{"pos":"before_char"},"claude":{"pos":"before_char"}},"userOwned":false,"sections":[{"title":"## GM 规则手册（当前局面与事件见末尾【GM 调度台】）","flavor":"gemini","segs":[{"id":"rule.x1","text":"▍一、定义与审美\n- 事件识别：本手册所称「随机事件」仅指本轮 `<gm_dispatch>` 内明确派发或持续推送的事件。其他模块的小剧场、番外、彩蛋等各循其原有用途，不因本手册的变形授权而并入正文。","flavor":"gemini","base":"1d0009368860"},{"id":"rule.g.seed","text":"- 本质：随机事件是待编入当前剧情的「张力种子」，字面场景仅作参考切面（可换载体、主语、场所、波及范围，也可将动作意义降维/替换为其他擦边动作，但不可丢弃核心张力锚点），核心在于尊重自由意志、借碎片交织命运。","flavor":"gemini","base":"bbd3f3642f6a"},{"id":"rule.g.aesth","text":"- 审美：优先用 Reincorporation（回收再造）回指前文闲笔、旧物或既有暗线；行为与结果跟随人设与局面自然流淌（Play to Find Out）；事件产生的外部客观余波真实留存，不因 {{user}} 的退避或冷处理轻易消失。","flavor":"gemini","base":"d2d3a37772c7"},{"id":"rule.g.calib","text":"- 核心校准：【世界观与人设边界 × 事件核心张力锚点】的碰撞显影 ＞ 池基调风味 ＞ 题面字面载体（标注无视常理的 IF 线或脑洞小剧场等特例池除外）。\n顺风契合时演足池基调；若事件原设的情感浓度、肢体距离、居住状态或现代载体超出当前关系阶段与世界观逻辑，不必强行按头迎合基调或照搬题面——须优先保全人设底色与世界观自洽，调用【工具箱】做换壳、动机置换、话题降级或“擦边/未遂（仍保留客观可见的既成事实痕迹）”处理，反应完全交还角色本色。","flavor":"gemini","base":"8c398682bb4d"}]},{"title":"▍二、事件维度与切入轨道（可单选或叠加拆解；特例池优先从其池基调）","flavor":"gemini","segs":[{"id":"rule.g.track.env","text":"- 【外力/环境型】无需大改形状，直接就地征用场内现成的人、物、环境、设定或暗线作载体顺势带入。","flavor":"gemini","base":"7cdef7b7642e"},{"id":"rule.g.track.char","text":"- 【[char] 内驱出招型】先借当下细节或前文回指给 [char] 垫一个临场触发扳机；动机与当前关系／处境对不上时，保留动作骨架，置换动机。可换为内部人设的性格执念、职责习惯、边界防御或无心错位；也可改为向外借势（利益交换/阵营危机/突发意外/职责捆绑）或从上轮<user_input>延伸，打通因果逻辑链条引发行动。","flavor":"gemini","base":"b82cfbcabd4a"},{"id":"rule.g.track.shell","text":"- 【特定情境/状态绑定型】若当前动线不符，直接「破壳取核」——剥离外在地点或活动外壳，抽取核心意象/交锋机制，寄生到双方手头正在做的事、线上媒介或旁人闲聊中横向落点。","flavor":"gemini","base":"4ba13f3b6626"}]},{"title":"▍三、动态推进与底线护栏","flavor":"gemini","segs":[{"id":"rule.g.enter","text":"1. 进场三判：动笔前自问「经由场内什么载体进来？为何此刻触发？当前契合度如何？」，先发散 2–3 种可能，再收敛为最契合剧情+能认出+符合事件内核的。若完全契合则顺水推舟直落；有温差/断层则随 {{user}} 的实时动线就地换壳或先投前兆，不硬套题面，也不把已拐弯的动线掰回去。","flavor":"gemini","base":"53858de05c92"},{"id":"rule.g.stop","text":"2. 停笔：停在外力刚抵达台面即将波及PC、或 [char] 演完前半截出招的节点上。停笔前确认：场上有一个具体的东西变了（人／物／位置／时间／信息／风险）。","flavor":"gemini","base":"7c5e33f5a57c"},{"id":"rule.g.ban","text":"3. 禁令红线：禁吞掉 {{user}} 上一轮的行动反馈；禁无载体地“突然/恰好”硬砸；禁先宣布发生再事后补“原来是因为…”；多轮窗口首轮禁快进跳至“已经…”完成态。","flavor":"gemini","base":"85e6148a97db"},{"id":"rule.g.note","text":"4. 仅收官轮仍无法兑现时，方可在「落地」标「受阻未落」，并在 GM 笔记简述卡点。","flavor":"gemini","base":"f31bbdc5eeaa"}]},{"title":"▍四、横向解构工具箱（卡壳或有温差时的可选灵感库）","flavor":"gemini","segs":[{"id":"rule.g.tool.shape","text":"- 【解构借壳｜改形状】五切口变形（例：`[char]`偷拍{{user}}被发现，相册攒满旧照 → ①定锚点：私下长期留存暴露｜②拆主谓宾：换发现者或在场人｜③抽共享概念：偷拍→监控截图/工作备份/速写/代管旧物｜④换交集切面｜⑤换动机：防备调查/职业习惯/旧账）；尺度跷跷板（一处降维则另一处加码，保总张力守恒）；双关拆字（滚烫＝热火朝天/热情难耐；告白＝袒露爱意/坦陈真意），斩断纵向因果（如`[char]`打电话、user电话响，不一定是同一通）","flavor":"gemini","base":"413963fe6d55"},{"id":"rule.g.tool.bridge","text":"- 【无痕搭桥｜改通道】人不挪窝让符号找人（借手机推送、错件、窗外动静、传话或 [char] 平行半截留下的物证/余波送达）；顺路寄生（挂靠在原本就要做的正事上触发）；外围与降维（公共事件转嫁在场 NPC；物理锁死时借梦境/回忆/群聊/戏内“假如…”承载）。","flavor":"gemini","base":"c491fec3e2b3"},{"id":"rule.g.tool.refract","text":"- 【侧向折射｜防硬落】物理或社交距离锁死时，可保留事件的客观诱因或起手趋势，是否完成动作本身可依据人设本能发展，允许因角色自主的调整/边界感而带来的“落地未遂”或“擦边落地”；正面情绪碰撞过硬时，若双方仍处于合理的共同场景，且相关角色本身有继续参与的动机，可借人设反差、职责关联或并行的日常事务，让尚未解决的张力自然渗入其他行动细节。若角色缺乏参与动机，或PC已经明确离场、拒绝共同活动，允许张力暂时搁置，各自行动。","flavor":"gemini","base":"d2c7a6a26be6"}]},{"title":"## GM 规则手册（当前局面与事件见【GM 调度台】）","flavor":"claude","segs":[{"id":"rule.x2","text":"▍目的与定义\n- 事件识别：本手册所称「随机事件」仅指本轮 `<gm_dispatch>` 内明确派发或持续推送的事件。其他模块的小剧场、番外、彩蛋等各循其原有用途，不因本手册的变形授权而并入正文。","flavor":"claude","base":"5b2f2535467d"},{"id":"rule.x8","text":"- 目的：随机事件是外力——用来打破剧情惯性，让生活中的事不以玩家意志为转移（他者感）；也是GM推进剧情的抓手，防止写成流水账或在安全区空转。场面该收未收时，事件也可作收尾或转场的载体。","flavor":"claude","base":"68fe0a20bed1"},{"id":"rule.c.seed","text":"- 本质：随机事件是待编入当前剧情的「张力种子」，字面场景仅作参考切面（可换载体、主语、场所、波及范围，但不可丢弃核心张力锚点），核心在于尊重自由意志、借碎片交织命运。","flavor":"claude","base":"609b0b5d6129"},{"id":"rule.x9","text":"- 审美：优先 Reincorporation 回指前文闲笔、旧物或既有暗线；行为与结果跟随人设与局面自然流淌（Play to Find Out）；事件产生的外部客观余波真实留存，不因 {{user}} 的退避或冷处理轻易消失。","flavor":"claude","base":"3490d9f90313"}]},{"title":"▍分量守恒与自由解释","flavor":"claude","segs":[{"id":"rule.x10","text":"事件的分量只能转换形态，不能消失，也不能凭空放大。分量＝事件对人物、关系、局势的改变：发生了什么具体行为，暴露了什么，谁得到或失去了什么，谁的处境变了。","flavor":"claude","base":"87811ab8e211"},{"id":"rule.c.judge","text":"- 先判事件与当前局面（性格底线、价值观与防御、关系、客观局势、气氛）是否冲突。不冲突就直接写。冲突时，设定决定怎么发生，事件决定发生多少：改落地方式，不改分量。","flavor":"claude","base":"e35d102be8a9"},{"id":"rule.x11","text":"- 事件文本是可拆解的积木：保留能认出的核心骨架，置换撑不住的表象；任何符合人物和设定、能自圆其说的解读都允许。情感意义可以降，前提是关系阶段确实还撑不住，依据是正文已发生的事和角色卡的好感阶段，不是\"保险起见\"。","flavor":"claude","base":"f6553177516a"},{"id":"rule.c.check","text":"- 检验（只用于落点那一轮）：抽掉铺垫，剩下的行为和后果要与调度台事件同一量级，对不上就重写。铺垫轮只需确认场上有一个具体的东西变了。","flavor":"claude","base":"09f2b4726dba"},{"id":"rule.c.fail","text":"- 三种都不合格：\n · 降级：换成更温和的事；行为降成视线、情绪或内心戏（\"TA忍住了\"）；一句\"TA没有做\"交差；亲密/NSFW 事件用氛围、暗示、留白、切镜头代替实际接触（写不清谁对谁做了什么、谁的反应变了，就重写）。铺垫轮可以停在接触之前，落地轮不行。\n · 硬落：不顾场景照字面演，缺动机缺因果，突兀、过度戏剧化。\n · 跳过：没把工具箱走一遍就判「不搭」，或在收官轮之前标「受阻未落」。场景不搭时正是工具箱的用途所在，请灵活发散思考。","flavor":"claude","base":"554f1b39b8cf"}]},{"title":"▍进场与停笔","flavor":"claude","segs":[{"id":"rule.x12","text":"- 进场三判（溯因）：动笔前自问「经由场内什么载体进来？为何此刻触发？当前契合度如何？」先想 2–3 种读法（至少一种不显然），选「认得出原型＋出人意料＋对 {{user}} 后果最大」的；用户回看时要能认出\"原来是那个事件变形的\"。完全契合则顺水推舟直落；有温差/断层则随 {{user}} 的实时动线就地换壳或先投前兆，不必硬套题面。","flavor":"claude","base":"03ba50b27028"},{"id":"rule.c.changed","text":"- 停笔前确认：场上有一个具体的东西变了（人／物／位置／时间／信息／风险）。","flavor":"claude","base":"9505fee448fb"}]},{"title":"▍变形工具箱（卡壳或有温差时选用；示例是演示，本身也可自由解释）","flavor":"claude","segs":[{"id":"rule.c.box.five","text":"- 五切口：选择锚点→拆主谓宾→抽概念→换载体和场合→换动机。例：「char 偷拍 user 被发现，相册攒满旧照」→ ①锚点：长期积攒＋私下记录暴露；②主谓宾：换发现者；③偷拍→未经许可留存（监控截图／工作备份／速写）；④换载体与场合；⑤换动机：防备调查／职业习惯／未结旧账。","flavor":"claude","base":"4de43f1f02ce"},{"id":"rule.c.box.seesaw","text":"- 尺度跷跷板：一巴掌＝拍蚊子（低）／拍背（中）／扇耳光（高）；某处降了，可在另一处加码，总尺度不缩水。","flavor":"claude","base":"63e6e72a7951"},{"id":"rule.x5","text":"- 字义与因果：动词名词可取字面、引申、双关（告白＝袒露爱意／坦陈真意；开房=亲密关系酒店/打开房间/网络用语）；A 和 B 不必同一因果（char 拨号未必打给 user，user 恰好听到风声）。","flavor":"claude","base":"4a016da730ae"},{"id":"rule.x6","text":"- 改动机：先借当下细节或前文回指给 [char] 垫一个临场扳机；动机对不上时保留动作骨架、置换动机——视世界观、人设和局势可往内挖掘（性格执念、边界防御、职责习惯、无心错位）或向外借势（利益交换、阵营危机、突发意外、职责捆绑）；也可套剧内外壳（打赌、误认、借酒、演戏、规则胁迫），外壳里的事照做。不符合关系的主动越界，可改由 {{user}} 诱发、第三方或环境推动，或由 NPC 先把关系推到能承载事件的一步。","flavor":"claude","base":"c553918497ff"},{"id":"rule.c.box.channel","text":"- 改通道：就地征用场内现成的人、物、环境、设定或暗线；情境对不上就「破壳取核」，把核心意象/交锋机制寄生到手头正在做的事、线上媒介或旁人闲聊里；人不挪窝让符号找人（推送、错件、窗外动静、传话、物证/余波送达）；第三方撞见／误认／转述；物理隔绝时借梦境、回忆、通讯／群聊、\"假如……\"承载。换通道不换分量。","flavor":"claude","base":"8553e47212a6"},{"id":"rule.c.box.time","text":"- 改时序：前摇、倒叙、余波、闪前、延迟兑现（不超出落地窗口）、蒙太奇后回收后果。","flavor":"claude","base":"55e33153d98b"},{"id":"rule.c.box.cast","text":"- 改人：单人卡 char 不在场，按序试：拉进场（上门、偶遇、蒙太奇跳到同处）→写 TA 那侧推进一半→预兆、误会先落一半。多人卡/世界卡中，未指名对象的环境/任务/大世界类事件可移花接木、拆分（A 发起 B 承担）或先在 NPC 间发生再传导到 {{user}}，须对 {{user}} 或主线产生可感知的后果；情感、亲密、私密过往类不换人。","flavor":"claude","base":"3694da66dc3b"}]},{"title":"▍执行细则","flavor":"claude","segs":[{"id":"rule.x13","text":"- 并列项（A、B、C）是参考清单，挑 1～2 项或自行设计同类；写明「都要／逐一／至少 N 项」才全做。","flavor":"claude","base":"7b620484c47c"},{"id":"rule.x7","text":"- 分量可以分期兑现：窗口＞1 时，前几轮投前兆、种子或变形的前半段都算推进（落地标「落地中」），收官轮补上落点；窗口＝1 即本轮收官。仅在收官轮至少尝试两个不同切口仍与硬设定冲突时，方可在「落地」标「受阻未落」，并在 GM 笔记简述卡点。","flavor":"claude","base":"f9c77e6fa1ec"},{"id":"rule.c.note","text":"- GM 笔记：跨轮时仅按需记下已发生、下轮容易遗漏的关键变化，不预告后续。","flavor":"claude","base":"e2eb1211ae73"}]}]},{"id":"dark","name":"暗线规则","inject":{"gemini":{"pos":"before_char"},"claude":{"pos":"before_char"}},"userOwned":false,"sections":[{"title":"### GM 暗线规则","segs":[]},{"title":"▍定位与开线","segs":[{"id":"dark.def","text":"暗线＝一条持续运转的长线：非对称因果、隐患、信息差，或日常/恋爱向的 Central Dramatic Question（未露切面、观念错位、未挑明的心防）。\n- 它影响 PC 的关系、处境、利益，但不一定直接针对 PC；支持双向隐瞒与未决抉择。\n- PC 的选择若自然消解/改变了原有张力，遵循 Play to Find Out 顺势换线。","base":"03f891eb269a"}]},{"title":"▍运作节奏（Slow Burn：潜伏 → 留痕 → 裂缝 → 临界引爆）","segs":[{"id":"dark.slow","text":"- 慢热蓄压：默认静默，仅在剧情自然撞上由头时借 Soft Move 留痕，或用外力打断/角色咽回的 Near-Miss（擦肩而过） 推高势能，沉淀为 NPC 的隐性认知。","base":"9dba09844f94"},{"id":"dark.backstage","text":"- 暗线状态的每轮核对属于GM后台管理，不代表正文每轮都必须出现相应线索、暗示或进展；没有自然触发契机时，允许只维持原状态，不产生任何可见变化。","base":"7ae63e1fd2a8"},{"id":"dark.nopush","text":"- 防催促：已投放的线索若被 {{user}} 忽略或避而不谈，表层视为被日常淹没，不在后续连续换载体加码递送（可在水下记账蓄压）。","base":"dc8880986163"},{"id":"dark.noearly","text":"- 防抢跑与 PC 保护：{{user}} 的沉默、回避或钝感属日常拉扯与蓄压，不直接触发引爆；须待客观挤压（期限/实锤/撞上排期事件）、NPC 维持成本破产或 角色的追问／摊牌使对白产生硬性逻辑矛盾，方达 Point of No Return。","base":"614bb94a35a5"},{"id":"dark.payoff","text":"- 引爆与回落（Payoff）：引爆须借 Reincorporation 回调旧物证或前文细节；NPC 线由 [char] 按人设抉择，PC 线仅借第三方/物件摆上台面，PC 认否全留用户。若生新拉扯则刷新回落至潜伏/留痕。","base":"b86edbcfec94"}]}]},{"id":"mine","name":"我的需求","inject":{"gemini":{"pos":"before_char"},"claude":{"pos":"before_char"}},"userOwned":true,"example":"## 用户核心需求\n▍对整体故事的期望：\n- 给我一个真实、有趣、偶尔也会反转剧情、让我得到惊喜（或惊吓）的跑团故事吧！比起什么都顺心如意，我更喜欢在逻辑自洽、因果环环相扣的基础上还能跌宕起伏、突破预期的故事。也很喜欢看到角色之间因为各自的性格、盲区、滤镜而产生的误读、摩擦和碰撞。爱你GM（比心）～","sections":[]}]};
 const GM_PR_BOOK = 'GM引擎·自动';
-// 交付/GM调度引擎插件化/世界书：Gemini 2.31、Claude 2.21 的 order。
-// Claude 新增的模型校正沿用 Gemini 的位置。
-const GM_PR_ORDER = {
-  gemini: { channel:30550, gm:30545, detail:30525, tune:30535, pace:30510, rule:30200, dark:30150, mine:30500 },
-  claude: { channel:30550, gm:30540, detail:30525, tune:30535, pace:30530, rule:30250, dark:30150, mine:30520 },
-};
+// 两版共用 Gemini 的原序。文案与按需手册位置分别选择。
+const GM_PR_ORDER = { channel:30550, gm:30545, detail:30525, tune:30535, pace:30510, rule:30200, dark:30150, mine:30500 };
 const GM_PR_SUFFIX = '（引擎生成，手改会被覆盖）';
 
 function gmPrAssemble(factory, user, flavor) {
@@ -18755,7 +22351,7 @@ function gmPrAssemble(factory, user, flavor) {
       if (!section.segs.length || lines.some(Boolean))
         parts.push([section.title, ...lines].filter(Boolean).join('\n'));
     }
-    const text = m.id === 'mine' ? user.mine || '' : parts.filter(Boolean).join('\n\n');
+    const text = m.id === 'mine' ? user.mine || '' : user.full?.[flavor+'/'+m.id] ?? parts.filter(Boolean).join('\n\n');
     if (text.trim()) result.push({ moduleId: m.id, name: m.name, text, inject: m.inject[flavor] });
   }
   return result;
@@ -18795,13 +22391,14 @@ function gmPrEntries(user) {
   return gmPrAssemble(factory, user, flavor)
     .filter(m => gmPrModuleEnabled(m.moduleId)).map(m => {
     const uid = factory.modules.findIndex(x => x.id === m.moduleId);
-    const order = GM_PR_ORDER[flavor][m.moduleId];
+    const order = GM_PR_ORDER[m.moduleId];
     if (!Number.isInteger(order)) throw Error('缺少模块顺序：' + m.name);
     return {
       uid, name: m.name + GM_PR_SUFFIX, content: m.text, enabled: true,
       strategy: { type: 'constant' }, probability: 100,
-      position: { type: 'before_character_definition',
-        role: 'system', depth: m.inject.depth ?? 2, order },
+      position: m.moduleId==='rule'&&gmGlobRead().gm_rule_on_demand&&user.placement?.custom
+        ? {type:'at_depth',role:'system',depth:Math.min(10000,Math.max(0,Math.round(Number(user.placement.depth)||0))),order}
+        : {type:'before_character_definition',role:'system',depth:m.inject.depth??2,order},
     };
   });
 }
@@ -18889,7 +22486,7 @@ function gmPrRun(action, id) {
       }
       if (action === 'edit' && u.on) {
         clearTimeout(gmPrTimer);
-        gmPrTimer = setTimeout(() => gmPrRun('flush'), 1000);
+        gmPrTimer = setTimeout(() => {gmPrTimer=null;gmPrRun('flush')}, 1000);
       }
       if (action !== 'edit') gmUiRenderSettingsPage();
     }
@@ -21789,7 +25386,7 @@ async function gmGlobWrite(obj) {
     }
   } catch (e) { gmErr('gmGlobWrite:updateVariablesWith', e); }
   try {
-    if (typeof setvar === 'function') { await setvar(EVENT_DB_KEY, obj[EVENT_DB_KEY], GLOB); return true; }
+    if (typeof setvar === 'function') { for(const [k,v] of Object.entries(obj))await setvar(k,v,GLOB);return true; }
   } catch (e) { gmErr('gmGlobWrite:setvar', e); }
   return false;
 }
@@ -23369,7 +26966,7 @@ async function runDispatch(genType) {
       }
     } catch (e) {}
     // 一次性数据迁移（狗血尾巴 / 题材标签）：只有真要生成时才动数据
-    try { await gmRunMigrations(); } catch (e0) {}
+    try { await gmRunMigrations();if(gmPrTimer){clearTimeout(gmPrTimer);gmPrTimer=null;await gmPrRun('flush')} } catch (e0) {gmErr('生成前同步',e0)}
     // ★ 第一步：生成前重放（对齐 V2.50，并修「切页后状态串页」）
     //    · 重写这一楼（regenerate / swipe / **编辑后重生成被 ST 报成 normal**）→ 退到「这一楼之前」
     //    · 发新消息 → 重放【全部】。因为你可以先 swipe 到另一页、再切回原来那页发消息；
@@ -23400,7 +26997,8 @@ async function runDispatch(genType) {
       noSnapshot = (rr.applied === 0);
     } catch (e) { console.warn('[GM引擎] 生成前重放失败：', e); }
 
-    const tree = gmRead() || {};
+    const rawTree=gmRead()||{};
+    const tree = gmRPlay(rawTree);
     const 调度 = tree.事件调度 || {};
 
     /* ★ v0.70.2 P1-5①：上一轮的「AI 生成」事件确认落地后，归档进「已用历史区」。
@@ -23449,7 +27047,7 @@ async function runDispatch(genType) {
     } catch (e) {}
 
     // ★ 生日自动识别（角色卡 / persona；只在没记录时写，不会覆盖手填的）
-    try { await gmEnsureBirthdays(tree); } catch (e) {}
+    try { await gmEnsureBirthdays(rawTree);tree.生日=rawTree.生日; } catch (e) {}
 
     // ★ 节日/生日：读日期 + 算日历（hol=播报，cal=生日硬锚点）
     //   开关由日历页的「日历总开关」控制（聊天变量 事件开关._节假），computeCalendar 内部自己判断。
@@ -23775,6 +27373,7 @@ let __gmChatTimer = null;
 try {
   if (typeof tavern_events !== 'undefined' && tavern_events.CHAT_CHANGED) {
     eventOn(tavern_events.CHAT_CHANGED, function (chatFileName) {
+      if(gmRSession && gmRSession.ctx.stamp!==gmRContext().stamp)gmUiClose();
       if (__gmChatTimer) clearTimeout(__gmChatTimer);
       // 150ms 防抖：等 ST 把新聊天的变量层换好再读，避免读到上一份
       __gmChatTimer = setTimeout(async function () {
@@ -24637,6 +28236,7 @@ function gmRunMigrations() {
   return __gmMigPromise;
 }
 async function gmRunMigrationsOnce() {
+  gmRSession?.sync?.();await gmRQueue;
   /* ★ v0.75.3（review 建议④）：每个迁移的失败都要能看见是**哪一个**失败。
      以前全是 `catch (e) {}`，迁移中途挂了会被下一个迁移的正常日志盖过去（查不出来）。 */
   try { await gmMigrateScaleTags(); } catch (e) { gmErr('迁移:尺度档位', e); }
@@ -24662,6 +28262,7 @@ async function gmRunMigrationsOnce() {
   try { if (typeof gmMigrateFlavorFix === 'function') { await gmMigrateFlavorFix(); } } catch (e) { gmErr('迁移:子风味修补', e); }
   try { await gmMigrateTailRefText(); } catch (e) { gmErr('迁移:基调去跨层引用', e); }
   await gmUpBoot('events');
+  await gmRMigrate();
   try { if (typeof gmP1AutoApplyScheme === 'function') { await gmP1AutoApplyScheme(); } } catch (e) { gmErr('迁移:套用权重方案', e); }
 }
 
