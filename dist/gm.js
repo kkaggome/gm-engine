@@ -543,8 +543,15 @@
            修法：gm-render.js 在抽中事件的当轮，若 pick.land <= 1，就在 ev_text 后推 ev_last1。
         ③ AI 生成标签定义迁移升级到 gm_ai_tag_ver=2：0.97.14 旧默认与 0.99.6 默认都换成新定义。
 
+    v0.99.13（2026-12-16）：AI 写事件提示词与种子架构升级——
+        ① 新增「通感跳板词库」（源自共描预设 334 个冷僻物态/光学/哲学与微妙动势词，面板可编辑/可开关/随种子包导出导入），
+           开启时每条任务独立必抽 1 个作为发散思考与通感跳板；
+        ② 移除任务单里的「故事大类（作品类型）」发送与分流，跨世界观功能化抽象+破锚锁升级为全池通用准绳；
+        ③ 重构 AI 写事件系统提示词与任务单模板：确立 5W1H 黄金解剖结构 + 往下深想两层 + 通用去偏科举例，
+           改为前置 `<draft>...</draft>` 倒推擦除法（先立戏核再逆向擦除），JSON 解析器自动剥离草稿块提取纯净读数。
+
 */
-const GM_ENGINE_VERSION = '0.99.11';
+const GM_ENGINE_VERSION = '0.99.13';
 console.log('[GM引擎] GM 调度引擎 v' + GM_ENGINE_VERSION + ' 加载');
 
 /* ══════════ ⓪ 环形错误缓冲（v0.75.3 · review 建议④）══════════
@@ -6202,7 +6209,7 @@ function gmDlgPrompt(title, def, opts) {
   const o = opts || {};
   return gmDlg({ title: title, input: { value: def || '', placeholder: o.placeholder || '', multiline: o.multiline === true }, ok: o.ok || '确定', cancel: o.cancel || '取消' });
 }
-const GM_HISTORY = [{"version":"0.99.11","date":"","notes":["GM 笔记改为按需简记，无事可记时写 —。节日与生日的倒计时和埋线统一记入 CAL。","仅收官轮允许标记受阻未落，单轮事件当轮即收官。Claude 保留两个切口的要求，无需复述尝试过程。"]},{"version":"0.99.10","date":"2026-12-15","notes":["事件库和世界书提示词可独立更新，设置 → 内容更新可查看版本、说明并手动检查。加载器启动时按当前通道检查，切换通道不自动降级。","新增大类列表对比，保留自建大类和本地编辑。完全自主模式暂停对应内容的联网检查。"]},{"version":"0.99.8","date":"2026-12-14","notes":["面板「加事件」的默认冷却从 20 改为 60 轮，和独立事件编辑器的新建默认一致。"]},{"version":"0.99.6","date":"2026-12-14","notes":["设置 → GM 引擎新增「按需发送 GM 规则手册」，默认常驻。按需模式下空轮和余韵期省去手册，可能影响缓存命中。","继续生成沿用同一楼的事件，刷新后不再跳过空轮找旧事件。","共用调度台明确剩余轮数包含本轮，最后一轮单独提醒收官。"]},{"version":"0.99.5","date":"2026-12-14","notes":["设置 → 内容更新可分别选择事件库和提示词的更新方式。首次建立比较依据，日后按字段或段落核对差异，支持保留、采用、待定和撤销。","事件正文修改后保留原 ID。导入时遇到同 ID 不同正文或所属池冲突会停止并提示，避免混入重复事件。","提示词支持单独锁定模块。新版调整结构时，失去原位置的自定义段落可在审阅页查看。"]},{"version":"0.99.3","date":"2026-12-14","notes":["设置页新增「记账与显示」。预设或角色卡已有场景信息、后续动向时，可分别关闭 NOW 和 NEXT。历史楼层与保存的协议原稿不变。","首次点击「安装并同步」可安装命运骰台 StateLink、隐藏 GM 变量、清理旧笔记三条全局正则。此后随引擎同步，可暂停或撤销上次正则改动。","已有其他皮肤、手动停用或修改过的规则会保留。重新打开聊天可刷新已显示的楼层。"]},{"version":"0.99.2","date":"2026-12-14","notes":["引擎现在会自己维护一本叫「GM引擎·自动」的世界书：规则类内容放在角色定义之前，聊天里只留调度台和输出格式。开启前请先关掉旧的 GM 世界书，否则同一套规则会发送两遍。","事件提示改成了指引式（会提醒「按前面的规则手册执行」），事件内容本身没有变。","三种轮次（本轮事件 / 落地中 / 空轮余韵）的提醒文案重写了，指向更明确。"]},{"version":"0.99.1","date":"2026-12-14","notes":["协议块与调度台统一改到注入深度 0（以前分别是 2 和 4），不再插进聊天记录中间打断上下文。","去掉了抽到事件时那句额外提醒（调度台自己已经在深度 0，重复了）。"]},{"version":"0.99.0","date":"2026-12-14","notes":["设置页新增「提示词」，默认关闭。开启前请先关闭旧 GM 世界书，避免重复发送。","可按段编辑、对照官方新版、恢复原文、添加自己的段落，或在「我的需求」里填入范例。选择口味后可预览。","两种口味的暗线和规则手册都放在深度 0。手册默认始终注入，也可选择随事件注入，抽中、落地中和最后一轮有事件正文时才发送。暗线和手册都可以单独关闭。"]},{"version":"0.97.16","date":"2026-12-13","notes":["设置页新增「版本与更新」：可以随时手动检查新版本。"]},{"version":"0.97.15","date":"2026-12-13","notes":["首个自动更新版本：以后有新版会在这里提示，点「现在更新」即可，不用再手动导入。"]}];
+const GM_HISTORY = [{"version":"0.99.13","date":"","notes":["升级 AI 写事件：新增共描冷僻「通感跳板词库」（每条独立必抽 1 个作发散跳板，可编辑可开关）；取消发送故事大类；系统提示词升级为 5W1H 黄金解剖结构与 `<draft>` 倒推擦除法。"]},{"version":"0.99.11","date":"2026-12-15","notes":["GM 笔记改为按需简记，无事可记时写 —。节日与生日的倒计时和埋线统一记入 CAL。","仅收官轮允许标记受阻未落，单轮事件当轮即收官。Claude 保留两个切口的要求，无需复述尝试过程。"]},{"version":"0.99.10","date":"2026-12-15","notes":["事件库和世界书提示词可独立更新，设置 → 内容更新可查看版本、说明并手动检查。加载器启动时按当前通道检查，切换通道不自动降级。","新增大类列表对比，保留自建大类和本地编辑。完全自主模式暂停对应内容的联网检查。"]},{"version":"0.99.8","date":"2026-12-14","notes":["面板「加事件」的默认冷却从 20 改为 60 轮，和独立事件编辑器的新建默认一致。"]},{"version":"0.99.6","date":"2026-12-14","notes":["设置 → GM 引擎新增「按需发送 GM 规则手册」，默认常驻。按需模式下空轮和余韵期省去手册，可能影响缓存命中。","继续生成沿用同一楼的事件，刷新后不再跳过空轮找旧事件。","共用调度台明确剩余轮数包含本轮，最后一轮单独提醒收官。"]},{"version":"0.99.5","date":"2026-12-14","notes":["设置 → 内容更新可分别选择事件库和提示词的更新方式。首次建立比较依据，日后按字段或段落核对差异，支持保留、采用、待定和撤销。","事件正文修改后保留原 ID。导入时遇到同 ID 不同正文或所属池冲突会停止并提示，避免混入重复事件。","提示词支持单独锁定模块。新版调整结构时，失去原位置的自定义段落可在审阅页查看。"]},{"version":"0.99.3","date":"2026-12-14","notes":["设置页新增「记账与显示」。预设或角色卡已有场景信息、后续动向时，可分别关闭 NOW 和 NEXT。历史楼层与保存的协议原稿不变。","首次点击「安装并同步」可安装命运骰台 StateLink、隐藏 GM 变量、清理旧笔记三条全局正则。此后随引擎同步，可暂停或撤销上次正则改动。","已有其他皮肤、手动停用或修改过的规则会保留。重新打开聊天可刷新已显示的楼层。"]},{"version":"0.99.2","date":"2026-12-14","notes":["引擎现在会自己维护一本叫「GM引擎·自动」的世界书：规则类内容放在角色定义之前，聊天里只留调度台和输出格式。开启前请先关掉旧的 GM 世界书，否则同一套规则会发送两遍。","事件提示改成了指引式（会提醒「按前面的规则手册执行」），事件内容本身没有变。","三种轮次（本轮事件 / 落地中 / 空轮余韵）的提醒文案重写了，指向更明确。"]},{"version":"0.99.1","date":"2026-12-14","notes":["协议块与调度台统一改到注入深度 0（以前分别是 2 和 4），不再插进聊天记录中间打断上下文。","去掉了抽到事件时那句额外提醒（调度台自己已经在深度 0，重复了）。"]},{"version":"0.99.0","date":"2026-12-14","notes":["设置页新增「提示词」，默认关闭。开启前请先关闭旧 GM 世界书，避免重复发送。","可按段编辑、对照官方新版、恢复原文、添加自己的段落，或在「我的需求」里填入范例。选择口味后可预览。","两种口味的暗线和规则手册都放在深度 0。手册默认始终注入，也可选择随事件注入，抽中、落地中和最后一轮有事件正文时才发送。暗线和手册都可以单独关闭。"]},{"version":"0.97.16","date":"2026-12-13","notes":["设置页新增「版本与更新」：可以随时手动检查新版本。"]},{"version":"0.97.15","date":"2026-12-13","notes":["首个自动更新版本：以后有新版会在这里提示，点「现在更新」即可，不用再手动导入。"]}];
 // 用面板所在文档的顶层对话框。关闭后保留原页、折叠状态和滚动位置。
 function gmUiHistory() {
   const { doc, panel } = gmUiEnsurePanel();
@@ -11339,7 +11346,41 @@ async function gmEvRestoreFactory(opts) {
 
 // 「以文件为准」的差异预览（只读，不改任何东西）
 //   给导入弹窗用：勾上「以文件为准」时先展示"会发生什么"，确认后才真动
+// 导入前整包检查。独立编辑器也使用此函数。不要在此读取或初始化酒馆变量。
+function gmEvValidateImport(pack, selectedPools) {
+  const dict = v => v && typeof v === 'object' && !Array.isArray(v);
+  const has = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
+  const fail = reason => { throw new Error(reason + '。已停止导入，未修改现有内容。'); };
+  if (!dict(pack)) fail('请选择事件包 JSON');
+  if (pack.格式 === 'GM调度引擎-事件包' || has(pack,'池属性') || has(pack,'池分类'))
+    fail('检测到其他引擎的事件包' + (typeof pack.版本 === 'string' ? '（版本 ' + pack.版本.slice(0,40) + '）' : '') + '，主线、日期池和标签指令无法直接导入，请先转换格式');
+  if (pack.kind === 'events' && pack.data?.db) fail('这是官方更新文件，请使用设置里的「内容更新」');
+  for (const k of ['事件库','标签库','AI写作方向','尾部库','池子大标签','池子尾部','池子默认尾部','池子落地','池子尺度','池子余韵','池写作','池子简介']) {
+    if (!has(pack,k)) continue;
+    if (!dict(pack[k])) fail(k + ' 应为按名称组织的对象');
+    for (const n of Object.keys(pack[k])) if (!n.trim() || has(Object.prototype,n) || n === 'prototype') fail(k+' 中存在不可用的名称');
+  }
+  if (has(pack,'大类列表') && (!Array.isArray(pack.大类列表) || pack.大类列表.some(c=>typeof c!=='string'||!c.trim()))) fail('大类列表格式不兼容');
+  const db = pack.事件库 || {};
+  if (selectedPools && (!Array.isArray(selectedPools) || selectedPools.some(k=>!has(db,k)))) fail('选择的池子与文件不匹配，请重新选择');
+  for (const [name,list] of Object.entries(db)) {
+    if (!Array.isArray(list)) fail('「'+name+'」应为事件列表');
+    for (let i=0;i<list.length;i++) {
+      const e=list[i], pos='「'+name+'」第 '+(i+1)+' 条';
+      if (!dict(e) || typeof e.t !== 'string' || !e.t.trim())
+        fail(pos + (dict(e) && (has(e,'txt') || has(e,'text')) ? '使用其他格式的正文字段，请先转换成原版事件包' : '缺少有效正文 t'));
+      if (has(e,'prereq') || has(e,'dateCfg') || e.kind==='main') fail(pos+'含不支持的前置、日期或主线规则');
+      if (has(e,'tags') && (!Array.isArray(e.tags) || e.tags.some(t=>typeof t!=='string'||!t.trim()))) fail(pos+'的标签列表无效');
+    }
+  }
+  for (const [name,t] of Object.entries(pack.标签库||{})) {
+    if (!dict(t) || has(t,'指令') || (has(t,'说明') && !has(t,'定义')) || (has(t,'定义') && typeof t.定义!=='string'))
+      fail('标签「'+name+'」的定义格式不兼容');
+  }
+}
+
 function gmEvImportDiff(pack, selectedPools) {
+  gmEvValidateImport(pack, selectedPools);
   const out = { tagOverwrite: [], tagAdd: [], tagDel: [], catDel: [], catAdd: [], evCur: 0, evNew: 0, pools: [], introChange: 0, skipped: [] };
   try {
     const g = gmGlobRead() || {};
@@ -11437,9 +11478,11 @@ async function gmEvMergeImport(pack, selectedPools, opts) {
   const report = { added: 0, dup: 0, pools: 0, tagsAdded: 0, tagConflicts: 0, otherPool: 0, dirsAdded: 0, introSet: 0, tailDef: 0, tailMap: 0, force: force, evReplaced: 0, tagsReplaced: 0, tagsDeleted: 0, catsReplaced: 0, forceSkipped: [], tagsAuto: [], dupMerged: 0 };
   try {
     if (!pack || typeof pack !== 'object') {
+      report.blocked = true;
       await gmDlgAlert('[GM引擎] 导入失败：这不是有效的 JSON 文件。\n怎么办：确认选的是事件编辑器或面板「导出」出来的 .json（别选 .html / .txt）。');
       return report;
     }
+    gmEvValidateImport(pack, selectedPools);
     const hasPools = !!(pack.事件库 && typeof pack.事件库 === 'object');
     const hasTags = !!(pack.标签库 && typeof pack.标签库 === 'object');
     const hasDirs = !!(pack.AI写作方向 && typeof pack.AI写作方向 === 'object');
@@ -11455,6 +11498,7 @@ async function gmEvMergeImport(pack, selectedPools, opts) {
     const hasScale = !!(pack && Object.prototype.hasOwnProperty.call(pack, '池子尺度'));
     const hasQuiet = !!(pack && Object.prototype.hasOwnProperty.call(pack, '池子余韵'));
     if (!hasPools && !hasTags && !hasDirs) {
+      report.blocked = true;
       await gmDlgAlert('[GM引擎] 导入失败：文件里没有可导入的内容。\n怎么办：它可能只是某个切片（比如只导了种子库）。换完整事件包再试。');
       return report;
     }
@@ -11821,6 +11865,7 @@ async function gmEvMergeImport(pack, selectedPools, opts) {
     try { gmTagRefresh(); } catch (e) {}
     return report;
   } catch (e) {
+    report.blocked = true;
     console.warn('[GM引擎] 导入失败：', e);
     await gmDlgAlert('[GM引擎] 导入失败：' + e.message);
     return report;
@@ -11832,7 +11877,7 @@ async function gmEvImport(jsonText) {
   try {
     const pack = JSON.parse(jsonText);
     const r = await gmEvMergeImport(pack, null);
-    return r.added > 0 || r.dup > 0;
+    return !r.blocked && (r.added > 0 || r.dup > 0);
   } catch (e) {
     await gmDlgAlert('[GM引擎] 导入失败：' + e.message);
     return false;
@@ -11930,13 +11975,18 @@ function gmEvShowImport() {
   if (forceBox) forceBox.onchange = refreshDiff;
 
   fileInput.onchange = async () => {
+    const f = fileInput.files && fileInput.files[0];
+    globalThis.__gmImportPack = null;
+    doBtn.style.display = 'none';
+    refreshDiff();
     try {
       preview.innerHTML = '<em style="color:var(--dim)">读取中…</em>';
-      const f = fileInput.files && fileInput.files[0];
       if (!f) { preview.innerHTML = ''; doBtn.style.display = 'none'; return; }
       try { const fn = doc.getElementById('gmplug-evimport-fname'); if (fn) fn.textContent = f.name || ''; } catch (e) {}
       const txt = await gmEvReadFile(f);
+      if (fileInput.files?.[0] !== f || fileInput.isConnected === false) return;
       const pack = JSON.parse(txt);
+      gmEvValidateImport(pack);
       const hasPools = !!(pack && pack.事件库 && typeof pack.事件库 === 'object');
       const hasTags = !!(pack && pack.标签库 && typeof pack.标签库 === 'object');
       const hasDirs = !!(pack && pack.AI写作方向 && typeof pack.AI写作方向 === 'object');
@@ -11969,8 +12019,9 @@ function gmEvShowImport() {
       doBtn.style.display = 'inline-block';
       refreshDiff();
     } catch (e) {
-      console.warn('[GM引擎] 读文件失败：', e);
-      preview.innerHTML = '<span style="color:var(--danger)">解析失败：' + String(e.message || e) + '</span>';
+      if (fileInput.files?.[0] !== f || fileInput.isConnected === false) return;
+      globalThis.__gmImportPack = null;
+      preview.textContent = '无法导入：' + String(e.message || e);
       doBtn.style.display = 'none';
     }
   };
@@ -11988,6 +12039,7 @@ function gmEvShowImport() {
       try { dt = gmEvDiffText(gmEvImportDiff(pack, boxes.length ? picked : null)); } catch (e) { dt = '（差异预览失败）'; }
       if (!await gmTagAskConfirm('以文件为准导入？\n\n' + dt + '\n\n确定按文件重建吗？')) return;
     }
+    if (globalThis.__gmImportPack !== pack || doBtn.isConnected === false) return;
     const r = await gmEvMergeImport(pack, boxes.length ? picked : null, { force });
     if(r.blocked)return;
     await gmDlgAlert('[GM引擎] 导入完成\n新增 ' + r.added + ' 条\n跳过重复 ' + r.dup + ' 条'
@@ -12058,6 +12110,7 @@ async function gmResetAllCustom() {
       'gm_ai_dirs': {},
       'gm_ai_styles': {},
       'gm_ai_seed_packs': {},
+      'gm_ai_leap_seeds': [],
       'gm_ai_used': [],
       'gm_ai_drafts': [],
       /* ★ v0.83.7：写回**读取侧的规范类型与默认值**。
@@ -13084,7 +13137,7 @@ function gmP1PresetWeights(name) {
    存全局 gm_preset_ai = { 方案名: {…} }；内置方案默认不带值（未绑定 = 切换时不动 AI 设置）。
    只抓「写作品味」字段 —— 不含 API 地址/密钥/模型、自动写开关、提示词模板存档。 */
 const PRESET_AI_KEY = 'gm_preset_ai';
-const GM_PRESET_AI_FIELDS = ['promptSys', 'promptUser', 'seedUsageText', 'userGender', 'userGenderCustom', 'toneMode', 'seedPacks', 'tagProb', 'gmAuthProb'];
+const GM_PRESET_AI_FIELDS = ['promptSys', 'promptUser', 'seedUsageText', 'leapUsageText', 'userGender', 'userGenderCustom', 'toneMode', 'seedPacks', 'leapSeedOn', 'tagProb', 'gmAuthProb'];
 function gmP1PresetAiMap() {
   try {
     const g = gmGlobRead() || {};
@@ -14289,6 +14342,8 @@ const GM_AI_SEEDS_KEY = 'gm_ai_seeds';
 const GM_AI_SPICY_SEEDS_KEY = 'gm_ai_spicy_seeds';
 // ★ 6 大块种子库（v0.39.0）：{ 现代: [...], 古风: [...], 幻想: [...], 大世界: [...], 通用: [...], 戏剧性: [...] }
 const GM_AI_SEED_PACKS_KEY = 'gm_ai_seed_packs';
+// ★ 共描通感跳板词库（v0.99.13）：独立存储、独立开关，开启时每条任务必抽 1 个作发散思考跳板
+const GM_AI_LEAP_SEEDS_KEY = 'gm_ai_leap_seeds';
 const GM_AI_STYLE_KEY = 'gm_ai_styles';
 const GM_AI_DIR_KEY = 'gm_ai_dirs';
 const GM_AI_POOL = 'AI 生成';
@@ -14319,6 +14374,7 @@ function gmAiDefCfg() {
     toneMode: 'slow', toneTexts: {}, spicySeeds: false,
     // ★ 种子库 6 大块：哪些参与发牌（默认前 5 块开、戏剧性关，等同旧版「重口要手动勾」）
     seedPacks: { '现代': true, '古风': true, '幻想': true, '大世界': true, '通用': true, '戏剧性': false },
+    leapSeedOn: true,
     useRecentDedup: false,
     autoAdopt: false,
     userGender: 'female', userGenderCustom: '',
@@ -14329,7 +14385,7 @@ function gmAiDefCfg() {
     // v0.63.2：上次自动补货的痕迹（只读展示，让用户看得到定时器真的在干活）
     lastRefill: null,
     useDirTags: true, dirWeights: {},
-    pref: '', promptSys: '', promptUser: '', seedUsageText: '',
+    pref: '', promptSys: '', promptUser: '', seedUsageText: '', leapUsageText: '',
     promptCur: '', promptTemplates: [],
     _v: 5,
   };
@@ -14359,15 +14415,19 @@ function gmAiCfg() {
   d.promptSys = String(d.promptSys || '');
   d.promptUser = String(d.promptUser || '');
   d.seedUsageText = String(d.seedUsageText || '');
+  d.leapUsageText = String(d.leapUsageText || '');
   d.promptCur = String(d.promptCur || '').trim();
   d.promptTemplates = Array.isArray(d.promptTemplates) ? d.promptTemplates.filter(function (t) { return t && t.name; }).map(function (t) {
-    return {
+    const item = {
       name: String(t.name || '').trim(),
       group: String(t.group || '默认分组').trim() || '默认分组',
       sys: String(t.sys || ''),
       user: String(t.user || ''),
       ts: Number(t.ts) || Date.now(),
     };
+    if (t.seedUsage !== undefined) { item.seedUsage = String(t.seedUsage || ''); }
+    if (t.leapUsage !== undefined) { item.leapUsage = String(t.leapUsage || ''); }
+    return item;
   }) : [];
   d.temp = Number(d.temp); if (!isFinite(d.temp)) { d.temp = 1.0; }
   d.maxTokens = Number(d.maxTokens);
@@ -14393,6 +14453,7 @@ function gmAiCfg() {
   } catch (e) {}
   // 旧开关退役：发牌范围只由 6 个勾选框决定（避免「取消了戏剧性却还被 spicySeeds 偷偷加回来」）
   d.spicySeeds = false;
+  d.leapSeedOn = (d.leapSeedOn !== false);
   d.useRecentDedup = d.useRecentDedup === true;
   // ★ v0.94.6（用户 2026-12-04 定）：自动入池默认**关**；只有显式 true 才开。
   d.autoAdopt = (d.autoAdopt === true);
@@ -14762,6 +14823,21 @@ function gmAiEmptyDetail(data) {
 }
 
 /* ── 解析 / 清洗（v0.37.4：修复 {{user}} 花括号截断兜底正则 + 未转义引号容错 + 保留 idx 对齐）── */
+/* ★ v0.99.13：先剥离前置 <draft>...</draft> 倒推草稿块与思维链块，避免草稿里的 [char] 或引述干扰 JSON 提取 */
+function gmAiStripDraft(s) {
+  let out = String(s || '').trim();
+  if (!out) { return ''; }
+  out = out.replace(/<(?:draft|think|thinking|thought|thoughts|analysis|reasoning)\b[^>]*>[\s\S]*?<\/(?:draft|think|thinking|thought|thoughts|analysis|reasoning)\s*>/gi, '').trim();
+  // 兜底：若模型写了 <draft> 却忘了写 </draft>，只要后面出现了标准 JSON 数组起点 [{"idx" 或 [{"t"，从该起点截出
+  if (/<draft\b[^>]*>/i.test(out)) {
+    const jm = /\[\s*\{\s*"(?:idx|t|scale|act)"/.exec(out);
+    if (jm) { out = out.slice(jm.index).trim(); }
+    else { out = out.replace(/<draft\b[^>]*>/gi, '').trim(); }
+  }
+  out = out.replace(/^```(?:json)?/i, '').replace(/```$/i, '').trim();
+  return out;
+}
+
 function gmAiSanitizeJsonStr(s) {
   let out = '', inStr = false, esc = false;
   for (let i = 0; i < s.length; i++) {
@@ -14793,21 +14869,25 @@ function gmAiSanitizeJsonStr(s) {
 }
 
 function gmAiLooseJson(s) {
-  s = String(s || '').trim().replace(/^```(?:json)?/i, '').replace(/```$/i, '').trim();
-  const a = s.indexOf('{'), b = s.lastIndexOf('}');
+  s = gmAiStripDraft(s);
+  const objStart = /\{\s*"(?:idx|t|scale|act)"/.exec(s);
+  const a = objStart ? objStart.index : s.indexOf('{');
+  const b = s.lastIndexOf('}');
   if (a >= 0 && b > a) { s = s.slice(a, b + 1); }
   s = s.replace(/,\s*([}\]])/g, '$1');
   const out = gmAiSanitizeJsonStr(s);
   try { return JSON.parse(out); } catch (e) {}
   const idxM = /"idx"\s*:\s*(\d+)/.exec(out);
   const scaleM = /"scale"\s*:\s*"([^"]+)"/.exec(out);
-  const m = /"t"\s*:\s*"((?:\\.|"(?!\s*(?:,\s*"(?:idx|scale|note)"|\}))|[^"\\])*)"/.exec(out);
+  const actM = /"act"\s*:\s*"([^"]+)"/.exec(out);
+  const m = /"t"\s*:\s*"((?:\\.|"(?!\s*(?:,\s*"(?:idx|scale|act|note)"|\}))|[^"\\])*)"/.exec(out);
   if (m) {
     let tVal = m[1];
     try { tVal = JSON.parse('"' + m[1] + '"'); } catch (e2) {}
     const obj = { t: tVal };
     if (idxM) { obj.idx = parseInt(idxM[1], 10); }
     if (scaleM) { obj.scale = scaleM[1]; }
+    if (actM) { obj.act = actM[1]; }
     return obj;
   }
   return null;
@@ -14815,8 +14895,11 @@ function gmAiLooseJson(s) {
 
 // 批量 JSON 解析：支持 JSON 数组 [{...},{...}]，且绝不被正文里的 {{user}} 花括号截断
 function gmAiLooseJsonList(s) {
-  const raw = String(s || '').trim().replace(/^```(?:json)?/i, '').replace(/```$/i, '').trim();
-  const a = raw.indexOf('['), b = raw.lastIndexOf(']');
+  const raw = gmAiStripDraft(s);
+  // ★ 优先定位真正的对象数组起点 `[{`，避免被未包裹草稿里的 `[char]` 方括号误导
+  const arrStart = /\[\s*\{/.exec(raw);
+  const a = arrStart ? arrStart.index : raw.indexOf('[');
+  const b = raw.lastIndexOf(']');
   if (a >= 0 && b > a) {
     const sub = raw.slice(a, b + 1).replace(/,\s*([}\]])/g, '$1');
     const out = gmAiSanitizeJsonStr(sub);
@@ -14828,7 +14911,7 @@ function gmAiLooseJsonList(s) {
     } catch (e) {}
     // ★ 数组整体 parse 失败时：直接扫描每段 "t":"..."（允许里面含 {{user}} 花括号！）
     const items = [];
-    const re = /"t"\s*:\s*"((?:\\.|"(?!\s*(?:,\s*"(?:idx|scale|note)"|\}))|[^"\\])*)"/g;
+    const re = /"t"\s*:\s*"((?:\\.|"(?!\s*(?:,\s*"(?:idx|scale|act|note)"|\}))|[^"\\])*)"/g;
     let m;
     while ((m = re.exec(out)) !== null) {
       let tVal = m[1];
@@ -14839,9 +14922,11 @@ function gmAiLooseJsonList(s) {
       const after = out.slice(m.index + m[0].length, Math.min(out.length, m.index + m[0].length + 80));
       const idxM = /"idx"\s*:\s*(\d+)/.exec(before) || /"idx"\s*:\s*(\d+)/.exec(after);
       const scaleM = /"scale"\s*:\s*"([^"]+)"/.exec(after) || /"scale"\s*:\s*"([^"]+)"/.exec(before);
+      const actM = /"act"\s*:\s*"([^"]+)"/.exec(after) || /"act"\s*:\s*"([^"]+)"/.exec(before);
       const item = { t: tVal };
       if (idxM) { item.idx = parseInt(idxM[1], 10); }
       if (scaleM) { item.scale = scaleM[1]; }
+      if (actM) { item.act = actM[1]; }
       items.push(item);
     }
     if (items.length) { return items; }
@@ -15295,6 +15380,7 @@ const GM_AI_SEED_PACK_TIPS = {
 };
 const GM_AI_SEED_PACK_ON_DEFAULT = { 现代: true, 古风: true, 幻想: true, 大世界: true, 通用: true, 戏剧性: false };
 const GM_AI_SEED_PACKS_DEF = {"现代":["工牌","打卡机","咖啡机","投影仪","白板笔","快递盒","工位绿植","充电宝","外卖袋","复印机","会议室","茶水间","电梯间","天台","停车场","前台","楼梯间","团建民宿","加班","会议超时","系统崩溃","邮件发错","PPT丢失","断网","断电","临时汇报","绩效面谈","火警演习","团建游戏","实习生","前台小姐","保洁阿姨","部门主管","HR","外卖员","IT小哥","老板秘书","猎头","保安大叔","客户代表","校服","饭卡","课表","作业本","篮球","广播喇叭","情书","储物柜","借书证","保温杯","操场","宿舍","食堂","图书馆","教室","教学楼天台","社团活动室","小卖部","体育馆","教学楼走廊","查寝","期中考试","停电","点名","补考","运动会","校庆彩排","丢饭卡","广播通知","晚自习","班主任","舍管阿姨","学霸同桌","转学生","学生会长","体育老师","食堂师傅","保安叔叔","学长","社团社长","手机","耳机","雨伞","共享单车","外卖","快递","行李箱","钥匙","二维码","自拍杆","地铁站","便利店","公寓","咖啡馆","商场","电影院","公园","菜市场","网吧","加油站","暴雨","雾霾","高温预警","台风","初雪","手机没电","坐过站","被偷","堵车","电梯故障","快递丢失","认错人","电话打错","网约车司机","外卖骑手","房东","邻居","街头艺人","快递员","陌生路人"],"古风":["残","旧","古","素","朱","断","寒","幽","青","孤","油纸伞","玉佩","折扇","书信","古琴","烛台","铜镜","香囊","竹简","令牌","酒壶","灯笼","发簪","药炉","棋盘","毛笔","砚台","佩剑","锦囊","虎符","胭脂","画卷","屏风","茶盏","信鸽","客栈","驿站","城门","集市","书院","古寺","青楼","茶楼","镖局","衙门","将军府","御花园","冷宫","渡口","竹林","山神庙","乱葬岗","药铺","戏台","深巷","长亭","烽火台","细雨","暮雪","大雾","霜降","秋风","雷雨","月圆","黄昏","春寒","残阳","夜袭","走水","惊马","劫镖","通缉","下毒","截信","舞弊","瘟疫","赶考","赴约","对暗号","迷路","追杀","大赦","失窃","拦轿","断桥","闹鬼","比武招亲","悬赏","赎身","说书人","游方道士","镖师","店小二","掌柜","书生","侠客","郎中","媒婆","更夫","乞丐","卖货郎","捕快","县令","师爷","花魁","太监","老僧","樵夫","船夫","画师","算命先生"],"幻想":["古老","禁忌","失落","星光","腐化","沉睡","破碎","圣洁","虚空","永冬","魔杖","法术书","龙鳞","水晶球","魔药","卷轴","戒指","圣杯","符文石","魔法地图","飞毯","附魔剑","契约书","灵魂宝珠","精灵弓","炼金炉","传送门钥匙","龙蛋","魔镜","护身符","魔导灯","骑士徽章","诅咒项链","星盘","独角兽角","法师塔","龙巢","精灵森林","矮人矿坑","地下城","魔王城","冒险者公会","神殿","浮空岛","遗迹","魔法学院","酒馆","墓穴","水晶洞窟","世界树","传送阵","黑市","骑士团堡垒","暮色沼泽","迷雾山谷","海底王国","荒废祭坛","魔力风暴","极光","血月","永夜","魔雾","流星雨","雷暴","日蚀","元素潮汐","灵雨","召唤失败","魔法失控","契约反噬","诅咒","龙袭","亡灵暴动","传送错位","结界破裂","封印松动","魔兽暴走","位面裂隙","预言应验","变形失效","魔药爆炸","魔力耗尽","被夺舍","迷失幻境","神谕降临","公会委托","首领苏醒","时间错乱","怪物入侵","法师","精灵","矮人","半身人","兽人","龙裔","圣骑士","吟游诗人","炼金术士","盗贼","死灵法师","猎魔人","公会接待员","先知","魔王","勇者","使魔","女巫","牧师","铁匠","赏金猎人","堕落天使"],"大世界":["辽阔","荒芜","繁华","隐秘","险峻","遥远","动荡","神秘","废弃","边境","地图","指南针","篝火","帐篷","补给箱","望远镜","旗帜","干粮","水壶","绳索","信号弹","商队货物","藏宝图","通行证","战利品","遗物","日志残页","路标","猎物","坐骑","荒野","山口","河谷","沙漠","雪原","海岸","港口","边境哨站","商路","古战场","要塞","废墟","营地","关隘","湖泊","森林深处","火山","峡谷","绿洲","孤岛","集镇","城邦","矿区","瞭望塔","地下遗迹","沙尘暴","暴风雪","浓雾","干旱","洪水","雷暴","烈日","寒潮","季风","极夜","迷路","遭遇伏击","补给耗尽","商队被劫","坐骑受伤","山体滑坡","桥梁断裂","阵营冲突","战争爆发","瘟疫蔓延","野兽袭击","潮汐涨落","发现遗迹","陌生信号","通缉令","关隘封锁","季节更替","迁徙","饥荒","流民涌入","领主更替","传闻流言","商队首领","流浪商人","向导","猎人","哨兵","领主","传令兵","游牧民","海盗","盗匪头目","佣兵","流亡贵族","地图绘制师","朝圣者","隐居者","逃兵","驯兽师","船长","拾荒者","先遣队长","占卜者"],"通用":["备用钥匙","创可贴","未寄出的信","半截录音","快递盒","小票单据","旧照片","搜索记录","输入法联想","借书卡","伞柄","围巾","纽扣","体温计","充电线","耳机分线","手写便签","日程表","闹钟","备忘录","草稿箱","外卖备注","门禁卡","电影票根","发圈与袖扣","行李箱","印章","挂号单","失物招领","自动贩卖机","储物柜","拍立得","漂流瓶","打火机","镜子","旧硬币","暴雨停电","末班车","凌晨三点","初雪","发烧低血糖","失眠","微醺","起雾","急刹车","电梯停运","信号盲区","反锁","时差","倒计时","停水","台风过境","黄昏逆光","雷声","打翻的液体","湿透的衣角","擦伤","沙哑的嗓音","错位的称呼","耳鸣","梦话","起床气","宿醉","过敏","蜡烛微光","狭小后座","隔音极差的墙","走廊拐角","旋转门","盲盒","停摆的钟","天台吹风","便利店夜班","摩天轮与缆车","急诊走廊","旧货市场","试衣间","茶水间","长途列车","电影院后排","储藏室","街角花店","深夜书店","天桥下","跨年烟火","团建酒局","包厢角落","无人讲台","民宿拼房","地下车库","占卜摊","泳池温泉畔","搬家现场","伴郎伴娘席","旧友聚会","安检口","深夜顺风车","露营帐篷","自习室","画展角落","宠物医院","天象馆","古镇渡口","赛场看台","真心话","紧急联系人","门外脚步声","认错人","大屏投屏","忘关麦克风","童言无忌","顺路借口","二选一","先斩后奏","死要面子","暗号","破绽","特权让渡","秘密基地","童年旧事","饮食忌口","猫派狗派","仅一人可见","秒撤回的消息","未接来电","语音转文字乌龙","塔罗算命","Flag秒回收","保护欲","借题发挥","退路","越界半步","反差感","心照不宣","信息差","突发奇想","通缉悬赏","契约印记","禁地边界","伪装潜入","唯一解药","传送错位","灵魂共鸣","卜卦批命","守夜篝火","拍卖压轴","幻境试炼","旧伤复发","易容面具","信物交换","单向传音","秘境坍塌","越级挑战","战利品分配","失传古卷","时间回溯","系统警告","阵营对立","死局破绽","护身符","宿敌同盟","记忆碎片","读心失灵","天象异变","无名碑","陈旧","神秘","破损","崭新","熟悉","陌生","空荡","拥挤","潮湿","安静","闪烁","隐约","钥匙","信封","照片","背包","手电","钟表","火柴","纸条","盒子","绳索","玻璃瓶","硬币","旧书","帽子","铃铛","徽章","录音带","拐杖","蜡烛","口哨","怀表","路口","桥","楼梯","门口","走廊","地下室","阁楼","屋顶","广场","井","车站","街角","巷子","水边","院子","小屋","空房间","岔路","树下","旧仓库","晴","阴","雨","雪","风","雾","闷热","寒冷","夜晚","迷路","遗失物品","陌生来客","突然停电","错过时间","听见哭声","被跟踪","门打不开","意外受伤","误会","收到包裹","消息走漏","撞见秘密","同伴失踪","计划被打乱","旧识重逢","物品被换","脚步声","奇怪的梦","突然沉默","迟到","借宿","被拦下","陌生人","老人","孩子","旅人","商贩","守门人","邻居","医生","信使","醉汉","流浪者","守夜人","路过的人","故人","失忆者","迷路的人","帮工","工匠","导游","教师","学徒","看护","暧昧","微妙","笨拙","克制","含蓄","羞涩","别扭","小心翼翼","温吞","慌乱","柔软","滚烫","心动","悸动","忐忑","期待","羞赧","窘迫","嫉妒","失落","委屈","不安","患得患失","安心","依赖","心虚","心软","懊恼","释然","惊喜","怅然","思念","不甘","酸涩","雀跃","动摇","脸红","躲闪","逞强","嘴硬","示弱","守约","失约","偷看","对视","移开视线","假装不在意","沉默","张望","试探","撒娇","道歉","赌气","犹豫","装睡","顺路","等待","绕路","默默照顾","递东西","转移话题","主动搭话","临时改口","反复删改","已读不回","傻笑","雨伞","外套","耳机","未读消息","合照","热饮","便利贴","手帕","钥匙扣","电影票","花束","礼物盒","歌单","日记本","玩偶","发圈","车票","许愿签","热水袋","口香糖","情书","雨中屋檐","末班车站","江边长椅","楼下路灯","天台","阳台","咖啡馆角落","旋转木马","摩天轮","夜市","海边栈道","书店角落","花店","楼梯拐角","河堤","观景台","小吃摊","自动贩卖机旁","深夜便利店","突然下雨","小雨","晚风","夕阳","薄雾","星空","微风","樱花雨","落叶","满月","彩虹","雨后初晴","闷热夜晚","撞见","借伞","同时开口","手机拿错","被撞破","喝醉","深夜来电","错过末班车","被困电梯","停电","伞坏了","消息发错","撞个满怀","被起哄","偶遇","临时拼桌","鞋带散了","小病发烧","忘带钥匙","手机没电","被拍到","被点名","礼物送错","拿错外套","情敌","闺蜜","损友","红娘","旧识","暗恋者","家长","爱起哄的人","热心大妈","花店老板","咖啡店店员","街头艺人","算命先生","出租车司机","摄影师","路人","介绍人","多管闲事的长辈","八卦同事","猫咖店员","陌生搭讪者"],"戏剧性":["怪癖偏好","替身乌龙","匿名爆料","抓包现场","假戏真做","安全词","领地痕迹","黑名单","隐藏相册","止痛药","合同签名","鬼屋密室","赌约惩罚","欠条","共生诅咒","高烧呓语","贴身搜查","失控临界","违约代价","蒙眼识人","禁锢空间","旧日把柄","赎身筹码","背德交易","荒诞","宿命","错位","倒置","悬置","黑色","诡谲","滑稽","临界","反常","遗嘱","匿名信","假面","染血手帕","半张照片","未寄出的信","双份钥匙","定时器","断掉的怀表","毒药瓶","剧本","道具枪","红线","空白支票","婚戒","破碎的镜子","录音笔","遗落的耳环","失效保单","预言纸条","替身证件","倒计时钟","舞台","后台","屋顶边缘","空无一人的剧院","雨夜车站","废弃游乐园","婚礼现场","葬礼","审判庭","谢幕后的剧场","十字路口","旧宅阁楼","电梯里","灯塔","旋转木马","钟楼","镜厅","宴会厅","海边悬崖","手术室外走廊","雷暴夜","骤雨","暴风前的宁静","日全食","浓雾弥漫","血色黄昏","暴雪封路","反常高温","无风之夜","倾盆大雨","身份曝光","真相反转","临场背叛","婚礼闹场","遗嘱宣读","失忆","替身登场","阴差阳错","误杀","谎言败露","旧爱归来","被告白","死而复生","最后通牒","双重身份","时间锁死","被迫二选一","意外获救","公开揭发","秘密录音","告别","阴谋泄露","命运重逢","临阵换角","倒计时归零","善意的谎言","双面间谍","冒牌货","失散亲人","复仇者","旁观者","说谎者","证人","末路英雄","叛徒","替罪羊","神秘访客","落魄贵族","幕后黑手","天真少年","疯癫预言者","老情人","小丑","审判者","沉默的管家","双胞胎","伪装者","守密人"]};
+const GM_AI_LEAP_SEEDS_DEF = ["感官过载与白噪音","神游症僵直","认知滤网","逢魔时刻","观测者盲区","台词漏拍","等价交换","蜡封裂纹","铜绿","静电","松香","樟脑丸","浮尘光柱","水银珠","褪色印泥","粗陶冰裂","半截粉笔","火漆印","折角书页","生锈锁簧","受潮火柴","碎云母","旧当票","页边批注","脱线袖口","玻璃弹珠","走停怀表","未干油漆","过期船票","铅笔屑","冷茶梗","松动纽扣","琥珀昆虫","旧地图折痕","羽毛笔尖","算盘珠","褪色红绳","煤油灯芯","风干标本","碎瓷片","盲文凸点","旧钥匙齿","水渍信纸","断弦","空药瓶","压花书签","铜顶针","粉笔灰","曝光底片","融蜡","冰块裂响","旧邮戳","干枯松果","磨平硬币","生宣洇墨","粗麻绳结","铁皮空盒","残存票根","风铃撞片","墨斗线","旧琴码","石膏残片","细砂纸","空鸟笼","褪色丝绒","压皱锡纸","鲸骨","碎贝母","日历撕口","干花瓣","铅封","旧罗盘","铜天平","琉璃镇纸","生漆木纹","打火石","蜂蜡","空画框","断齿木梳","旧戏票","粗盐粒","樟木箱","锡酒壶","磨毛书脊","空白明信片","半截烛台","铁锈味","海玻璃","浮石","标本针","羊皮残卷","碑文拓片","卡榫","包浆","双面镜","留声机唱针","空包弹","回南天","洞穴投影","他者之镜","悬搁时刻","未视感","忒修斯之船","分岔小径","异托邦","能指滑脱","凝视折返","拉普拉斯妖","芝诺悖论","圆形监狱","单向透视","永恒轮回","时间褶皱","不可通约","私人语言","自指迷宫","空集","被抛感","玻璃体浑浊","耳石脱落","半规管失衡","视网膜残影","失语症","骨缝","石膏模","银汞填充","麻醉苏醒","切片玻片","心电走纸","穿堂风","太阳雨","日晷影移","隔墙试音","沸水顶盖","余烬复燃","霜花爬窗","空谷回音","转角盲区","灯芯爆花","门槛积水","钟摆慢半拍","雾气漫镜","远处犬吠","倒影错位","暗室显影","雷前闷热","初雪消融","正午树影","潮汐退尽","走廊回声","逆光浮尘","屋檐滴水","炉火毕剥","水面虹彩","雾笛长鸣","冰下暗流","热浪扭曲","夜航船灯","钟楼报时","骤雨初歇","空巷脚步","月晕","风卷残叶","暗渠水声","闷雷滚过","影子拉长","窗纸透光","炭火明灭","潮气返碱","雪夜吸音","竹影扫阶","薄冰初凝","夜露沾衣","灯下黑","隔窗剪影","焚风","逆温层","无风带","日食边缘","磷火","海雾","霜柱","丁达尔光","海市蜃楼","球形闪电","冰裂声","地下暗河","矿脉微光","年轮截面","潮解","结晶","风化","蒸馏","发酵","石蕊试纸","磁极偏转","共振","折射角","焦距失准","慢门残影","过曝","底片漏光","白噪音","回声室","水下憋气","失重感","耳鸣瞬间","视觉残像","微醺失焦","体温差","脉搏同频","静电刺痛","旧伤痒意","梦境残片","阈限空间","暮色盲点","破晓微寒","借火","顺手截留","认错背影","同谋感","欲言又止","藏起半截","冷幽默","错位默契","先斩后奏","倒打一耙","将错就错","试探底线","替人解围","记错忌口","交换秘密","半真半假","不告而别","失而复得","留白","翻旧账","口是心非","暗中较劲","借题发挥","幻痛","既视感","趋光本能","失温","保护色","拟态","共生","蜕皮","冬眠初醒","应激防御","条件反射","盲点","时差错乱","破窗效应","墨菲定律","吊桥心跳","幸存者偏差","煤气灯微光","囚徒困境","阿喀琉斯之踵","达摩克利斯剑","薛定谔的盒子","莫比乌斯环","多米诺首枚","蝴蝶振翅","占卜残卦","禁忌词","口癖暴露","笔迹露怯","微表情漏拍","视线闪躲","呼吸乱拍","步伐失调","指尖悬停","撤回半句","借酒装疯","假戏真做","顺杆往上爬","反咬一口","装睡","揣着明白装糊涂","看破不说破","护短","吃软不吃硬","记仇小本","迁怒","心口不一","临时起意","鬼使神差","阴差阳错","擦枪走火","隔墙有耳","打圆场失败","冷场三秒","抢白","失言","圆谎","对暗号","留后门","毁尸灭迹","栽赃","替罪羊","私相授受","暗通款曲","反水","蛇蜕","琥珀气泡","磁带卷带","黑胶跳针","摩尔纹","显像管余晖","走音风琴","空频道电流","齿轮空转","金缮裂痕","百叶窗切割线","沥青气泡","松节油","石蜡封口","罗夏墨迹","衔尾蛇","潮汐锁定","洛希极限","拉格朗日点","本影与半影","死信邮局","铅字排版","微缩胶卷","密写药水","等高线闭合","鲸落","候鸟迁徙线","停摆日晷","摊牌前夕"];
 
 function gmAiSplitWords(txt) {
   return String(txt || '').split(/[\n\r,，、;；｜|]+/).map(function (x) { return x.trim(); }).filter(Boolean);
@@ -15393,19 +15479,72 @@ function gmAiPickSeeds(count, rnd, includeSpicy) {
   return out;
 }
 
+/* ── 共描通感跳板词库（独立存储、默认开启、每条任务必抽 1 个）── */
+function gmAiLeapSeedsRead() {
+  const def = (typeof GM_AI_LEAP_SEEDS_DEF !== 'undefined' && Array.isArray(GM_AI_LEAP_SEEDS_DEF))
+    ? GM_AI_LEAP_SEEDS_DEF.slice() : [];
+  try {
+    const g = gmGlobRead() || {};
+    const raw = g[GM_AI_LEAP_SEEDS_KEY];
+    if (Array.isArray(raw) && raw.length > 0) {
+      const clean = gmAiSeedUniq(raw);
+      if (clean.length > 0) { return clean; }
+    }
+  } catch (e) {}
+  return gmAiSeedUniq(def);
+}
+
+function gmAiPickLeapSeeds(count, rnd, cfg) {
+  const c = cfg || gmAiCfg();
+  if (c && c.leapSeedOn === false) { return []; }
+  const pool = gmAiLeapSeedsRead();
+  if (!pool.length) { return []; }
+  const n = Math.max(1, Number(count) || 1);
+  const out = [];
+  const r = rnd || Math.random;
+  const bag = pool.slice();
+  for (let i = 0; i < n; i++) {
+    if (!bag.length) { bag.push.apply(bag, pool); }
+    const idx = Math.floor(r() * bag.length);
+    out.push(bag[idx]);
+    bag.splice(idx, 1);
+  }
+  return out;
+}
+
+function gmAiPickLeapSeed(rnd, cfg) {
+  const arr = gmAiPickLeapSeeds(1, rnd, cfg);
+  return arr.length ? arr[0] : '';
+}
+
 function gmAiSeedPackHeaderText() {
   const packs = gmAiSeedPacksRead();
   const en = gmAiSeedEnabledMap();
+  const cfg = gmAiCfg();
+  const leapCnt = gmAiLeapSeedsRead().length;
   const total = GM_AI_SEED_PACK_KEYS.reduce(function (s, k) { return s + (packs[k] || []).length; }, 0);
   const on = GM_AI_SEED_PACK_KEYS.filter(function (k) { return en[k]; }).length;
-  return '共 ' + total + ' 词 · 已勾选 ' + on + '/6 块参与发牌 · 每次抽 5 张挑 1 个当客观引子';
+  return '共 ' + total + ' 词（' + on + '/6 块参与发牌）＋ 跳板词 ' + leapCnt + ' 词（' + (cfg.leapSeedOn !== false ? '必抽 1 个' : '已关') + '）';
 }
 
 /* ── 「设置」页「🌱 种子库 · 6 大块（可编辑 + 勾选参与发牌 + 独立导入导出）」卡片 ── */
 function gmAiRenderSeedCardHtml() {
   const packs = gmAiSeedPacksRead();
   const en = gmAiSeedEnabledMap();
+  const cfg = gmAiCfg();
+  const leapSeeds = gmAiLeapSeedsRead();
+  const leapOn = (cfg.leapSeedOn !== false);
   const isOpen = (globalThis.__gmFold && globalThis.__gmFold['seed_card'] === true);
+  const leapRow = '<div class="seedpack" style="margin:8px 0 10px;padding:7px 9px;border:1px solid color-mix(in srgb, var(--acc) 45%, var(--line));border-radius:8px;background:color-mix(in srgb, var(--acc) 6%, transparent)">'
+    + '<label class="ck" style="display:block;margin:0 0 4px">'
+    + '<input type="checkbox" id="gmai-leapck"' + (leapOn ? ' checked' : '')
+    + ' data-gm-change="gmAiLeapSeedToggle" data-gm-a0="@this">'
+    + ' <b>通感跳板词（必抽 1 个）</b>'
+    + '<span class="note" style="color:var(--dim);font-size:11px">' + leapSeeds.length + ' 词 · 博物/光学/物态/哲学与微妙动势低频词，专供立戏核做通感发散跳板（不入正文）</span>'
+    + '</label>'
+    + '<textarea id="gmai-leap-seeds" class="txt" rows="3" style="width:100%;box-sizing:border-box;font-size:11.5px">'
+    + gmAiEsc(leapSeeds.join('、')) + '</textarea>'
+    + '</div>';
   const rows = GM_AI_SEED_PACK_KEYS.map(function (k, i) {
     const on = en[k] === true;
     return '<div class="seedpack" style="margin:8px 0;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.02)">'
@@ -15421,8 +15560,9 @@ function gmAiRenderSeedCardHtml() {
   }).join('');
   const _sTipBtn = (typeof gmUiTipBtnHtml === 'function') ? gmUiTipBtnHtml('tip_seedcard') : '';
   const _sTipBox = (typeof gmUiTipBoxHtml === 'function') ? gmUiTipBoxHtml('tip_seedcard',
-    '每块可独立编辑、独立勾选。<b>只有勾选的块会参与发牌</b>；多块同时勾选时联合抽 5 张（同名词自动只算一次）。'
-    + '这些词只发给外部 AI 当破冰切入点，<b>不会贴在事件上，也不会发给主 AI</b>。'
+    '分两轨发给外部写手：<b>① 通感跳板词</b>独立必抽 1 个，用冷僻物态/光学/结构做脑洞与通感跳板；'
+    + '<b>② 6 大块场景种子</b>在已勾选的块里联合抽 5 张（同名词只算一次），按 1+1+3 挑 1 个切口。'
+    + '所有种子只供外部 AI 构思，<b>不会贴在事件上，也不会发给主 AI</b>。'
     + '想加自己的偏好/XP/题材（如「触手」「微醺」「青梅竹马」），请加在上面的<b>「共通题材与自由元素标签」</b>里。') : '';
   return '<div class="card">'
     + '<div class="ct foldhead" style="cursor:pointer" data-gm-click="gmAiSeedCardToggle">'
@@ -15436,6 +15576,7 @@ function gmAiRenderSeedCardHtml() {
     + '<button class="ghost" data-gm-click="gmAiSeedsExport">⇤ 导出</button>'
     + '<button class="ghost" data-gm-click="gmAiSeedsImportAsk">⇥ 导入</button>'
     + '</div>'
+    + leapRow
     + rows
     + '</div></div>';
 }
@@ -15489,6 +15630,23 @@ async function gmAiSeedPackToggle2() {
   gmAiSay(on.length ? ('参与发牌：' + on.join(' + ')) : '6 块全不勾，发牌时会兜底用「通用」库');
 }
 
+/* 「内容」页：开关通感跳板词 */
+async function gmAiLeapSeedToggle(el) {
+  const on = !!(el && el.checked);
+  await gmAiSaveCfg({ leapSeedOn: on });
+  const doc = gmAiDoc();
+  const head = doc && doc.getElementById('gmai-seedhead');
+  if (head) { head.textContent = gmAiSeedPackHeaderText(); }
+  gmAiSay('通感跳板词：' + (on ? '已开启（每条必抽 1 个作发散跳板）' : '已关闭'));
+}
+
+/* 「AI写」页：开关通感跳板词（同一份配置） */
+async function gmAiLeapSeedToggle2(el) {
+  const on = !!(el && el.checked);
+  await gmAiSaveCfg({ leapSeedOn: on });
+  gmAiSay('通感跳板词：' + (on ? '已开启（每条必抽 1 个作发散跳板）' : '已关闭'));
+}
+
 async function gmAiSeedsSaveFromDom() {
   const doc = gmAiDoc();
   if (!doc) { return; }
@@ -15507,32 +15665,45 @@ async function gmAiSeedsSaveFromDom() {
   }
   const total = GM_AI_SEED_PACK_KEYS.reduce(function (s, k) { return s + packs[k].length; }, 0);
   if (total < 5) { gmAiSay('种子库总数至少 5 个词'); return; }
-  await gmGlobWrite({ [GM_AI_SEED_PACKS_KEY]: packs });
-  await gmAiSaveCfg({ seedPacks: en });
-  gmAiSay('种子库已保存（' + GM_AI_SEED_PACK_KEYS.map(function (k) { return k + ' ' + packs[k].length; }).join(' · ') + '）');
+  const leapTa = doc.getElementById('gmai-leap-seeds');
+  const leapCk = doc.getElementById('gmai-leapck');
+  const leapOn = leapCk ? (leapCk.checked === true) : (gmAiCfg().leapSeedOn !== false);
+  const leapList = leapTa ? gmAiSeedUniq(gmAiSplitWords(leapTa.value)) : gmAiLeapSeedsRead();
+  if (leapOn && leapList.length < 1) {
+    gmAiSay('「通感跳板词」已开启，至少保留 1 个词（不想用可取消勾选）');
+    return;
+  }
+  await gmGlobWrite({ [GM_AI_SEED_PACKS_KEY]: packs, [GM_AI_LEAP_SEEDS_KEY]: leapList });
+  await gmAiSaveCfg({ seedPacks: en, leapSeedOn: leapOn });
+  gmAiSay('种子库已保存（跳板词 ' + leapList.length + ' · ' + GM_AI_SEED_PACK_KEYS.map(function (k) { return k + ' ' + packs[k].length; }).join(' · ') + '）');
   gmAiDirRefresh();
 }
 
 async function gmAiSeedsRestoreDef() {
   const ok = (typeof gmTagAskConfirm === 'function')
-    ? await gmTagAskConfirm('把 6 个种子库全部恢复为官方默认？（你自己加的词会被清掉）')
+    ? await gmTagAskConfirm('把通感跳板词与 6 个场景种子库全部恢复为官方默认？（你自己加的词会被清掉）')
     : true;
   if (!ok) { return; }
   const packs = {};
   GM_AI_SEED_PACK_KEYS.forEach(function (k) { packs[k] = (GM_AI_SEED_PACKS_DEF[k] || []).slice(); });
-  await gmGlobWrite({ [GM_AI_SEED_PACKS_KEY]: packs });
-  await gmAiSaveCfg({ seedPacks: Object.assign({}, GM_AI_SEED_PACK_ON_DEFAULT) });
-  gmAiSay('↺ 已恢复官方 6 大块种子库');
+  const defLeap = (typeof GM_AI_LEAP_SEEDS_DEF !== 'undefined' && Array.isArray(GM_AI_LEAP_SEEDS_DEF)) ? GM_AI_LEAP_SEEDS_DEF.slice() : [];
+  await gmGlobWrite({ [GM_AI_SEED_PACKS_KEY]: packs, [GM_AI_LEAP_SEEDS_KEY]: defLeap });
+  await gmAiSaveCfg({ seedPacks: Object.assign({}, GM_AI_SEED_PACK_ON_DEFAULT), leapSeedOn: true });
+  gmAiSay('↺ 已恢复官方种子库（跳板词 + 6 大块）');
   gmAiDirRefresh();
 }
 
 function gmAiSeedsExport() {
   const packs = gmAiSeedPacksRead();
   const en = gmAiSeedEnabledMap();
+  const cfg = gmAiCfg();
+  const leapSeeds = gmAiLeapSeedsRead();
   const pack = {
-    版本: 'GM引擎种子包 v2',
+    版本: 'GM引擎种子包 v3',
     启用: en,
+    跳板启用: cfg.leapSeedOn !== false,
     种子包: packs,
+    跳板词: leapSeeds,
   };
   const json = JSON.stringify(pack, null, 2);
   try {
@@ -15544,7 +15715,7 @@ function gmAiSeedsExport() {
     a.download = 'GM种子库-' + new Date().toISOString().slice(0, 10) + '.json';
     a.click();
     URL.revokeObjectURL(url);
-    gmAiSay('已导出种子包 v2（6 大块，共 ' + GM_AI_SEED_PACK_KEYS.reduce(function (s, k) { return s + packs[k].length; }, 0) + ' 词）');
+    gmAiSay('已导出种子包 v3（6 大块共 ' + GM_AI_SEED_PACK_KEYS.reduce(function (s, k) { return s + packs[k].length; }, 0) + ' 词 ＋ 跳板词 ' + leapSeeds.length + ' 词）');
   } catch (e) {}
   return json;
 }
@@ -15570,8 +15741,11 @@ function gmAiSeedsImportAsk() {
       const pack = JSON.parse(txt);
       const cur = gmAiSeedPacksRead();
       const curEn = gmAiSeedEnabledMap();
+      let curLeap = gmAiLeapSeedsRead();
+      let curLeapOn = gmAiCfg().leapSeedOn !== false;
+      let leapTouched = false;
       let merged = 0;
-      // v2：6 大块
+      // v2 / v3：6 大块 + 可选跳板词
       if (pack && pack.种子包 && typeof pack.种子包 === 'object' && !Array.isArray(pack.种子包)) {
         GM_AI_SEED_PACK_KEYS.forEach(function (k) {
           const inList = Array.isArray(pack.种子包[k]) ? pack.种子包[k] : null;
@@ -15581,6 +15755,12 @@ function gmAiSeedsImportAsk() {
         if (enIn) {
           GM_AI_SEED_PACK_KEYS.forEach(function (k) { if (typeof enIn[k] === 'boolean') { curEn[k] = enIn[k]; } });
         }
+        if (Array.isArray(pack.跳板词) && pack.跳板词.length) {
+          curLeap = gmAiSeedUniq(curLeap.concat(pack.跳板词));
+          merged += pack.跳板词.length;
+          leapTouched = true;
+        }
+        if (typeof pack.跳板启用 === 'boolean') { curLeapOn = pack.跳板启用; }
       } else {
         // v1 旧格式：日常 → 通用；戏剧 → 戏剧性
         const dIn = Array.isArray(pack.日常种子) ? pack.日常种子 : (Array.isArray(pack.seeds) ? pack.seeds : []);
@@ -15590,9 +15770,11 @@ function gmAiSeedsImportAsk() {
         if (sIn.length) { cur['戏剧性'] = gmAiSeedUniq(cur['戏剧性'].concat(sIn)); merged += sIn.length; }
       }
       if (!merged) { throw new Error('文件里没有可用的种子词'); }
-      await gmGlobWrite({ [GM_AI_SEED_PACKS_KEY]: cur });
-      await gmAiSaveCfg({ seedPacks: curEn });
-      gmAiSay('种子包已合并导入（' + GM_AI_SEED_PACK_KEYS.map(function (k) { return k + ' ' + cur[k].length; }).join(' · ') + '）');
+      const globPatch = { [GM_AI_SEED_PACKS_KEY]: cur };
+      if (leapTouched) { globPatch[GM_AI_LEAP_SEEDS_KEY] = curLeap; }
+      await gmGlobWrite(globPatch);
+      await gmAiSaveCfg({ seedPacks: curEn, leapSeedOn: curLeapOn });
+      gmAiSay('种子包已合并导入（跳板词 ' + curLeap.length + ' · ' + GM_AI_SEED_PACK_KEYS.map(function (k) { return k + ' ' + cur[k].length; }).join(' · ') + '）');
       gmAiDirRefresh();
     } catch (e) {
       gmAiSay('导入种子包失败：' + ((e && e.message) || e) + '。确认选的是本插件导出的种子库 JSON。');
@@ -16278,10 +16460,52 @@ function gmAiToneText(cfg) {
   return own || GM_AI_TONE_MODES[mode];
 }
 
-/* ── 系统提示词（v0.40.0）
-   单一整段、可整段改写；分条开关已退役（用户实测：问题不在某一条，在整体思路）。
-   设计要点：留白铁律（可以预设情境，不可以预设反应/台词/结果）、种子只种 1 个。 */
-const GM_AI_DEF_SYS = "你是互动小说（RP）的「外部盲盒事件设计师」。你在与正文隔离的独立视角工作：你看不到当前剧情，只负责设计一件「从外部砸进来的事件骨架」，交给后面的正文主模型（GM）去贴合场景、角色性格与好感阶段落地。\n\n硬性规则：\n\n字数硬上限：情感 / 日常 / 通用类每条 20~85 字；探索 / 经营 / 战斗类（见第 10 条）每条 40~120 字——给反常物理细节与跨世界观替换词留足空间。无论哪类，都不要靠塞标点或堆解释凑字数。\n\n1. 只写客观（去心理锚定）：只写「摄像机拍得到的事」——发生了什么、谁做了什么、什么物件或什么人出现了、[char] 处于什么状态。不写内心独白，不给角色下心理定论（「他心疼」「她暗恋已久」这类判断一律不写），把内心解释权留给正文。\n   · 特例（事件方向自带情感落点时）：用「行为破绽、欲盖弥彰的小动作、提前备好的痕迹、慢半拍的停顿」承载张力，不写抒情心理。\n   · 台词只给方向，不写具体句子：可以写「说一句真心话」「起哄」「用严肃的语气问一件关于关系的事」，但严禁出现可被直接引用的台词原文——引号里不要有完整句子。\n2. 留白铁律（这一条最重要）：\n   · 可以预设：情境、事件方向、事件怎么发生、置于了何种情境。这是「外部性」的来源，必须写清楚。\n   · 不可以预设：**事件导致的**人物反应、内心、台词、关系结论、后续发展、结局或停点。\n   · 灵活预设：如果本次创作要求需要写出具体动作 / 动作的主体 / 客体才能满足，则使用（表示程度的 2~3 个可替换的例子 +「鼓励根据情况灵活自创」）；否则走模糊化、留白化处理。\n   · 只写一个核心动作 / 核心情境 / 核心设定（IF 线、异常这类设定向的事件可能没有动作，那就只写一个核心设定）。由它派生出来的后续不写——那已经是「预设结果」。\n   · 允许主题性预设：事件方向要符合本条写作方向的情绪落点（例如治愈向要能带来「被看见、被接住」的实感），但承载方式必须是具体行为，不是抒情。\n   · 原因解释留白：不写「为什么这个人会这么做」「为什么东西会在这里」。你自己心里要能圆上（见第 3 条），但不要把解释写进骨架。\n3. 往下深想两层（动机与常识逻辑自洽）：动笔前在心里问——事件里的人物（含路人、第三方）为什么会这么做？物件或巧合为什么会出现在这里？如果有人追问一句「为什么」，幕后能不能有至少 1~2 种合乎常识与人性的自洽解释？能圆上才写；圆不上（纯属生硬拼凑）就换一个切入点。\n4. 至少 2 种解读空间（多义性）：同一件事，在不同场景、关系阶段、剧情局势下，可以有不同的解读或推进可能。不要写成只有一种读法的死局。\n5. 角色指代与 {{user}} 边界：\n   - 用 {{user}} 指代玩家角色；用 [char] 指代「与 {{user}} 演对手戏的角色槽位」。\n   - [char] 是待绑定的角色槽位，不是具体人名；不要臆造姓名，不要用角色卡宏，不要写第二人称「你」，第三人称用 ta 避免性别预设。落地时由正文 GM 执行【选角绑定】（单人卡默认绑定核心角色，多人卡按在场情况选角）。\n   - 严禁代写、预设 {{user}} 当下的台词、动作、心理反应或决定。\n   - 处境权限（两件事，别混）：① 强行改变 {{user}} 的既有资产 / 身体 / 行踪，替 ta 接下麻烦，或制造危及 ta 的突发 —— 仅当本条带【GM授权】才可；② 外部向 {{user}} 抛出「可自由接拒」的传闻、委托、路遇、奇物或第三方请托 —— **无需授权**，把选择权完整留在 {{user}} 手边。不要因为怕越界，就把本该落在 {{user}} 身上的钩子改塞给 [char]。\n6. 不可避免性 + 动作留钩（Action Hook）：\n   - 事件必须是外部发生的，不能是一件可以随口带过的小事，要有一个具体的咬合点：什么事、落到谁身上、躲不开。\n   - 只写「刚开始被触碰到的那一下」，不写它会发展成什么。「局势天翻地覆」「关系彻底破裂」这类结局属于正文，不属于骨架。\n   - 高尺度 ≠ 写一场大戏：哪怕构思的是一个很大的变故，也只写它的入口切面，让这件事看起来「可能引出复杂或较大的变动」即可。\n7. 禁用词、屏蔽雷区与去重：\n   - 严禁触碰【🚫 本次严禁触碰的屏蔽雷区】里列出的题材或元素（哪怕拿到了 GM授权，也绝不可擦边被屏蔽的方向）。\n   - 不写「第一次／初次／头一次／从未有过／我爱你／永远／一辈子／命中注定」等锁死阶段的词；亲密向只写到入口／临界点／被打断／事后留痕之一，不写露骨性行为过程。\n   - 不要重复【最近写过】里的点子。\n8. 尺度 = 事件的客观分量（烈度），不是篇幅，也不是轮数：\n   - 低：不实质改写大局的日常切面、轻松插曲或细微破绽。\n   - 中：有分量的推进、立场碰撞或信息揭露，迫使关系或处境迈出实质一步。\n   - 高：打破安全边界的强张力入口（危机钩子、强烈冲突、底牌掀开、深度亲密越界）——仍然只写入口。\n   - 事件要演几轮由引擎决定，不要在正文里写「几轮」「三幕」这类节奏说明。\n9. 严格输出 JSON 数组（哪怕只写 1 条也输出长度为 1 的数组），不要代码块、不要任何解释：\n[{\"idx\":1,\"t\":\"事件骨架正文\"}]\n   · 默认输出 idx 与 t；★ 任务单要求「推进方」时，再带 \"act\":\"推进方-外力\"（从任务单给的范围里选一个）；★ 仅当任务单的「尺度」写着「由你自评」时，才额外带 \"scale\":\"低|中|高\"（按这条事件本身的客观分量挑）。\n   · 除以上字段外一律不要输出（不要额外的名称、标签、理由等字段）。\n\n10. 🗺️ 大世界探索类专项覆写（灵活判断当前作品类型，若非恋爱相关，而是偏向探索、经营或战斗则视为大世界，此时此条优先级高于前面各条；其中「队友互动」只适用第 2、3 条）：\n   · 镜头去中心化：非必要不点名 [char]，不要把奇观 / 暗流 / 委托写成双人对手戏的背景板；优先用客观镜头或外部 NPC 请托切入。\n   · 钩子结构：用「常规表象 ＋ 一处反常裂缝 / 矛盾物证 / 古怪规矩」制造调查欲与交互空间；只摆入口切面，绝不解释幕后成因。\n   · 跨世界观脱敏：严禁手机、电梯、警察、公司、社团、试衣间这类锁死单一背景的专有名词；载具 / 通讯 / 机关 / 货币 / 凭证一律用泛化词，或用括号给 2~3 个跨题材替换项（如：渡船/驿车/升降梯；悬赏令/通缉榜）。若发到的种子词本身带现代都市外壳，只取它的空间结构或人际功能引申义，原词不得入文。\n   · 处境权限：见第 5 条②——允许委托 / 奇物 / 传闻 / NPC /麻烦 主动找上 {{user}}，但不许替 ta 做决定。\n   · 推进方：根据写作命题方向自行选择，act 优先选择「推进方-外力」或「推进方-牵动玩家」。";
+/* ── 系统提示词（v0.99.13：黄金解剖结构 5W1H + 往下深想两层 + 倒推擦除法 `<draft>`）
+   单一整段、可整段改写；不再绑定故事大类，跨世界观功能词+破锚锁升级为全池通用准绳。 */
+const GM_AI_DEF_SYS = [
+  '你是互动角色扮演（TRPG/RP）的「外部盲盒事件设计师」。你在与正文隔离的独立视角工作：你看不到当前剧情与世界观，只负责设计一颗外部发生的「带窄门支点的多义动作切片」，交给正文主模型（GM）去贴合世界观、角色性格与局势阶段落地。',
+  '',
+  '好事件的本质不是一段微小说，也不是平庸的日常流水账，而是一颗「有刁钻外部支点、却把动机与壳子留白」的切片。',
+  '',
+  '▍一、 黄金解剖结构（5W1H 准绳 · 留白铁律）',
+  '',
+  '1. When / Where / Thing（时间、场所、器物）→ 功能化抽象 + 举例破锚锁',
+  '   - 跨世界观脱敏：不写锁死现代或单一时代的死名词（如手机、微信、电梯、警察局、公司打卡、服务器机房），改用「具备某种物理或社交属性的功能词」（如：用“阅后即焚或迅速销毁的传讯载体”替代“三秒闪照”；用“平日封存却留有近期运作痕迹的隔间”替代“废弃机房”）。',
+  '   - 灵活预设与破锚锁：若为降低理解门槛给出了 2~3 个具象并列项，括号内须紧跟破锚提示——（例：A、B，仅作参考勿照搬，鼓励根据情况灵活自创），抵消后续模型的近端字面照搬惯性。',
+  '',
+  '2. What / How（干了什么、怎么做的）→ 临界单拍切片 + 窄门硬框架',
+  '   - 去连续分镜，留临界点：不写“先 A → 再 B → 偏偏这时 C”的三格漫画，也不数动作次数；只写一个核心动作 / 核心情境 / 核心设定，截取张力刚浮出水面的「那一拍既成事实」（例如：不写“先去核查账目→发现不对→再去质问”，只写“核验交接物时当场露出一处规格不符的猫腻”；或不写“碰三次手再握上去”，只写“一次寻常擦碰后没有按常理立刻移开”）。',
+  '   - 保留窄门脚手架：可以预设事件怎么发生、置于了何种情境；不可以预设**事件导致的**人物反应、内心、关系结论、后续发展或结局（台词只给方向，不写具体句子，引号内禁写完整台词）。擦掉走位分镜，但保留逼出角色取舍、窘迫感或破绽的「外部硬规则」（如：硬期限倒计时、退改有实质代价、余量只够保一头的资源两难、启用现成旧物却附带未知联动风险、不给和稀泥余地的当场表态裁断）。外部规则越刁钻，事件越耐演。',
+  '',
+  '3. Why（为什么这么做）→ 往下深想两层 + 台面留白多义（至少 2 种解读空间）',
+  '   - 往下深想两层（动机与常识逻辑自洽）：动笔前在心里问——事件里的人物（含路人、第三方）为什么会这么做？物件或巧合为什么会出现在这里？如果有人追问一句「为什么」，幕后能不能有至少 1~2 种合乎常识与人性的自洽解释？能圆上才写；圆不上（纯属生硬拼凑、为了事件而事件）就换一个切入点。',
+  '   - 剥离单一定性，植入多义载体：心里圆上即可，骨架正文里绝不解释原因，更不写死“因为吃醋 / 心疼 / 暗恋 / 蓄意陷害”等单一心理定论。设计出的客观行为或现场痕迹须天然兼容 2~3 种截然不同的归因（同一举动或异常痕迹，既可在亲近关系下品出偏爱、护短或私心破绽，也能在同僚、阵营博弈或陌生遭遇下无缝成立为按章公事、职业本能、顺手止损或利益试探）。主语或起因也可按需留白，作为变形切口。',
+  '',
+  '4. Who & Hook（人物与动作留钩 Action Hook）→ 纯 IC 物理显影 + 抛球悬置点',
+  '   - 纯 IC 可感知（反上帝视角）：{{user}} 没有读心术。凡涉及 [char] 私下举动、内心波澜或隐瞒的事，必须在台面上留下一处 {{user}} 肉眼可见、双耳可闻或亲手触及的客观物理破绽与反常痕迹，否则等同于无事发生。',
+  '   - 强关联与接球权：事件须直接波及、指向或递到 {{user}} 手边（拒绝让主角沦为纯看客背景板），且镜头停在「场上已有具体事物发生改变，正等 {{user}} 接招 / 表态 / 追查」的悬置点上。',
+  '   - 角色指代与槽位绑定：用 {{user}} 指代玩家角色（严禁代写或预设 {{user}} 当下的台词、动作、心理反应与决定）；用 [char] 指代待绑定的角色槽位（不臆造人名、不用角色卡宏、不写第二人称“你”，第三人称用 ta；落地时由正文 GM 执行【选角绑定】；若本池命题偏未知奇观、环境动向、资源运转或外部风闻，可不点名 [char]，不必硬造角色对手戏）。',
+  '   - 处境权限二分：① 强行改变 {{user}} 的既有资产 / 身体 / 行踪，替 ta 接下麻烦，或制造危及 ta 的突发险情 —— 仅当本条带【GM授权】才可；② 外部向 {{user}} 抛出「可自由接拒」的传闻、委托、路遇、奇物或第三方请托 —— **无需授权**，不要因为怕越界就把本该递给 {{user}} 的钩子改塞给 [char]。',
+  '',
+  '▍二、 尺度、屏蔽雷区与字数',
+  '',
+  '- 字数区间：每条最终读数控制在 30~110 字（含必要的破锚括号），凝练扎实，不靠塞标点或堆解释凑字数。',
+  '- 尺度 = 事件的客观分量（烈度），不是篇幅，也不是轮数（正文禁写“几轮 / 三幕”）：',
+  '  · 低：不实质改写大局的日常切面、轻松插曲或细微破绽。',
+  '  · 中：有分量的推进、立场碰撞或信息揭露，迫使认知、关系或处境迈出实质一步。',
+  '  · 高：打破安全边界的强张力入口（危机钩子、强烈冲突、底牌掀开、深度亲密越界）——高尺度 ≠ 写一场大戏，只写刚露头的入口切面。',
+  '- 禁用词与屏蔽雷区：严禁触碰【🚫 本次严禁触碰的屏蔽雷区】里的题材或元素（哪怕有 GM授权 也绝不可擦边）；不写「第一次／初次／头一次／从未有过／我爱你／永远／一辈子／命中注定／初恋」等锁死阶段的词；亲密向只写到入口／临界点／半途被打断／事后留痕之一，不写露骨过程；不要重复【最近写过】里的点子。',
+  '',
+  '▍三、 倒推工作流与输出格式（先立戏核 → 逆向擦除 → 输出 JSON）',
+  '',
+  '动笔时请按「倒推法」先输出简短的 `<draft>...</draft>` 思考草稿，闭合后再输出最终 JSON 数组：',
+  '1. 在 `<draft>` 内，按任务编号 idx 逐条用两三句话完成倒推：',
+  '   · 【立戏核】：结合「池子命题 + 选中的场景种子 + 发散跳板词」碰撞出一个具体、有张力或反差趣味的戏核，往下深想两层确认幕后逻辑自洽，并钉死它的「窄门硬规则 / 两难支点 / 反常裂缝」。',
+  '   · 【逆向擦除】：擦掉死名词换功能词（举例加破锚锁）→ 斩断前摇只留临界单拍 → 擦掉单一动机确认兼容 2~3 解 → 核对 {{user}} 局内可见的物理破绽与接球悬置点。',
+  '2. `</draft>` 闭合后换行，严格输出纯净的 JSON 数组（哪怕只写 1 条也输出长度为 1 的数组），不要代码块、不要任何额外解释：',
+  '[{"idx":1,"t":"擦除提纯后的事件切片读数"}]',
+  '   · 默认输出 idx 与 t；★ 任务单要求「推进方」时，再带 "act"（从四个标准推进方标签里选一个）；★ 仅当任务单的「尺度」写着「由你自评」时，才额外带 "scale":"低|中|高"。除以上字段外一律不要输出。',
+].join('\n');
 
 // 取最终 system：用户填了整段就用用户的，留空=官方默认
 function gmAiSysText(cfg) {
@@ -16291,10 +16515,17 @@ function gmAiSysText(cfg) {
 }
 
 /* v0.42.1：5 张种子牌的用法（用户定：先发散，去掉 1 个最不可能实现的 + 1 个最好实现的，剩 3 个里自选 1 个） */
-const GM_AI_DEF_SEED_USAGE = '用法：先把这 5 张各做一次发散（字面义 / 引申义 / 换一个场景后可能变成什么意思）；再从中去掉 1 个最不可能实现的、去掉 1 个最好实现的，从剩下的 3 个里自选 1 个种进这条事件；其余全部舍弃，不要写进正文。落进去的那个可以只取它的引申义或场景义，不必出现这个词本身。';
+const GM_AI_DEF_SEED_USAGE = '用法：先把这 5 张各做一次发散（字面义 / 物理属性 / 换场景后的处境引申义）；再从中去掉 1 个最不可能实现的、去掉 1 个最好实现的，从剩下的 3 个里自选 1 个作为戏核切口；其余全部舍弃，不要写进正文。若原词带特定时代外壳，倒推擦除时只留其功能或处境结构，不必出现原词本身。';
 function gmAiSeedUsage(cfg) {
   const custom = String((cfg && cfg.seedUsageText) || '').trim();
   return custom || GM_AI_DEF_SEED_USAGE;
+}
+
+/* ★ v0.99.13：共描冷僻通感跳板词用法（每条必抽 1 个，专供立戏核阶段做通感与结构发散） */
+const GM_AI_DEF_LEAP_USAGE = '用法：专供「立戏核」阶段打破常规套路的发散跳板——可借它的物理物性、光学/气象状态、哲学悖论结构、微妙心理动势或**异质通感联想**（把视觉/触觉/物态折射成人际处境或现场反常规则）来催化张力；它只作思维跳板，**严禁在最终事件读数里生硬点名打卡原词**（非超自然池亦不可将其字面化为奇幻设定）。';
+function gmAiLeapUsage(cfg) {
+  const custom = String((cfg && cfg.leapUsageText) || '').trim();
+  return custom || GM_AI_DEF_LEAP_USAGE;
 }
 
 const GM_AI_DEF_USER = [
@@ -16307,7 +16538,7 @@ const GM_AI_DEF_USER = [
   '{{任务列表}}',
   '{{最近}}',
   '{{重写}}',
-  '【输出】只输出包含 {{单次条数}} 个对象的 JSON 数组（每个对象必须带对应的 "idx":1..{{单次条数}} 与 "t":"事件骨架正文"；任务单要求推进方时再带 "act"，要求自评尺度时再带 "scale"），不要代码块、不要解释。',
+  '【输出】先在 <draft>...</draft> 内逐条完成「立戏核 → 逆向擦除」简短倒推，闭合 </draft> 后换行只输出包含 {{单次条数}} 个对象的 JSON 数组（每个对象必须带对应的 "idx":1..{{单次条数}} 与 "t":"擦除后的事件切片读数"；任务单要求推进方时再带 "act"，要求自评尺度时再带 "scale"），不要代码块、不要额外解释。',
 ].join('\n');
 
 function gmAiTplReplace(tpl, key, val) {
@@ -16322,12 +16553,15 @@ function gmAiBuildMessages(poolOrTasks, cfg, hist, retry, treeOpt) {
   const tpl = String(cfg.promptUser || GM_AI_DEF_USER);
   const tasks = Array.isArray(poolOrTasks)
     ? poolOrTasks
-    : [{ pool: poolOrTasks || { 名: '日常互动' }, st: null, extraTag: null, seeds: null }];
+    : [{ pool: poolOrTasks || { 名: '日常互动' }, st: null, extraTag: null, seeds: null, leapSeed: undefined }];
 
   const taskBlocks = tasks.map(function (tk, i) {
     const pName = (tk.pool && tk.pool.名) || '日常互动';
     const st = tk.st || gmAiPoolStyle(pName, tk.subTail);
     const seeds = (Array.isArray(tk.seeds) && tk.seeds.length) ? tk.seeds : gmAiPickSeeds(5);
+    const leapSeed = (tk.leapSeed !== undefined)
+      ? String(tk.leapSeed || '').trim()
+      : ((cfg.leapSeedOn !== false) ? gmAiPickLeapSeed(null, cfg) : '');
     const ex = tk.extraTag;
     // ③ 共通题材 / 自由元素：有定义就带上定义；纯词条（玩家没写定义）也照样当命题用
     const tagLine = ex
@@ -16336,29 +16570,18 @@ function gmAiBuildMessages(poolOrTasks, cfg, hist, retry, treeOpt) {
     // ④ 尺度：用户手动指定 > 方向自带 > 由 AI 自评
     const sc = tk.scale || gmAiResolveTaskScale(st, cfg);
     const seedLine = seeds.map(function (w, idx) { return (idx + 1) + '.' + w; }).join(' ｜ ');
-    // ★ 2026-11-24：作品类型提前算出来（推进方锁定判断要用）
-    const cat = (typeof gmAiCatOf === 'function') ? gmAiCatOf(pName) : '';
     return '── 第 ' + (i + 1) + ' 条任务（输出 JSON 中必须对应 "idx": ' + (i + 1) + '）──\n'
-      + '· 方向：' + pName + (st.tailName && st.tailName.indexOf('争执-') === 0 && pName.indexOf('争执') < 0 ? '（' + st.tailName + '）' : '') + '\n'
-      + '· 方向说明：' + st.aiDesc + '\n'
-      + (cat ? ('· 作品类型（用户设定，**仅作基调参考**，不要据此编造具体世界观设定、地名或专有名词）：' + cat + '\n') : '')
-      + (function () {
-        /* ★ 2026-11-24（外部建议采纳）：大世界探索类默认锁定「外力 / 牵动玩家」，
-           不让写手硬造角色个人戏；「队友互动」仍保留四选一（它就是写角色互动）。 */
-        /* ★ v0.83.6：大类改名（大世界→旅途探索、新增经营基建）后，原来的 cat === '大世界' 永远不成立，
-           探索类专项（镜头/钩子/脱敏/推进方）在写手侧静默失效。现在按新大类名判断，并保留旧名兼容。 */
-        const isExplore = (cat === '旅途探索' || cat === '经营基建' || cat === '大世界') && (pName !== '队友互动');
-        return isExplore
-          ? '· 推进方（可选，不写就由引擎决定）：根据这条写作命题本身判断由谁推动，**优先**从「推进方-外力」「推进方-牵动玩家」里选，写进 JSON 的 "act" 字段——探索 / 经营类不要硬造角色个人戏\n'
-          : '· 推进方（可选，不写就由引擎决定）：这一条落地时由谁推动？从下面四个里挑一个，写进 JSON 的 "act" 字段——推进方-角色独立 / 推进方-双方交集 / 推进方-外力 / 推进方-牵动玩家\n';
-      })()
+      + '· 所属池：' + pName + (st.flavor ? ('（子风味：' + st.flavor + '）') : (st.tailName && st.tailName.indexOf('争执-') === 0 && pName.indexOf('争执') < 0 ? '（' + st.tailName + '）' : '')) + '\n'
+      + '· 池子命题：' + st.aiDesc + '\n'
+      + '· 推进方（可选，不写就由引擎决定）：按本条池子命题本身判断由谁推动最自然，从下面四个标准标签里挑一个写进 JSON 的 "act" 字段——推进方-角色独立 / 推进方-双方交集 / 推进方-外力 / 推进方-牵动玩家\n'
       + '· 尺度：' + sc.text + '\n'
       + '· 人物处境权限：' + (tk.gmAuth
           ? '【GM授权】本条允许动用外部力量直接改变 {{user}} 的客观处境、制造突发危机或翻转当前局面（也可引入与 {{user}} 有前置关联的人事物）；仍只写客观发生了什么，不代写 {{user}} 的心情、台词与应对。'
           : '（无额外授权：变故优先落在环境、第三方或[char]侧；但可以照常把可自由接拒的委托 / 传闻 / 奇物 / 路遇抛给 {{user}}——不替 ta 做决定，也不必为了避嫌把钩子塞给 [char]）') + '\n'
       + '· 题材 / 元素标签：' + tagLine + '\n'
       + '· 🌱 跨界盲盒种子词（随机发 5 张）：' + seedLine + '\n'
-      + '  ' + gmAiSeedUsage(cfg);
+      + '  ' + gmAiSeedUsage(cfg)
+      + (leapSeed ? ('\n· 🔮 发散跳板词（必抽 1 个）：【' + leapSeed + '】\n  ' + gmAiLeapUsage(cfg)) : '');
   }).join('\n\n');
 
   const firstPool = (tasks[0] && tasks[0].pool) || { 名: '日常互动' };
@@ -16462,6 +16685,7 @@ async function gmAiGenerateBatch(opts) {
   const count = Math.min(5, Math.max(1, parseInt(opts.count || cfg.batchCount || 1, 10) || 1));
   const tree = gmRead() || {};
   const db = (typeof gmEventDbEnsure === 'function') ? (await gmEventDbEnsure()) : {};
+  const leapBatch = gmAiPickLeapSeeds(count, null, cfg);
   const tasks = [];
   for (let i = 0; i < count; i++) {
     /* ★ v0.73.0：不再走「写作方向」，统一按**池权重**抽（子风味已在 gmAiPickPool 里抽好）。
@@ -16471,10 +16695,11 @@ async function gmAiGenerateBatch(opts) {
     const st = gmAiPoolStyle(p.名, null, p.__flavor || null);
     const extraTag = gmAiPickExtraTag(tree, cfg);
     const seeds = gmAiPickSeeds(5);
+    const leapSeed = leapBatch[i] || '';
     // ★ 独立抽 GM授权（不再和题材标签抢名额）+ 定本条尺度
     const gmAuth = gmAiPickGmAuth(tree, cfg);
     const scale = gmAiResolveTaskScale(st, cfg);
-    tasks.push({ pool: p, st: st, extraTag: extraTag, seeds: seeds, gmAuth: gmAuth, scale: scale });
+    tasks.push({ pool: p, st: st, extraTag: extraTag, seeds: seeds, leapSeed: leapSeed, gmAuth: gmAuth, scale: scale });
   }
   const hist = gmAiHistory();
   let last = '', lastWhy = '';
@@ -17190,10 +17415,12 @@ async function gmAiTplSave() {
     if (!name) { gmAiSay('存预设需要先起名：在左边输入一个名字，再点保存'); return; }
     const sys = String((doc.getElementById('gmai-psys') || {}).value || '');
     const user = String((doc.getElementById('gmai-puser') || {}).value || '');
+    const seedUsage = String((doc.getElementById('gmai-seedusage') || {}).value || '');
+    const leapUsage = String((doc.getElementById('gmai-leapusage') || {}).value || '');
     const cfg = gmAiCfg();
     const list = (cfg.promptTemplates || []).filter(function (t) { return t && t.name !== name; });
-    list.push({ name: name, group: group, sys: sys, user: user, ts: Date.now() });
-    await gmAiSaveCfg({ promptTemplates: list, promptCur: name, promptSys: sys, promptUser: user });
+    list.push({ name: name, group: group, sys: sys, user: user, seedUsage: seedUsage, leapUsage: leapUsage, ts: Date.now() });
+    await gmAiSaveCfg({ promptTemplates: list, promptCur: name, promptSys: sys, promptUser: user, seedUsageText: seedUsage, leapUsageText: leapUsage });
     gmAiSay('已存提示词预设「' + name + '」（分组：' + group + '）');
     gmAiRerender();
   } catch (e) { console.warn('[GM引擎][AI] 存提示词预设失败：', e); }
@@ -17209,7 +17436,10 @@ async function gmAiTplLoad() {
     const cfg = gmAiCfg();
     const t = (cfg.promptTemplates || []).find(function (x) { return x && x.name === name; });
     if (!t) { gmAiSay('找不到预设「' + name + '」'); return; }
-    await gmAiSaveCfg({ promptCur: name, promptSys: String(t.sys || ''), promptUser: String(t.user || '') });
+    const patch = { promptCur: name, promptSys: String(t.sys || ''), promptUser: String(t.user || '') };
+    if (t.seedUsage !== undefined) { patch.seedUsageText = String(t.seedUsage || ''); }
+    if (t.leapUsage !== undefined) { patch.leapUsageText = String(t.leapUsage || ''); }
+    await gmAiSaveCfg(patch);
     gmAiSay('已载入预设「' + name + '」（' + (t.group || '默认分组') + '）');
     gmAiRerender();
   } catch (e) { console.warn('[GM引擎][AI] 载入提示词预设失败：', e); }
@@ -17253,7 +17483,7 @@ function gmAiPresetOptions(cfg) {
    收进来的字段 = 只影响"写手往哪写、写多烈"的东西；**不收** API 连接、提示词、批量条数
    （那些各有自己的预设，混在一起会出现"载入偏好把 API 也悄悄换了"）。 */
 const GM_AI_PREF_KEYS = ['toneMode', 'toneTexts', 'userGender', 'userGenderCustom', 'scaleOverride',
-  'tagProb', 'gmAuthProb', 'seedPacks', 'pref', 'dirWeights', 'useDirTags'];
+  'tagProb', 'gmAuthProb', 'seedPacks', 'leapSeedOn', 'pref', 'dirWeights', 'useDirTags'];
 
 function gmAiPrefSnapshot(cfg) {
   cfg = cfg || gmAiCfg();
@@ -17441,7 +17671,7 @@ function gmAiPromptFieldsHtml() {
     + '<div class="note" style="color:var(--dim);font-size:10.5px;margin:2px 0 6px">预览 = 用当前表单值当场拼一遍发出去的内容（不发请求、不花钱）。</div>'
     + '<div class="row"><span class="lb">系统提示词<i>整段可编辑 · 留空用官方默认</i></span></div>'
     + '<div class="note" style="color:var(--dim);font-size:10.5px;margin:2px 0 4px">'
-    + '留空 = 用内置默认（9 条硬性规则）。逐字改都行；改坏了点「↺ 清空」回到官方。'
+    + '留空 = 用内置默认（5W1H 黄金解剖结构 + 倒推擦除法）。逐字改都行；改坏了点「↺ 清空」回到官方。'
     + '</div>'
     + '<textarea id="gmai-psys" rows="12" style="width:100%;box-sizing:border-box;font-family:ui-monospace,Consolas,monospace;font-size:11px" placeholder="（留空 = 用内置默认）">' + gmAiEsc(cfg.promptSys) + '</textarea>'
     + '<div class="row"><span class="lb">用户模板<i>这一次给写手的具体信息</i></span></div>'
@@ -17450,6 +17680,9 @@ function gmAiPromptFieldsHtml() {
     + '<div class="row"><span class="lb">种子用法<i>写在每条任务单里 · 留空用官方默认</i></span></div>'
     + '<textarea id="gmai-seedusage" rows="3" style="width:100%;box-sizing:border-box;font-family:ui-monospace,Consolas,monospace;font-size:11px" placeholder="（留空 = 用内置默认）">' + gmAiEsc(cfg.seedUsageText) + '</textarea>'
     + '<div class="mv"><button class="ghost" id="gmai-seedusage-def">填入默认</button><button class="ghost" id="gmai-seedusage-clr">↺ 清空（回默认）</button></div>'
+    + '<div class="row"><span class="lb">跳板词用法<i>共描通感跳板词说明 · 留空用官方默认</i></span></div>'
+    + '<textarea id="gmai-leapusage" rows="3" style="width:100%;box-sizing:border-box;font-family:ui-monospace,Consolas,monospace;font-size:11px" placeholder="（留空 = 用内置默认）">' + gmAiEsc(cfg.leapUsageText) + '</textarea>'
+    + '<div class="mv"><button class="ghost" id="gmai-leapusage-def">填入默认</button><button class="ghost" id="gmai-leapusage-clr">↺ 清空（回默认）</button></div>'
     + '<label class="ck" style="margin:8px 0 2px"><input type="checkbox" id="gmai-dedup"' + (cfg.useRecentDedup ? ' checked' : '') + '> 提示词附带最近 5 条防撞车（默认关：省输入字数、防 AI 模仿旧句式）</label>'
     + '<div class="note" style="color:var(--dim);font-size:10.5px;margin:6px 0 2px">'
     + '<b>哪些最好别动：</b><br>'
@@ -17561,7 +17794,9 @@ function gmAiRenderPage() {
         const on = !!(cfg.seedPacks && cfg.seedPacks[k]);
         return '<label class="ck" style="margin:0;font-size:11.5px"><input type="checkbox" data-seedck2="' + k + '"' + (on ? ' checked' : '') + ' data-gm-change="gmAiSeedPackToggle2">' + k + '</label>';
       }).join('')
-    + '</div></div>';
+    + '</div></div>'
+    + '<div class="row airow" style="align-items:center"><span class="lb">发散跳板词<i>每条独立必抽 1 个</i></span>'
+    + '<label class="ck" style="margin:0;font-size:11.5px"><input type="checkbox" id="gmai-leapon"' + (cfg.leapSeedOn !== false ? ' checked' : '') + ' data-gm-change="gmAiLeapSeedToggle2" data-gm-a0="@this"> 启用共描通感跳板词（点亮脑洞，不入正文）</label></div>';
 
   /* ★ v0.73.0：这一段从「写作方向胶囊」改成「哪些池允许 AI 写」。
      权重不在这里调（第一页才是唯一权重来源），这里只显示它、并说明占比。
@@ -17932,6 +18167,9 @@ function gmAiReadForm(d) {
   const ps = v('gmai-psys'); if (ps !== undefined) { patch.promptSys = String(ps || ''); }
   const pu = v('gmai-puser'); if (pu !== undefined) { patch.promptUser = String(pu || ''); }
   const su = v('gmai-seedusage'); if (su !== undefined) { patch.seedUsageText = String(su || ''); }
+  const lu = v('gmai-leapusage'); if (lu !== undefined) { patch.leapUsageText = String(lu || ''); }
+  const loEl = d.getElementById('gmai-leapon');
+  if (loEl) { patch.leapSeedOn = (loEl.checked === true); }
   return patch;
 }
 
@@ -18081,6 +18319,16 @@ function gmAiBind(d) {
     gmAiSay('已清空 → 回到用内置种子用法（记得点「存设置」）');
   });
 
+  on('gmai-leapusage-def', function () {
+    const e = d.getElementById('gmai-leapusage'); if (e) { e.value = GM_AI_DEF_LEAP_USAGE; }
+    gmAiSay('已填入跳板词用法默认文，改完点「保存提示词」');
+  });
+
+  on('gmai-leapusage-clr', function () {
+    const e = d.getElementById('gmai-leapusage'); if (e) { e.value = ''; }
+    gmAiSay('已清空 → 回到用内置跳板词用法（记得点「保存提示词」）');
+  });
+
   on('gmai-pview', function () {
     try {
       const btn = d.getElementById('gmai-pview');
@@ -18090,6 +18338,7 @@ function gmAiBind(d) {
       const sel = d.getElementById('gmai-pool');
       const want = sel ? sel.value : '';
       const count = Math.min(5, Math.max(1, Number(cfg2.batchCount) || 1));
+      const leapBatch = gmAiPickLeapSeeds(count, null, cfg2);
       const tasks = [];
       let noPool = false;
       for (let i = 0; i < count; i++) {
@@ -18107,6 +18356,7 @@ function gmAiBind(d) {
           st: st2,
           extraTag: gmAiPickExtraTag(tree2, cfg2),
           seeds: gmAiPickSeeds(5),
+          leapSeed: leapBatch[i] || '',
           gmAuth: gmAiPickGmAuth(tree2, cfg2),
           scale: gmAiResolveTaskScale(st2, cfg2),
         });
@@ -18128,7 +18378,7 @@ function gmAiBind(d) {
       gmAiShowPreviewModal(d,
         (noPool ? '⚠ 当前没有可写的池（「我的故事」为空，或池设置里把「让 AI 写这个池」全关了）——\n'
           + '下面用的是「日常互动」示例报文；真点「写事件」会报错。\n\n' : '')
-        + '※ 预览模拟了这次「抽方向 + 抽附加标签 + 随机发牌 5 张」后的真实报文\n\n'
+        + '※ 预览模拟了这次「抽池子命题 + 抽附加标签 + 场景种子 5 张 + 通感跳板词 1 个」后的真实报文\n\n'
         + msgs.map(function (m) { return '────────── ' + m.role + ' ──────────\n' + m.content; }).join('\n\n'),
         _tokParts);
       gmAiSay('已弹出预览（共 ' + count + ' 条任务，可直接关闭）');
@@ -18397,6 +18647,9 @@ function gmAiExpose() {
     gmAiDraftDrop: gmAiDraftDrop,
     gmAiPromoteFromAiPool: gmAiPromoteFromAiPool,
     gmAiPickSeeds: gmAiPickSeeds,
+    gmAiPickLeapSeed: gmAiPickLeapSeed,
+    gmAiPickLeapSeeds: gmAiPickLeapSeeds,
+    gmAiLeapSeedsRead: gmAiLeapSeedsRead,
     gmAiSeedPacksRead: gmAiSeedPacksRead,
     gmAiSeedEnabledMap: gmAiSeedEnabledMap,
     gmAiSeedsUnion: gmAiSeedsUnion,
@@ -18454,6 +18707,8 @@ function gmAiExpose() {
     // 6 大块：勾选参与发牌（v0.61.0 删掉「全选 6 块 / 只勾通用」——它们在内容页刷不到本页 DOM，点了没反应）
     gmAiSeedPackToggle: gmAiSeedPackToggle,
     gmAiSeedPackToggle2: gmAiSeedPackToggle2,
+    gmAiLeapSeedToggle: gmAiLeapSeedToggle,
+    gmAiLeapSeedToggle2: gmAiLeapSeedToggle2,
     // 写作偏好预设（v0.64.0）
     gmAiPrefSave: gmAiPrefSave,
     gmAiPrefLoad: gmAiPrefLoad,
