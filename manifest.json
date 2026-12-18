@@ -2,9 +2,20 @@
   "schema": 1,
   "latest": {
     "stable": "0.99.2",
-    "beta": "0.99.18"
+    "beta": "0.99.19"
   },
   "versions": [
+    {
+      "version": "0.99.19",
+      "date": "2026-12-18",
+      "file": "dist/gm.js",
+      "sha256": "ad5b3656dfe958617f6c03ccd6f2d42e8f8e65b127eeb5208ac0127bd7689fc9",
+      "size": 1932045,
+      "notes": [
+        "修复手机刷新后第一次打开面板要连点几次才显示的问题：主题带动画（transform）时面板会保持最上层，不再被提前退出。"
+      ],
+      "minLoader": 1
+    },
     {
       "version": "0.99.18",
       "date": "2026-12-18",
