@@ -551,7 +551,7 @@
            改为前置 `<draft>...</draft>` 倒推擦除法（先立戏核再逆向擦除），JSON 解析器自动剥离草稿块提取纯净读数。
 
 */
-const GM_ENGINE_VERSION = '0.99.17';
+const GM_ENGINE_VERSION = '0.99.18';
 console.log('[GM引擎] GM 调度引擎 v' + GM_ENGINE_VERSION + ' 加载');
 
 /* ══════════ ⓪ 环形错误缓冲（v0.75.3 · review 建议④）══════════
@@ -6209,7 +6209,7 @@ function gmDlgPrompt(title, def, opts) {
   const o = opts || {};
   return gmDlg({ title: title, input: { value: def || '', placeholder: o.placeholder || '', multiline: o.multiline === true }, ok: o.ok || '确定', cancel: o.cancel || '取消' });
 }
-const GM_HISTORY = [{"version":"0.99.17","date":"","notes":["修复手机端面板没有铺满宽度、左右留白不一样的问题：新面板不再被旧面板的自动贴边尺寸覆盖。"]},{"version":"0.99.16","date":"2026-12-18","notes":["「钛灰冷银」主题换新配色：卡片底色、边框线与悬停底色加入低饱和钢蓝调，层次更清楚。","没进入聊天时也能打开共梦面板：事件库、提示词、设置与全局方案照常可用，进入聊天后可使用抽签、暗线等本局功能。","修复手机上面板在聊天外不显示的问题；手机视口下面板左右对齐铺满屏幕。"]},{"version":"0.99.15","date":"2026-12-17","notes":["共梦面板体验修复：悬浮球与徽标不再被面板藏掉；日历子页不再和新面板同时显示；桌面端面板加高，1080p 常见窗口下跑团第一页无需滚动。","待审内容用醒目颜色标出；审阅冲突项选择采用官方后点一次保存即可，不再二次确认。","事件库侧栏的灵感池只在顶部显示一次；超随机 / 番外池页新增专项设置入口。","设置页主题按钮恢复颜色展示。","没进入聊天时打开面板会提示先进入一个聊天，不再退回旧面板。"]},{"version":"0.99.14","date":"2026-12-17","notes":["共梦面板接入跑团、我的故事、事件库、AI 写手、提示词和设置。抽签概率与屏蔽全局共用，旧聊天首次打开合并屏蔽项。","Gemini 与 Claude 沿用 Gemini 的模块顺序，文案分开。支持整篇编辑、合并预览和按需手册自选深度，默认仍在角色定义前。","补货失败或可用库存没有增加时暂停，检查配置后可手动恢复。智能跟随只自动采用无冲突改动。"]},{"version":"0.99.13","date":"2026-12-17","notes":["升级 AI 写事件：新增共描冷僻「通感跳板词库」（每条独立必抽 1 个作发散跳板，可编辑可开关）；取消发送故事大类；系统提示词升级为 5W1H 黄金解剖结构与 `<draft>` 倒推擦除法。"]},{"version":"0.99.11","date":"2026-12-15","notes":["GM 笔记改为按需简记，无事可记时写 —。节日与生日的倒计时和埋线统一记入 CAL。","仅收官轮允许标记受阻未落，单轮事件当轮即收官。Claude 保留两个切口的要求，无需复述尝试过程。"]},{"version":"0.99.10","date":"2026-12-15","notes":["事件库和世界书提示词可独立更新，设置 → 内容更新可查看版本、说明并手动检查。加载器启动时按当前通道检查，切换通道不自动降级。","新增大类列表对比，保留自建大类和本地编辑。完全自主模式暂停对应内容的联网检查。"]},{"version":"0.99.8","date":"2026-12-14","notes":["面板「加事件」的默认冷却从 20 改为 60 轮，和独立事件编辑器的新建默认一致。"]},{"version":"0.99.6","date":"2026-12-14","notes":["设置 → GM 引擎新增「按需发送 GM 规则手册」，默认常驻。按需模式下空轮和余韵期省去手册，可能影响缓存命中。","继续生成沿用同一楼的事件，刷新后不再跳过空轮找旧事件。","共用调度台明确剩余轮数包含本轮，最后一轮单独提醒收官。"]},{"version":"0.99.5","date":"2026-12-14","notes":["设置 → 内容更新可分别选择事件库和提示词的更新方式。首次建立比较依据，日后按字段或段落核对差异，支持保留、采用、待定和撤销。","事件正文修改后保留原 ID。导入时遇到同 ID 不同正文或所属池冲突会停止并提示，避免混入重复事件。","提示词支持单独锁定模块。新版调整结构时，失去原位置的自定义段落可在审阅页查看。"]},{"version":"0.99.3","date":"2026-12-14","notes":["设置页新增「记账与显示」。预设或角色卡已有场景信息、后续动向时，可分别关闭 NOW 和 NEXT。历史楼层与保存的协议原稿不变。","首次点击「安装并同步」可安装命运骰台 StateLink、隐藏 GM 变量、清理旧笔记三条全局正则。此后随引擎同步，可暂停或撤销上次正则改动。","已有其他皮肤、手动停用或修改过的规则会保留。重新打开聊天可刷新已显示的楼层。"]},{"version":"0.99.2","date":"2026-12-14","notes":["引擎现在会自己维护一本叫「GM引擎·自动」的世界书：规则类内容放在角色定义之前，聊天里只留调度台和输出格式。开启前请先关掉旧的 GM 世界书，否则同一套规则会发送两遍。","事件提示改成了指引式（会提醒「按前面的规则手册执行」），事件内容本身没有变。","三种轮次（本轮事件 / 落地中 / 空轮余韵）的提醒文案重写了，指向更明确。"]},{"version":"0.99.1","date":"2026-12-14","notes":["协议块与调度台统一改到注入深度 0（以前分别是 2 和 4），不再插进聊天记录中间打断上下文。","去掉了抽到事件时那句额外提醒（调度台自己已经在深度 0，重复了）。"]},{"version":"0.99.0","date":"2026-12-14","notes":["设置页新增「提示词」，默认关闭。开启前请先关闭旧 GM 世界书，避免重复发送。","可按段编辑、对照官方新版、恢复原文、添加自己的段落，或在「我的需求」里填入范例。选择口味后可预览。","两种口味的暗线和规则手册都放在深度 0。手册默认始终注入，也可选择随事件注入，抽中、落地中和最后一轮有事件正文时才发送。暗线和手册都可以单独关闭。"]},{"version":"0.97.16","date":"2026-12-13","notes":["设置页新增「版本与更新」：可以随时手动检查新版本。"]},{"version":"0.97.15","date":"2026-12-13","notes":["首个自动更新版本：以后有新版会在这里提示，点「现在更新」即可，不用再手动导入。"]}];
+const GM_HISTORY = [{"version":"0.99.18","date":"","notes":["手机端面板布局改为沿用旧面板的四边 10px 留白（左右对称、圆角），不再出现偏移或只占部分宽度。"]},{"version":"0.99.17","date":"2026-12-18","notes":["修复手机端面板没有铺满宽度、左右留白不一样的问题：新面板不再被旧面板的自动贴边尺寸覆盖。"]},{"version":"0.99.16","date":"2026-12-18","notes":["「钛灰冷银」主题换新配色：卡片底色、边框线与悬停底色加入低饱和钢蓝调，层次更清楚。","没进入聊天时也能打开共梦面板：事件库、提示词、设置与全局方案照常可用，进入聊天后可使用抽签、暗线等本局功能。","修复手机上面板在聊天外不显示的问题；手机视口下面板左右对齐铺满屏幕。"]},{"version":"0.99.15","date":"2026-12-17","notes":["共梦面板体验修复：悬浮球与徽标不再被面板藏掉；日历子页不再和新面板同时显示；桌面端面板加高，1080p 常见窗口下跑团第一页无需滚动。","待审内容用醒目颜色标出；审阅冲突项选择采用官方后点一次保存即可，不再二次确认。","事件库侧栏的灵感池只在顶部显示一次；超随机 / 番外池页新增专项设置入口。","设置页主题按钮恢复颜色展示。","没进入聊天时打开面板会提示先进入一个聊天，不再退回旧面板。"]},{"version":"0.99.14","date":"2026-12-17","notes":["共梦面板接入跑团、我的故事、事件库、AI 写手、提示词和设置。抽签概率与屏蔽全局共用，旧聊天首次打开合并屏蔽项。","Gemini 与 Claude 沿用 Gemini 的模块顺序，文案分开。支持整篇编辑、合并预览和按需手册自选深度，默认仍在角色定义前。","补货失败或可用库存没有增加时暂停，检查配置后可手动恢复。智能跟随只自动采用无冲突改动。"]},{"version":"0.99.13","date":"2026-12-17","notes":["升级 AI 写事件：新增共描冷僻「通感跳板词库」（每条独立必抽 1 个作发散跳板，可编辑可开关）；取消发送故事大类；系统提示词升级为 5W1H 黄金解剖结构与 `<draft>` 倒推擦除法。"]},{"version":"0.99.11","date":"2026-12-15","notes":["GM 笔记改为按需简记，无事可记时写 —。节日与生日的倒计时和埋线统一记入 CAL。","仅收官轮允许标记受阻未落，单轮事件当轮即收官。Claude 保留两个切口的要求，无需复述尝试过程。"]},{"version":"0.99.10","date":"2026-12-15","notes":["事件库和世界书提示词可独立更新，设置 → 内容更新可查看版本、说明并手动检查。加载器启动时按当前通道检查，切换通道不自动降级。","新增大类列表对比，保留自建大类和本地编辑。完全自主模式暂停对应内容的联网检查。"]},{"version":"0.99.8","date":"2026-12-14","notes":["面板「加事件」的默认冷却从 20 改为 60 轮，和独立事件编辑器的新建默认一致。"]},{"version":"0.99.6","date":"2026-12-14","notes":["设置 → GM 引擎新增「按需发送 GM 规则手册」，默认常驻。按需模式下空轮和余韵期省去手册，可能影响缓存命中。","继续生成沿用同一楼的事件，刷新后不再跳过空轮找旧事件。","共用调度台明确剩余轮数包含本轮，最后一轮单独提醒收官。"]},{"version":"0.99.5","date":"2026-12-14","notes":["设置 → 内容更新可分别选择事件库和提示词的更新方式。首次建立比较依据，日后按字段或段落核对差异，支持保留、采用、待定和撤销。","事件正文修改后保留原 ID。导入时遇到同 ID 不同正文或所属池冲突会停止并提示，避免混入重复事件。","提示词支持单独锁定模块。新版调整结构时，失去原位置的自定义段落可在审阅页查看。"]},{"version":"0.99.3","date":"2026-12-14","notes":["设置页新增「记账与显示」。预设或角色卡已有场景信息、后续动向时，可分别关闭 NOW 和 NEXT。历史楼层与保存的协议原稿不变。","首次点击「安装并同步」可安装命运骰台 StateLink、隐藏 GM 变量、清理旧笔记三条全局正则。此后随引擎同步，可暂停或撤销上次正则改动。","已有其他皮肤、手动停用或修改过的规则会保留。重新打开聊天可刷新已显示的楼层。"]},{"version":"0.99.2","date":"2026-12-14","notes":["引擎现在会自己维护一本叫「GM引擎·自动」的世界书：规则类内容放在角色定义之前，聊天里只留调度台和输出格式。开启前请先关掉旧的 GM 世界书，否则同一套规则会发送两遍。","事件提示改成了指引式（会提醒「按前面的规则手册执行」），事件内容本身没有变。","三种轮次（本轮事件 / 落地中 / 空轮余韵）的提醒文案重写了，指向更明确。"]},{"version":"0.99.1","date":"2026-12-14","notes":["协议块与调度台统一改到注入深度 0（以前分别是 2 和 4），不再插进聊天记录中间打断上下文。","去掉了抽到事件时那句额外提醒（调度台自己已经在深度 0，重复了）。"]},{"version":"0.99.0","date":"2026-12-14","notes":["设置页新增「提示词」，默认关闭。开启前请先关闭旧 GM 世界书，避免重复发送。","可按段编辑、对照官方新版、恢复原文、添加自己的段落，或在「我的需求」里填入范例。选择口味后可预览。","两种口味的暗线和规则手册都放在深度 0。手册默认始终注入，也可选择随事件注入，抽中、落地中和最后一轮有事件正文时才发送。暗线和手册都可以单独关闭。"]},{"version":"0.97.16","date":"2026-12-13","notes":["设置页新增「版本与更新」：可以随时手动检查新版本。"]},{"version":"0.97.15","date":"2026-12-13","notes":["首个自动更新版本：以后有新版会在这里提示，点「现在更新」即可，不用再手动导入。"]}];
 // 用面板所在文档的顶层对话框。关闭后保留原页、折叠状态和滚动位置。
 function gmUiHistory() {
   const { doc, panel } = gmUiEnsurePanel();
@@ -7584,30 +7584,20 @@ function gmUiEnsureVisible() {
     const needTopLayer = (String(tfHtml) !== 'none' || String(tfBody) !== 'none');
     if (!ok2 && needTopLayer && gmUiTryTopLayer(p)) { fixedBy = 'toplayer'; }
     if (!ok2 || fixedBy === 'toplayer') {
-      if (p.hasAttribute && p.hasAttribute('data-r17')) {
-        /* ★ v0.99.17（泠泠 2026-12-18 真机截图）：共梦新面板自带宽度/满屏规则，
-           旧面板「左 8px + 宽 vw-16」的内联 !important 会盖过新面板样式表，
-           手机真机上表现为左右不对称、只占八成屏宽。这里只清掉旧内联尺寸，
-           手交回 gmUiApplyPageWidth / 新面板自身 CSS（移动端会满屏、桌面按 --rwidth）。 */
-        try {
-          ['inset', 'left', 'right', 'top', 'bottom', 'width', 'height', 'max-width', 'max-height', 'margin'].forEach(function (k) {
-            try { p.style.removeProperty(k); } catch (eR1) {}
-          });
-          if (typeof gmUiApplyPageWidth === 'function') gmUiApplyPageWidth(globalThis.__gmUiTab || 1);
-        } catch (eR2) {}
-        fixedBy = fixedBy || 'r17-css';
-      } else {
-        p.style.setProperty('inset', 'auto', 'important');
-        p.style.setProperty('left', '8px', 'important');
-        p.style.setProperty('right', 'auto', 'important');
-        p.style.setProperty('top', '8px', 'important');
-        p.style.setProperty('bottom', 'auto', 'important');
-        p.style.setProperty('width', Math.max(200, vw - 16) + 'px', 'important');
-        p.style.setProperty('height', Math.max(160, vh - 16) + 'px', 'important');
-        p.style.setProperty('max-width', 'none', 'important');
-        p.style.setProperty('max-height', 'none', 'important');
-        p.style.setProperty('margin', '0', 'important');
-      }
+      /* ★ v0.99.18：这里恢复**旧面板同款**兜底（不再对 data-r17 特判）。
+         旧逻辑不只是改尺寸——手机主题带 transform 时它还会把面板送进 Top Layer 并写满内联几何，
+         是「手机看得见面板」的救场路径。0.99.17 绕过它导致真机上面板藏到页面后面；
+         手机端平时由 gm-r17.js 的旧面板同款几何（right/bottom:10px、宽=vw-20、高=vh-20）负责对称贴边。 */
+      p.style.setProperty('inset', 'auto', 'important');
+      p.style.setProperty('left', '8px', 'important');
+      p.style.setProperty('right', 'auto', 'important');
+      p.style.setProperty('top', '8px', 'important');
+      p.style.setProperty('bottom', 'auto', 'important');
+      p.style.setProperty('width', Math.max(200, vw - 16) + 'px', 'important');
+      p.style.setProperty('height', Math.max(160, vh - 16) + 'px', 'important');
+      p.style.setProperty('max-width', 'none', 'important');
+      p.style.setProperty('max-height', 'none', 'important');
+      p.style.setProperty('margin', '0', 'important');
     }
     if (!fixedBy) { fixedBy = 'edge'; }
     const r2 = p.getBoundingClientRect();
@@ -9473,8 +9463,11 @@ async function gmROpen(r,route){
   const style=doc.createElement('style');
   const win=doc.defaultView;
   const narrow=win.innerWidth<769||(win.screen&&win.screen.width>0&&win.screen.width<769);
-  /* 手机满屏：用 left/right:0 + width:auto 正好填满，不再用 100vw（部分手机浏览器 100vw 含滚动条/布局宽度导致左右间隙不对称）。 */
-  const mobileRule='inset:auto 0 0 0!important;margin:0!important;transform:none!important;width:auto!important;max-width:100%!important;min-width:0!important;border:none!important;height:var(--rheight,100dvh)!important;max-height:100dvh!important;border-radius:0!important';
+  /* 手机端沿用旧面板验证过的几何：right:10px / bottom:10px、宽 = 可视宽 - 20px、高 = 可视高 - 20px，
+     四边留 10px、左右对称、圆角 16px。旧面板就是这么居中贴边的（gm-panel.css position:fixed right:10px + gmUiApplyPageWidth width=vw-20）。 */
+  const _mb='calc(10px + env(safe-area-inset-bottom,0px))';
+  const _mh='calc(var(--rheight,100dvh) - 20px - env(safe-area-inset-bottom,0px))';
+  const mobileRule='left:auto!important;right:10px!important;top:auto!important;bottom:'+_mb+'!important;width:calc(100vw - 20px)!important;max-width:calc(100vw - 20px)!important;height:'+_mh+'!important;max-height:'+_mh+'!important;margin:0!important;transform:none!important;border-radius:16px!important';
   style.textContent=`#gmplug-panel[data-r17] {box-sizing:border-box!important;width:min(var(--rwidth),calc(100vw - 32px))!important;max-height:calc(100dvh - 32px)!important;max-width:none!important;padding:0!important}
     #gmplug-panel[data-r17]>:not(#gmplug-r17){display:none!important}
     #gmplug-panel[data-r17]>#gmplug-r17{display:block!important}
