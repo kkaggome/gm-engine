@@ -551,7 +551,7 @@
            改为前置 `<draft>...</draft>` 倒推擦除法（先立戏核再逆向擦除），JSON 解析器自动剥离草稿块提取纯净读数。
 
 */
-const GM_ENGINE_VERSION = '0.99.23';
+const GM_ENGINE_VERSION = '0.99.24';
 console.log('[GM引擎] GM 调度引擎 v' + GM_ENGINE_VERSION + ' 加载');
 
 /* ══════════ ⓪ 环形错误缓冲（v0.75.3 · review 建议④）══════════
@@ -6209,7 +6209,7 @@ function gmDlgPrompt(title, def, opts) {
   const o = opts || {};
   return gmDlg({ title: title, input: { value: def || '', placeholder: o.placeholder || '', multiline: o.multiline === true }, ok: o.ok || '确定', cancel: o.cancel || '取消' });
 }
-const GM_HISTORY = [{"version":"0.99.23","date":"","notes":["共梦面板首次打开会出现三屏新手引导：先认识它是做什么的，再选一个开局口味，最后说明一轮怎么转。","引导第二屏的「恋爱向 / 一般向」会直接设置为全局默认并套用当前聊天；「稍后再说 / 跳过」也可以。","设置 → 帮助、状态与重置 里的「重看三步引导」会重放三屏，「恢复首次使用状态」会让下次进入跑团时重新显示引导。"]},{"version":"0.99.22","date":"2026-12-18","notes":["修复部分手机主题下首开面板移出屏幕、收起后残留顶层的问题。保留酒馆主题自己的定位。","同步骰台兼容旧版换行格式。未认出的骰台可在确认后备份并换为官方版，自动同步继续保护手改内容。"]},{"version":"0.99.21","date":"2026-12-18","notes":["命运骰台新增盲盒抽签，只安排下一轮，已有安排、落地中或暂停时不可抽取。暂停与跑团面板同步。","本轮新签、落地签和下一轮安排默认折叠。暗线直接显示名称和阶段，详情里的真相与引爆可分别揭晓。","设置显示配套正则同步状态。首次请点「安装并同步」，已托管的原版会自动更新，手改内容予以保留。"]},{"version":"0.99.20","date":"2026-12-18","notes":["外观设置：主题按深色/浅色分组并标出「深色 / 浅色」；桌面端各页签统一为同宽（事件库-浏览除外）。","AI 写手页：写事件按钮更大并移到左侧；API 预设缩短、连接设置靠近「外部 API」；预设按钮对齐，保存/载入后不再自动折叠。","内容更新：审阅页新增「全部采用官方（含冲突）」；重写「恢复出厂设置」的确认文案。"]},{"version":"0.99.19","date":"2026-12-18","notes":["修复手机刷新后第一次打开面板要连点几次才显示的问题：主题带动画（transform）时面板会保持最上层，不再被提前退出。"]},{"version":"0.99.18","date":"2026-12-18","notes":["手机端面板布局改为沿用旧面板的四边 10px 留白（左右对称、圆角），不再出现偏移或只占部分宽度。"]},{"version":"0.99.17","date":"2026-12-18","notes":["修复手机端面板没有铺满宽度、左右留白不一样的问题：新面板不再被旧面板的自动贴边尺寸覆盖。"]},{"version":"0.99.16","date":"2026-12-18","notes":["「钛灰冷银」主题换新配色：卡片底色、边框线与悬停底色加入低饱和钢蓝调，层次更清楚。","没进入聊天时也能打开共梦面板：事件库、提示词、设置与全局方案照常可用，进入聊天后可使用抽签、暗线等本局功能。","修复手机上面板在聊天外不显示的问题；手机视口下面板左右对齐铺满屏幕。"]},{"version":"0.99.15","date":"2026-12-17","notes":["共梦面板体验修复：悬浮球与徽标不再被面板藏掉；日历子页不再和新面板同时显示；桌面端面板加高，1080p 常见窗口下跑团第一页无需滚动。","待审内容用醒目颜色标出；审阅冲突项选择采用官方后点一次保存即可，不再二次确认。","事件库侧栏的灵感池只在顶部显示一次；超随机 / 番外池页新增专项设置入口。","设置页主题按钮恢复颜色展示。","没进入聊天时打开面板会提示先进入一个聊天，不再退回旧面板。"]},{"version":"0.99.14","date":"2026-12-17","notes":["共梦面板接入跑团、我的故事、事件库、AI 写手、提示词和设置。抽签概率与屏蔽全局共用，旧聊天首次打开合并屏蔽项。","Gemini 与 Claude 沿用 Gemini 的模块顺序，文案分开。支持整篇编辑、合并预览和按需手册自选深度，默认仍在角色定义前。","补货失败或可用库存没有增加时暂停，检查配置后可手动恢复。智能跟随只自动采用无冲突改动。"]},{"version":"0.99.13","date":"2026-12-17","notes":["升级 AI 写事件：新增共描冷僻「通感跳板词库」（每条独立必抽 1 个作发散跳板，可编辑可开关）；取消发送故事大类；系统提示词升级为 5W1H 黄金解剖结构与 `<draft>` 倒推擦除法。"]},{"version":"0.99.11","date":"2026-12-15","notes":["GM 笔记改为按需简记，无事可记时写 —。节日与生日的倒计时和埋线统一记入 CAL。","仅收官轮允许标记受阻未落，单轮事件当轮即收官。Claude 保留两个切口的要求，无需复述尝试过程。"]},{"version":"0.99.10","date":"2026-12-15","notes":["事件库和世界书提示词可独立更新，设置 → 内容更新可查看版本、说明并手动检查。加载器启动时按当前通道检查，切换通道不自动降级。","新增大类列表对比，保留自建大类和本地编辑。完全自主模式暂停对应内容的联网检查。"]},{"version":"0.99.8","date":"2026-12-14","notes":["面板「加事件」的默认冷却从 20 改为 60 轮，和独立事件编辑器的新建默认一致。"]},{"version":"0.99.6","date":"2026-12-14","notes":["设置 → GM 引擎新增「按需发送 GM 规则手册」，默认常驻。按需模式下空轮和余韵期省去手册，可能影响缓存命中。","继续生成沿用同一楼的事件，刷新后不再跳过空轮找旧事件。","共用调度台明确剩余轮数包含本轮，最后一轮单独提醒收官。"]},{"version":"0.99.5","date":"2026-12-14","notes":["设置 → 内容更新可分别选择事件库和提示词的更新方式。首次建立比较依据，日后按字段或段落核对差异，支持保留、采用、待定和撤销。","事件正文修改后保留原 ID。导入时遇到同 ID 不同正文或所属池冲突会停止并提示，避免混入重复事件。","提示词支持单独锁定模块。新版调整结构时，失去原位置的自定义段落可在审阅页查看。"]},{"version":"0.99.3","date":"2026-12-14","notes":["设置页新增「记账与显示」。预设或角色卡已有场景信息、后续动向时，可分别关闭 NOW 和 NEXT。历史楼层与保存的协议原稿不变。","首次点击「安装并同步」可安装命运骰台 StateLink、隐藏 GM 变量、清理旧笔记三条全局正则。此后随引擎同步，可暂停或撤销上次正则改动。","已有其他皮肤、手动停用或修改过的规则会保留。重新打开聊天可刷新已显示的楼层。"]},{"version":"0.99.2","date":"2026-12-14","notes":["引擎现在会自己维护一本叫「GM引擎·自动」的世界书：规则类内容放在角色定义之前，聊天里只留调度台和输出格式。开启前请先关掉旧的 GM 世界书，否则同一套规则会发送两遍。","事件提示改成了指引式（会提醒「按前面的规则手册执行」），事件内容本身没有变。","三种轮次（本轮事件 / 落地中 / 空轮余韵）的提醒文案重写了，指向更明确。"]},{"version":"0.99.1","date":"2026-12-14","notes":["协议块与调度台统一改到注入深度 0（以前分别是 2 和 4），不再插进聊天记录中间打断上下文。","去掉了抽到事件时那句额外提醒（调度台自己已经在深度 0，重复了）。"]},{"version":"0.99.0","date":"2026-12-14","notes":["设置页新增「提示词」，默认关闭。开启前请先关闭旧 GM 世界书，避免重复发送。","可按段编辑、对照官方新版、恢复原文、添加自己的段落，或在「我的需求」里填入范例。选择口味后可预览。","两种口味的暗线和规则手册都放在深度 0。手册默认始终注入，也可选择随事件注入，抽中、落地中和最后一轮有事件正文时才发送。暗线和手册都可以单独关闭。"]},{"version":"0.97.16","date":"2026-12-13","notes":["设置页新增「版本与更新」：可以随时手动检查新版本。"]},{"version":"0.97.15","date":"2026-12-13","notes":["首个自动更新版本：以后有新版会在这里提示，点「现在更新」即可，不用再手动导入。"]}];
+const GM_HISTORY = [{"version":"0.99.24","date":"","notes":["修复未进入聊天时仍能暂停、抽签、注入、锁定、清空或打开暗线详情的问题：现在会提示先进入聊天，不再显示已暂停却未生效。","库存、已用历史和草稿里「移到正式池」改为严格按你指定的池子放置，不再被事件原来的来源池抢走；目标池不存在会明确提示。","批量入盲盒、单条入池、收编正式池、从已用历史恢复时，事件库与草稿/来源记录一起保存；目标库拒写时草稿和来源记录保持原样。","「存灵感」后输入框仍保留刚才写的内容；引擎消费掉已注入的安排后，界面不再残留「已安排」。","设置 → 写手 API 连接里切换、保存、删除预设会留在连接子页并只重画连接表单；保存提示显示「连接设置已保存」。","设置 → 当前配置概览里的「显示写手来源」现在会读取并保存你的选择。"]},{"version":"0.99.23","date":"2026-12-18","notes":["共梦面板首次打开会出现三屏新手引导：先认识它是做什么的，再选一个开局口味，最后说明一轮怎么转。","引导第二屏的「恋爱向 / 一般向」会直接设置为全局默认并套用当前聊天；「稍后再说 / 跳过」也可以。","设置 → 帮助、状态与重置 里的「重看三步引导」会重放三屏，「恢复首次使用状态」会让下次进入跑团时重新显示引导。"]},{"version":"0.99.22","date":"2026-12-18","notes":["修复部分手机主题下首开面板移出屏幕、收起后残留顶层的问题。保留酒馆主题自己的定位。","同步骰台兼容旧版换行格式。未认出的骰台可在确认后备份并换为官方版，自动同步继续保护手改内容。"]},{"version":"0.99.21","date":"2026-12-18","notes":["命运骰台新增盲盒抽签，只安排下一轮，已有安排、落地中或暂停时不可抽取。暂停与跑团面板同步。","本轮新签、落地签和下一轮安排默认折叠。暗线直接显示名称和阶段，详情里的真相与引爆可分别揭晓。","设置显示配套正则同步状态。首次请点「安装并同步」，已托管的原版会自动更新，手改内容予以保留。"]},{"version":"0.99.20","date":"2026-12-18","notes":["外观设置：主题按深色/浅色分组并标出「深色 / 浅色」；桌面端各页签统一为同宽（事件库-浏览除外）。","AI 写手页：写事件按钮更大并移到左侧；API 预设缩短、连接设置靠近「外部 API」；预设按钮对齐，保存/载入后不再自动折叠。","内容更新：审阅页新增「全部采用官方（含冲突）」；重写「恢复出厂设置」的确认文案。"]},{"version":"0.99.19","date":"2026-12-18","notes":["修复手机刷新后第一次打开面板要连点几次才显示的问题：主题带动画（transform）时面板会保持最上层，不再被提前退出。"]},{"version":"0.99.18","date":"2026-12-18","notes":["手机端面板布局改为沿用旧面板的四边 10px 留白（左右对称、圆角），不再出现偏移或只占部分宽度。"]},{"version":"0.99.17","date":"2026-12-18","notes":["修复手机端面板没有铺满宽度、左右留白不一样的问题：新面板不再被旧面板的自动贴边尺寸覆盖。"]},{"version":"0.99.16","date":"2026-12-18","notes":["「钛灰冷银」主题换新配色：卡片底色、边框线与悬停底色加入低饱和钢蓝调，层次更清楚。","没进入聊天时也能打开共梦面板：事件库、提示词、设置与全局方案照常可用，进入聊天后可使用抽签、暗线等本局功能。","修复手机上面板在聊天外不显示的问题；手机视口下面板左右对齐铺满屏幕。"]},{"version":"0.99.15","date":"2026-12-17","notes":["共梦面板体验修复：悬浮球与徽标不再被面板藏掉；日历子页不再和新面板同时显示；桌面端面板加高，1080p 常见窗口下跑团第一页无需滚动。","待审内容用醒目颜色标出；审阅冲突项选择采用官方后点一次保存即可，不再二次确认。","事件库侧栏的灵感池只在顶部显示一次；超随机 / 番外池页新增专项设置入口。","设置页主题按钮恢复颜色展示。","没进入聊天时打开面板会提示先进入一个聊天，不再退回旧面板。"]},{"version":"0.99.14","date":"2026-12-17","notes":["共梦面板接入跑团、我的故事、事件库、AI 写手、提示词和设置。抽签概率与屏蔽全局共用，旧聊天首次打开合并屏蔽项。","Gemini 与 Claude 沿用 Gemini 的模块顺序，文案分开。支持整篇编辑、合并预览和按需手册自选深度，默认仍在角色定义前。","补货失败或可用库存没有增加时暂停，检查配置后可手动恢复。智能跟随只自动采用无冲突改动。"]},{"version":"0.99.13","date":"2026-12-17","notes":["升级 AI 写事件：新增共描冷僻「通感跳板词库」（每条独立必抽 1 个作发散跳板，可编辑可开关）；取消发送故事大类；系统提示词升级为 5W1H 黄金解剖结构与 `<draft>` 倒推擦除法。"]},{"version":"0.99.11","date":"2026-12-15","notes":["GM 笔记改为按需简记，无事可记时写 —。节日与生日的倒计时和埋线统一记入 CAL。","仅收官轮允许标记受阻未落，单轮事件当轮即收官。Claude 保留两个切口的要求，无需复述尝试过程。"]},{"version":"0.99.10","date":"2026-12-15","notes":["事件库和世界书提示词可独立更新，设置 → 内容更新可查看版本、说明并手动检查。加载器启动时按当前通道检查，切换通道不自动降级。","新增大类列表对比，保留自建大类和本地编辑。完全自主模式暂停对应内容的联网检查。"]},{"version":"0.99.8","date":"2026-12-14","notes":["面板「加事件」的默认冷却从 20 改为 60 轮，和独立事件编辑器的新建默认一致。"]},{"version":"0.99.6","date":"2026-12-14","notes":["设置 → GM 引擎新增「按需发送 GM 规则手册」，默认常驻。按需模式下空轮和余韵期省去手册，可能影响缓存命中。","继续生成沿用同一楼的事件，刷新后不再跳过空轮找旧事件。","共用调度台明确剩余轮数包含本轮，最后一轮单独提醒收官。"]},{"version":"0.99.5","date":"2026-12-14","notes":["设置 → 内容更新可分别选择事件库和提示词的更新方式。首次建立比较依据，日后按字段或段落核对差异，支持保留、采用、待定和撤销。","事件正文修改后保留原 ID。导入时遇到同 ID 不同正文或所属池冲突会停止并提示，避免混入重复事件。","提示词支持单独锁定模块。新版调整结构时，失去原位置的自定义段落可在审阅页查看。"]},{"version":"0.99.3","date":"2026-12-14","notes":["设置页新增「记账与显示」。预设或角色卡已有场景信息、后续动向时，可分别关闭 NOW 和 NEXT。历史楼层与保存的协议原稿不变。","首次点击「安装并同步」可安装命运骰台 StateLink、隐藏 GM 变量、清理旧笔记三条全局正则。此后随引擎同步，可暂停或撤销上次正则改动。","已有其他皮肤、手动停用或修改过的规则会保留。重新打开聊天可刷新已显示的楼层。"]},{"version":"0.99.2","date":"2026-12-14","notes":["引擎现在会自己维护一本叫「GM引擎·自动」的世界书：规则类内容放在角色定义之前，聊天里只留调度台和输出格式。开启前请先关掉旧的 GM 世界书，否则同一套规则会发送两遍。","事件提示改成了指引式（会提醒「按前面的规则手册执行」），事件内容本身没有变。","三种轮次（本轮事件 / 落地中 / 空轮余韵）的提醒文案重写了，指向更明确。"]},{"version":"0.99.1","date":"2026-12-14","notes":["协议块与调度台统一改到注入深度 0（以前分别是 2 和 4），不再插进聊天记录中间打断上下文。","去掉了抽到事件时那句额外提醒（调度台自己已经在深度 0，重复了）。"]},{"version":"0.99.0","date":"2026-12-14","notes":["设置页新增「提示词」，默认关闭。开启前请先关闭旧 GM 世界书，避免重复发送。","可按段编辑、对照官方新版、恢复原文、添加自己的段落，或在「我的需求」里填入范例。选择口味后可预览。","两种口味的暗线和规则手册都放在深度 0。手册默认始终注入，也可选择随事件注入，抽中、落地中和最后一轮有事件正文时才发送。暗线和手册都可以单独关闭。"]},{"version":"0.97.16","date":"2026-12-13","notes":["设置页新增「版本与更新」：可以随时手动检查新版本。"]},{"version":"0.97.15","date":"2026-12-13","notes":["首个自动更新版本：以后有新版会在这里提示，点「现在更新」即可，不用再手动导入。"]}];
 // 用面板所在文档的顶层对话框。关闭后保留原页、折叠状态和滚动位置。
 function gmUiHistory() {
   const { doc, panel } = gmUiEnsurePanel();
@@ -9453,8 +9453,8 @@ async function gmROpen(r,route){
     ctx,tree,g,route,pack,frame,panel,
     status:t=>session.notify?.(t),warn:t=>session.notify?.(t,'warn'),
     width:n=>{panel.style.setProperty('--rwidth',n+'px');panel.setAttribute('data-r17','')},
-    async reload(){
-      const dest=session.routeNow?.();
+    async reload(extra={}){
+      const dest={...session.routeNow?.(),...extra};
       await gmRQueue;
       if(gmRSession===session&&ctx.stamp===gmRContext().stamp)await gmROpen(r,dest);
     },
@@ -9488,9 +9488,14 @@ async function gmROpen(r,route){
       const page=doc.getElementById('gmplug-page');
       if(kind==='calendar'){gmUiApplyPageWidth(4);gmUiOpenCalPage();return}
       if(kind==='api'){
-        gmUiApplyPageWidth(4);
-        page.innerHTML='<div class="card"><div class="ct">写手 API 连接</div>'+gmAiApiFieldsHtml()+'</div>';
-        gmAiBind(doc);return;
+        session.renderApi=()=>{
+          gmUiApplyPageWidth(4);
+          page.innerHTML='<div class="card"><div class="ct">写手 API 连接</div>'+gmAiApiFieldsHtml()+'</div>';
+          const save=page.querySelector('#gmai-save');
+          if(save)save.textContent='保存连接设置';
+          gmAiBind(doc);
+        };
+        session.renderApi();return;
       }
       if(kind==='check'){page.innerHTML=gmSelfCheckHtml(gmRPlay(gmRead()||{}),pack.事件库);return}
       gmUiShowTab(Number(kind));
@@ -10395,10 +10400,11 @@ if(state.arrangementFeedback==='locked')return '已锁定';if(state.arranged)ret
 
   // 临时安排动作（由点击/输入处理共享）
 
+ let savedSlotText='';
  function refreshSlot(){
   const d=gmRead()?.事件调度||{},force=d.强制注入;
   state.arranged=!!force&&!force.已用;state.arrangementFeedback=force?.锁死?'locked':force?'':d.抽签槽?'preview':'';
-  state.arrangementText=force?.t||d.抽签槽?.t||'';
+  savedSlotText=state.arrangementText=force?.t||d.抽签槽?.t||'';
  }
  async function perform(fn){
   if(session.busy||session.failed)return;
@@ -10413,7 +10419,7 @@ if(state.arrangementFeedback==='locked')return '已锁定';if(state.arranged)ret
     ta.value=state.arrangementText;
     await fn();
     if(session.closed)return;
-    if(fn===gmP1ToLib)await session.reload();
+    if(fn===gmP1ToLib)await session.reload({tempDraft:state.arrangementText});
     else apply(refreshSlot);
   }catch(e){toast(e.message,'warn')}finally{session.busy=false}
  }
@@ -11363,6 +11369,7 @@ closeModal();
     if (!actEl) return;
     const act = actEl.dataset.act;
     const ds = actEl.dataset;
+    if(NO_CHAT&&['togglePause','tempPreview','tempInject','tempClear','tempLock','openDark'].includes(act))return toast('请先进入聊天','warn');
     if (act === "studio") return studio.action(ds.x);
 
 
@@ -12326,7 +12333,8 @@ sub:ev.sub||'',tags:Array.isArray(ev.tags)?ev.tags.slice():[]
  let globalProb=cfg.prob;
  Object.defineProperty(chats.active,'prob',{get:()=>globalProb,set:v=>globalProb=v});
  Object.assign(state,{firstUse:!cfg.seen,theme:gmUiThemeName(),tabsPos:session.g.gm_nav_pos==='bottom'?'bottom':'top',mask:cfg.mask,blockedTags:[...cfg.tags],darkOn:gmDarkOn(),paused:!!sched.暂停,roundState:current?'running':quiet?'quiet':'empty'},session.route);
- refreshSlot();session.notify=toast;
+ refreshSlot();if(typeof session.route?.tempDraft==='string')state.arrangementText=session.route.tempDraft;
+ session.notify=toast;
 
   const studio=createStudio();
  function createStudio(){
@@ -12857,7 +12865,7 @@ const refill={error:g.gm_refill_halt,last:ac.lastRefill};
 
  function hydrate(){
   const u=clone(gmPrRead()),q=gmQuietCfg(),entry=gmUiEntryCfg(),tpl=g.gm_render_tpl||{};
-  Object.assign(prefsUI,{engine:g.gm_engine_off!==true,quiet:q.on,rounds:q.rounds,pools:q.pools.join('、'),script:entry.btn,ball:entry.orb,size:entry.orbSize,opacity:entry.orbOpacity,strip:gmBadgeOn()});
+  Object.assign(prefsUI,{reveal:g.gm_cfg_show_api===true,engine:g.gm_engine_off!==true,quiet:q.on,rounds:q.rounds,pools:q.pools.join('、'),script:entry.btn,ball:entry.orb,size:entry.orbSize,opacity:entry.orbOpacity,strip:gmBadgeOn()});
   Object.assign(ai,{rate:fresh.pct,on:fresh.on,count:ac.batchCount,refill:aw.on,min:aw.threshold,amount:aw.count,leap:ac.leapSeedOn,auto:ac.autoAdopt});
   Object.assign(prefs,{text:ac.pref,gender:({female:'女',male:'男'})[ac.userGender]||'自定义',custom:ac.userGenderCustom,scale:ac.scaleOverride||'按池自带',tag:ac.tagProb,gm:ac.gmAuthProb});
   Object.assign(writerDraft,{sys:ac.promptSys,user:ac.promptUser,seedUsage:ac.seedUsageText,leapUsage:ac.leapUsageText,recent:ac.useRecentDedup});
@@ -12892,7 +12900,7 @@ const refill={error:g.gm_refill_halt,last:ac.lastRefill};
     global:{
      [GM_R_KEY]:{...cfg,prob:globalProb,mask:state.mask,tags:state.blockedTags,scheme:globalScheme,cards:cardsMap,seen:!state.firstUse},
      [SCHEME_KEY]:custom,[SCHEME_CUR]:globalScheme,gm_nav_pos:state.tabsPos,gm_ui_theme:state.theme,gm_entry_btn:p.script,gm_entry_orb:p.ball,gm_orb_size:+p.size,gm_orb_opacity:+p.opacity,gm_badge_on:p.strip,
-     gm_quiet_on:p.quiet,gm_quiet_rounds:+p.rounds,gm_quiet_pools:words(p.pools),
+     gm_cfg_show_api:p.reveal,gm_quiet_on:p.quiet,gm_quiet_rounds:+p.rounds,gm_quiet_pools:words(p.pools),
      gm_render_tpl:render,gm_output:{...g.gm_output,NOW:opt.NOW,NEXT:opt.NEXT},gm_rule_on_demand:opt.demand,
      gm_ai_seed_packs:F.seeds.种子包,gm_ai_leap_seeds:F.seeds.跳板词,gm_fresh_on:ai.on,gm_fresh_pct:ai.rate},
     writer:{batchCount:+ai.count,autoAdopt:ai.auto,autoWrite:{on:ai.refill,threshold:+ai.min,count:+ai.amount},leapSeedOn:ai.leap,seedPacks:seedOn,
@@ -12969,7 +12977,7 @@ const refill={error:g.gm_refill_halt,last:ac.lastRefill};
   };
   session.refreshRound=()=>{
    if(session.closed||session.busy||session.back||state.modal||state.tab!=='run'||state.runView!=='home'||document.activeElement?.matches('textarea,input'))return;
-   if(state.arrangementText!==(sched.强制注入?.t||sched.抽签槽?.t||''))return;
+   if(state.arrangementText!==savedSlotText)return;
    session.reload().catch(e=>session.warn(e.message));
   };
   session.refreshStock=()=>{
@@ -20606,11 +20614,10 @@ async function gmAiAdoptAll() {
       db[GM_AI_POOL].push(ev);
       n++;
     }
-    await gmEvWriteDb(db);
-    await gmAiWriteDrafts([]);
+    if(!await gmGlobWrite({[EVENT_DB_KEY]:db,[GM_AI_DRAFT_KEY]:[]}))throw Error('批量入池未保存，请核对草稿');
     console.log('[GM引擎][AI] 草稿全部入池：' + n + ' 条（草稿已清空，防剧透）');
     gmAiSay('已把 ' + n + ' 条草稿放进盲盒池（草稿已清空，不会剧透）');
-    gmAiRenderPage();
+    if(typeof gmRSession==='undefined'||!gmRSession)gmAiRenderPage();
     return n;
   } catch (e) { console.warn('[GM引擎][AI] 全部入池失败：', e); gmAiSay('入池失败：' + ((e && e.message) || e)); return 0; }
 }
@@ -20653,9 +20660,8 @@ async function gmAiDraftToPool(id, targetPoolName) {
       // 收编进正式池时保留 AI生成 标记方便溯源，也可正常参与该正式池抽签
     }
     db[dest].push(ev);
-    await gmEvWriteDb(db);
     list.splice(i, 1);
-    await gmAiWriteDrafts(list);
+    if(!await gmGlobWrite({[EVENT_DB_KEY]:db,[GM_AI_DRAFT_KEY]:list}))return false;
     return dest;
   } catch (e) {
     console.warn('[GM引擎][AI] 入池失败：', e);
@@ -20708,8 +20714,8 @@ async function gmAiPromoteFromAiPool(id, destPool) {
     const idx = arr.findIndex(function (x) { return x && String(x.id) === String(id); });
     if (idx < 0) { return ''; }
     const ev = Object.assign({}, arr[idx]);
-    const target = gmAiGuessSourcePool(ev, destPool);
-    if (!target || target === GM_AI_POOL) { return ''; }
+    const target = destPool || gmAiGuessSourcePool(ev);
+    if(!target||target===GM_AI_POOL||!Array.isArray(db[target]))throw Error('目标池不存在');
     if (!Array.isArray(db[target])) { db[target] = []; }
     if (db[target].some(function (e) { return e && String(e.t) === String(ev.t); })) {
       throw new Error('目标池「' + target + '」里已有相同正文的事件');
@@ -20717,7 +20723,7 @@ async function gmAiPromoteFromAiPool(id, destPool) {
     arr.splice(idx, 1);
     db[GM_AI_POOL] = arr;
     db[target].push(ev);
-    await gmEvWriteDb(db);
+    if(!await gmGlobWrite({[EVENT_DB_KEY]:db}))throw Error('事件移动未保存');
     return target;
   } catch (e) {
     console.warn('[GM引擎][AI] 收编失败：', e);
@@ -20875,16 +20881,15 @@ async function gmAiUsedRestore(id, destPool) {
     if (i < 0) { return ''; }
     const ev = Object.assign({}, used[i]);
     delete ev.usedAt;
-    const target = gmAiGuessSourcePool(ev, destPool) || '日常互动';
+    const target = destPool || gmAiGuessSourcePool(ev) || '日常互动';
     const db = await gmEventDbEnsure();
-    if (!Array.isArray(db[target])) { db[target] = []; }
+    if(target===GM_AI_POOL||!Array.isArray(db[target]))throw Error('目标池不存在');
     if (db[target].some(function (x) { return x && String(x.t) === String(ev.t); })) {
       throw new Error('「' + target + '」里已有相同正文的事件');
     }
     db[target].push(ev);
-    await gmEvWriteDb(db);
     used.splice(i, 1);
-    await gmAiUsedWrite(used);
+    if(!await gmGlobWrite({[EVENT_DB_KEY]:db,[GM_AI_USED_KEY]:used}))throw Error('恢复未保存，请核对历史');
     return target;
   } catch (e) {
     console.warn('[GM引擎][AI] 从历史区收编失败：', e);
@@ -21486,6 +21491,7 @@ function gmAiPromptFieldsHtml() {
 //   否则在设置页操作会去刷「AI写」页（这已经是本项目第三次踩"刷错页"了）。
 function gmAiRerender() {
   try {
+    if(typeof gmRSession!=='undefined' && gmRSession?.back && gmRSession.renderApi){gmRSession.renderApi();return}
     if (Number(globalThis.__gmUiTab) === 4 && typeof gmUiRenderSettingsPage === 'function') {
       gmUiRenderSettingsPage();
       return;
@@ -22049,7 +22055,7 @@ function gmAiBind(d) {
     const ok = await gmAiSaveCfg(gmAiReadForm(d));
     // v0.63.1：提示文案要跟着"这一页到底存了什么"走 —— 「AI写」页只存写作偏好，设置页才存连接与提示词
     const onSettings = !!d.getElementById('gmai-psys');
-    gmAiSay(ok ? (onSettings ? '已保存（API 设置 + 提示词）' : '写作偏好已保存') : '保存失败，看控制台');
+    gmAiSay(ok ? (onSettings ? '已保存（API 设置 + 提示词）' : (d.getElementById('gmai-presetsel')?'连接设置已保存':'写作偏好已保存')) : '保存失败，看控制台');
   });
 
   // ★ v0.70.5：提示词块里的就地保存（与上面同一个保存函数，避免两套逻辑走偏）
