@@ -2,9 +2,20 @@
   "schema": 1,
   "latest": {
     "stable": "0.99.2",
-    "beta": "0.99.16"
+    "beta": "0.99.17"
   },
   "versions": [
+    {
+      "version": "0.99.17",
+      "date": "2026-12-18",
+      "file": "dist/gm.js",
+      "sha256": "43de5086dc64a7eb8bdb345cb6fc44cd8ef98132cb182796398b6778bedea9b1",
+      "size": 1930986,
+      "notes": [
+        "修复手机端面板没有铺满宽度、左右留白不一样的问题：新面板不再被旧面板的自动贴边尺寸覆盖。"
+      ],
+      "minLoader": 1
+    },
     {
       "version": "0.99.16",
       "date": "2026-12-18",
