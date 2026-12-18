@@ -2,9 +2,21 @@
   "schema": 1,
   "latest": {
     "stable": "1.0.0",
-    "beta": "1.0.2"
+    "beta": "1.0.3"
   },
   "versions": [
+    {
+      "version": "1.0.3",
+      "date": "2026-12-19",
+      "file": "dist/gm.js",
+      "sha256": "348e991a18f5e076c2bb98ed997d89ffa97c1614fe6dd3f4ef05d0110e7e7b70",
+      "size": 1992366,
+      "notes": [
+        "提示词页「快捷搭配」按钮放大；新增「自定义」档，手动调整任意开关后会自动亮起。",
+        "提示词 Token 估算改用 Gemini 口径（中文×0.75、英文/符号×0.3）；预览会提示 Claude 实际通常会更大。"
+      ],
+      "minLoader": 1
+    },
     {
       "version": "1.0.2",
       "date": "2026-12-19",
