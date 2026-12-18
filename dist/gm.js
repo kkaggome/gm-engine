@@ -551,7 +551,7 @@
            改为前置 `<draft>...</draft>` 倒推擦除法（先立戏核再逆向擦除），JSON 解析器自动剥离草稿块提取纯净读数。
 
 */
-const GM_ENGINE_VERSION = '0.99.24';
+const GM_ENGINE_VERSION = '0.99.26';
 console.log('[GM引擎] GM 调度引擎 v' + GM_ENGINE_VERSION + ' 加载');
 
 /* ══════════ ⓪ 环形错误缓冲（v0.75.3 · review 建议④）══════════
@@ -6209,7 +6209,7 @@ function gmDlgPrompt(title, def, opts) {
   const o = opts || {};
   return gmDlg({ title: title, input: { value: def || '', placeholder: o.placeholder || '', multiline: o.multiline === true }, ok: o.ok || '确定', cancel: o.cancel || '取消' });
 }
-const GM_HISTORY = [{"version":"0.99.24","date":"","notes":["修复未进入聊天时仍能暂停、抽签、注入、锁定、清空或打开暗线详情的问题：现在会提示先进入聊天，不再显示已暂停却未生效。","库存、已用历史和草稿里「移到正式池」改为严格按你指定的池子放置，不再被事件原来的来源池抢走；目标池不存在会明确提示。","批量入盲盒、单条入池、收编正式池、从已用历史恢复时，事件库与草稿/来源记录一起保存；目标库拒写时草稿和来源记录保持原样。","「存灵感」后输入框仍保留刚才写的内容；引擎消费掉已注入的安排后，界面不再残留「已安排」。","设置 → 写手 API 连接里切换、保存、删除预设会留在连接子页并只重画连接表单；保存提示显示「连接设置已保存」。","设置 → 当前配置概览里的「显示写手来源」现在会读取并保存你的选择。"]},{"version":"0.99.23","date":"2026-12-18","notes":["共梦面板首次打开会出现三屏新手引导：先认识它是做什么的，再选一个开局口味，最后说明一轮怎么转。","引导第二屏的「恋爱向 / 一般向」会直接设置为全局默认并套用当前聊天；「稍后再说 / 跳过」也可以。","设置 → 帮助、状态与重置 里的「重看三步引导」会重放三屏，「恢复首次使用状态」会让下次进入跑团时重新显示引导。"]},{"version":"0.99.22","date":"2026-12-18","notes":["修复部分手机主题下首开面板移出屏幕、收起后残留顶层的问题。保留酒馆主题自己的定位。","同步骰台兼容旧版换行格式。未认出的骰台可在确认后备份并换为官方版，自动同步继续保护手改内容。"]},{"version":"0.99.21","date":"2026-12-18","notes":["命运骰台新增盲盒抽签，只安排下一轮，已有安排、落地中或暂停时不可抽取。暂停与跑团面板同步。","本轮新签、落地签和下一轮安排默认折叠。暗线直接显示名称和阶段，详情里的真相与引爆可分别揭晓。","设置显示配套正则同步状态。首次请点「安装并同步」，已托管的原版会自动更新，手改内容予以保留。"]},{"version":"0.99.20","date":"2026-12-18","notes":["外观设置：主题按深色/浅色分组并标出「深色 / 浅色」；桌面端各页签统一为同宽（事件库-浏览除外）。","AI 写手页：写事件按钮更大并移到左侧；API 预设缩短、连接设置靠近「外部 API」；预设按钮对齐，保存/载入后不再自动折叠。","内容更新：审阅页新增「全部采用官方（含冲突）」；重写「恢复出厂设置」的确认文案。"]},{"version":"0.99.19","date":"2026-12-18","notes":["修复手机刷新后第一次打开面板要连点几次才显示的问题：主题带动画（transform）时面板会保持最上层，不再被提前退出。"]},{"version":"0.99.18","date":"2026-12-18","notes":["手机端面板布局改为沿用旧面板的四边 10px 留白（左右对称、圆角），不再出现偏移或只占部分宽度。"]},{"version":"0.99.17","date":"2026-12-18","notes":["修复手机端面板没有铺满宽度、左右留白不一样的问题：新面板不再被旧面板的自动贴边尺寸覆盖。"]},{"version":"0.99.16","date":"2026-12-18","notes":["「钛灰冷银」主题换新配色：卡片底色、边框线与悬停底色加入低饱和钢蓝调，层次更清楚。","没进入聊天时也能打开共梦面板：事件库、提示词、设置与全局方案照常可用，进入聊天后可使用抽签、暗线等本局功能。","修复手机上面板在聊天外不显示的问题；手机视口下面板左右对齐铺满屏幕。"]},{"version":"0.99.15","date":"2026-12-17","notes":["共梦面板体验修复：悬浮球与徽标不再被面板藏掉；日历子页不再和新面板同时显示；桌面端面板加高，1080p 常见窗口下跑团第一页无需滚动。","待审内容用醒目颜色标出；审阅冲突项选择采用官方后点一次保存即可，不再二次确认。","事件库侧栏的灵感池只在顶部显示一次；超随机 / 番外池页新增专项设置入口。","设置页主题按钮恢复颜色展示。","没进入聊天时打开面板会提示先进入一个聊天，不再退回旧面板。"]},{"version":"0.99.14","date":"2026-12-17","notes":["共梦面板接入跑团、我的故事、事件库、AI 写手、提示词和设置。抽签概率与屏蔽全局共用，旧聊天首次打开合并屏蔽项。","Gemini 与 Claude 沿用 Gemini 的模块顺序，文案分开。支持整篇编辑、合并预览和按需手册自选深度，默认仍在角色定义前。","补货失败或可用库存没有增加时暂停，检查配置后可手动恢复。智能跟随只自动采用无冲突改动。"]},{"version":"0.99.13","date":"2026-12-17","notes":["升级 AI 写事件：新增共描冷僻「通感跳板词库」（每条独立必抽 1 个作发散跳板，可编辑可开关）；取消发送故事大类；系统提示词升级为 5W1H 黄金解剖结构与 `<draft>` 倒推擦除法。"]},{"version":"0.99.11","date":"2026-12-15","notes":["GM 笔记改为按需简记，无事可记时写 —。节日与生日的倒计时和埋线统一记入 CAL。","仅收官轮允许标记受阻未落，单轮事件当轮即收官。Claude 保留两个切口的要求，无需复述尝试过程。"]},{"version":"0.99.10","date":"2026-12-15","notes":["事件库和世界书提示词可独立更新，设置 → 内容更新可查看版本、说明并手动检查。加载器启动时按当前通道检查，切换通道不自动降级。","新增大类列表对比，保留自建大类和本地编辑。完全自主模式暂停对应内容的联网检查。"]},{"version":"0.99.8","date":"2026-12-14","notes":["面板「加事件」的默认冷却从 20 改为 60 轮，和独立事件编辑器的新建默认一致。"]},{"version":"0.99.6","date":"2026-12-14","notes":["设置 → GM 引擎新增「按需发送 GM 规则手册」，默认常驻。按需模式下空轮和余韵期省去手册，可能影响缓存命中。","继续生成沿用同一楼的事件，刷新后不再跳过空轮找旧事件。","共用调度台明确剩余轮数包含本轮，最后一轮单独提醒收官。"]},{"version":"0.99.5","date":"2026-12-14","notes":["设置 → 内容更新可分别选择事件库和提示词的更新方式。首次建立比较依据，日后按字段或段落核对差异，支持保留、采用、待定和撤销。","事件正文修改后保留原 ID。导入时遇到同 ID 不同正文或所属池冲突会停止并提示，避免混入重复事件。","提示词支持单独锁定模块。新版调整结构时，失去原位置的自定义段落可在审阅页查看。"]},{"version":"0.99.3","date":"2026-12-14","notes":["设置页新增「记账与显示」。预设或角色卡已有场景信息、后续动向时，可分别关闭 NOW 和 NEXT。历史楼层与保存的协议原稿不变。","首次点击「安装并同步」可安装命运骰台 StateLink、隐藏 GM 变量、清理旧笔记三条全局正则。此后随引擎同步，可暂停或撤销上次正则改动。","已有其他皮肤、手动停用或修改过的规则会保留。重新打开聊天可刷新已显示的楼层。"]},{"version":"0.99.2","date":"2026-12-14","notes":["引擎现在会自己维护一本叫「GM引擎·自动」的世界书：规则类内容放在角色定义之前，聊天里只留调度台和输出格式。开启前请先关掉旧的 GM 世界书，否则同一套规则会发送两遍。","事件提示改成了指引式（会提醒「按前面的规则手册执行」），事件内容本身没有变。","三种轮次（本轮事件 / 落地中 / 空轮余韵）的提醒文案重写了，指向更明确。"]},{"version":"0.99.1","date":"2026-12-14","notes":["协议块与调度台统一改到注入深度 0（以前分别是 2 和 4），不再插进聊天记录中间打断上下文。","去掉了抽到事件时那句额外提醒（调度台自己已经在深度 0，重复了）。"]},{"version":"0.99.0","date":"2026-12-14","notes":["设置页新增「提示词」，默认关闭。开启前请先关闭旧 GM 世界书，避免重复发送。","可按段编辑、对照官方新版、恢复原文、添加自己的段落，或在「我的需求」里填入范例。选择口味后可预览。","两种口味的暗线和规则手册都放在深度 0。手册默认始终注入，也可选择随事件注入，抽中、落地中和最后一轮有事件正文时才发送。暗线和手册都可以单独关闭。"]},{"version":"0.97.16","date":"2026-12-13","notes":["设置页新增「版本与更新」：可以随时手动检查新版本。"]},{"version":"0.97.15","date":"2026-12-13","notes":["首个自动更新版本：以后有新版会在这里提示，点「现在更新」即可，不用再手动导入。"]}];
+const GM_HISTORY = [{"version":"0.99.26","date":"","notes":["共梦整库导出只带面板可选池，排除盲盒库存和日程。导入期间事件库变动会停止保存，同名标签冲突会提示保留本地定义。","池改名同步更新库存、草稿、已用历史和余韵名单。切换到聊天同名的另一张卡时，写手不再把生成历史记到新卡。","「我的故事」决定按权重取题的范围和比例。写手偏好、模板和种子选择全局共用，用写手页预设手动切换。0.99.25 本地试验的写手绑定不再生效。","删除池或大类会列出受影响的方案。新建同名池后，需要手动加入「我的故事」，旧盲盒不会混进新池。恢复官方时修复官方池的旧改名记录。","修复合并带简介或写作配置的事件包失败、连接预设保存失败仍显示成功的问题。"]},{"version":"0.99.24","date":"2026-12-18","notes":["修复未进入聊天时仍能暂停、抽签、注入、锁定、清空或打开暗线详情的问题：现在会提示先进入聊天，不再显示已暂停却未生效。","库存、已用历史和草稿里「移到正式池」改为严格按你指定的池子放置，不再被事件原来的来源池抢走；目标池不存在会明确提示。","批量入盲盒、单条入池、收编正式池、从已用历史恢复时，事件库与草稿/来源记录一起保存；目标库拒写时草稿和来源记录保持原样。","「存灵感」后输入框仍保留刚才写的内容；引擎消费掉已注入的安排后，界面不再残留「已安排」。","设置 → 写手 API 连接里切换、保存、删除预设会留在连接子页并只重画连接表单；保存提示显示「连接设置已保存」。","设置 → 当前配置概览里的「显示写手来源」现在会读取并保存你的选择。"]},{"version":"0.99.23","date":"2026-12-18","notes":["共梦面板首次打开会出现三屏新手引导：先认识它是做什么的，再选一个开局口味，最后说明一轮怎么转。","引导第二屏的「恋爱向 / 一般向」会直接设置为全局默认并套用当前聊天；「稍后再说 / 跳过」也可以。","设置 → 帮助、状态与重置 里的「重看三步引导」会重放三屏，「恢复首次使用状态」会让下次进入跑团时重新显示引导。"]},{"version":"0.99.22","date":"2026-12-18","notes":["修复部分手机主题下首开面板移出屏幕、收起后残留顶层的问题。保留酒馆主题自己的定位。","同步骰台兼容旧版换行格式。未认出的骰台可在确认后备份并换为官方版，自动同步继续保护手改内容。"]},{"version":"0.99.21","date":"2026-12-18","notes":["命运骰台新增盲盒抽签，只安排下一轮，已有安排、落地中或暂停时不可抽取。暂停与跑团面板同步。","本轮新签、落地签和下一轮安排默认折叠。暗线直接显示名称和阶段，详情里的真相与引爆可分别揭晓。","设置显示配套正则同步状态。首次请点「安装并同步」，已托管的原版会自动更新，手改内容予以保留。"]},{"version":"0.99.20","date":"2026-12-18","notes":["外观设置：主题按深色/浅色分组并标出「深色 / 浅色」；桌面端各页签统一为同宽（事件库-浏览除外）。","AI 写手页：写事件按钮更大并移到左侧；API 预设缩短、连接设置靠近「外部 API」；预设按钮对齐，保存/载入后不再自动折叠。","内容更新：审阅页新增「全部采用官方（含冲突）」；重写「恢复出厂设置」的确认文案。"]},{"version":"0.99.19","date":"2026-12-18","notes":["修复手机刷新后第一次打开面板要连点几次才显示的问题：主题带动画（transform）时面板会保持最上层，不再被提前退出。"]},{"version":"0.99.18","date":"2026-12-18","notes":["手机端面板布局改为沿用旧面板的四边 10px 留白（左右对称、圆角），不再出现偏移或只占部分宽度。"]},{"version":"0.99.17","date":"2026-12-18","notes":["修复手机端面板没有铺满宽度、左右留白不一样的问题：新面板不再被旧面板的自动贴边尺寸覆盖。"]},{"version":"0.99.16","date":"2026-12-18","notes":["「钛灰冷银」主题换新配色：卡片底色、边框线与悬停底色加入低饱和钢蓝调，层次更清楚。","没进入聊天时也能打开共梦面板：事件库、提示词、设置与全局方案照常可用，进入聊天后可使用抽签、暗线等本局功能。","修复手机上面板在聊天外不显示的问题；手机视口下面板左右对齐铺满屏幕。"]},{"version":"0.99.15","date":"2026-12-17","notes":["共梦面板体验修复：悬浮球与徽标不再被面板藏掉；日历子页不再和新面板同时显示；桌面端面板加高，1080p 常见窗口下跑团第一页无需滚动。","待审内容用醒目颜色标出；审阅冲突项选择采用官方后点一次保存即可，不再二次确认。","事件库侧栏的灵感池只在顶部显示一次；超随机 / 番外池页新增专项设置入口。","设置页主题按钮恢复颜色展示。","没进入聊天时打开面板会提示先进入一个聊天，不再退回旧面板。"]},{"version":"0.99.14","date":"2026-12-17","notes":["共梦面板接入跑团、我的故事、事件库、AI 写手、提示词和设置。抽签概率与屏蔽全局共用，旧聊天首次打开合并屏蔽项。","Gemini 与 Claude 沿用 Gemini 的模块顺序，文案分开。支持整篇编辑、合并预览和按需手册自选深度，默认仍在角色定义前。","补货失败或可用库存没有增加时暂停，检查配置后可手动恢复。智能跟随只自动采用无冲突改动。"]},{"version":"0.99.13","date":"2026-12-17","notes":["升级 AI 写事件：新增共描冷僻「通感跳板词库」（每条独立必抽 1 个作发散跳板，可编辑可开关）；取消发送故事大类；系统提示词升级为 5W1H 黄金解剖结构与 `<draft>` 倒推擦除法。"]},{"version":"0.99.11","date":"2026-12-15","notes":["GM 笔记改为按需简记，无事可记时写 —。节日与生日的倒计时和埋线统一记入 CAL。","仅收官轮允许标记受阻未落，单轮事件当轮即收官。Claude 保留两个切口的要求，无需复述尝试过程。"]},{"version":"0.99.10","date":"2026-12-15","notes":["事件库和世界书提示词可独立更新，设置 → 内容更新可查看版本、说明并手动检查。加载器启动时按当前通道检查，切换通道不自动降级。","新增大类列表对比，保留自建大类和本地编辑。完全自主模式暂停对应内容的联网检查。"]},{"version":"0.99.8","date":"2026-12-14","notes":["面板「加事件」的默认冷却从 20 改为 60 轮，和独立事件编辑器的新建默认一致。"]},{"version":"0.99.6","date":"2026-12-14","notes":["设置 → GM 引擎新增「按需发送 GM 规则手册」，默认常驻。按需模式下空轮和余韵期省去手册，可能影响缓存命中。","继续生成沿用同一楼的事件，刷新后不再跳过空轮找旧事件。","共用调度台明确剩余轮数包含本轮，最后一轮单独提醒收官。"]},{"version":"0.99.5","date":"2026-12-14","notes":["设置 → 内容更新可分别选择事件库和提示词的更新方式。首次建立比较依据，日后按字段或段落核对差异，支持保留、采用、待定和撤销。","事件正文修改后保留原 ID。导入时遇到同 ID 不同正文或所属池冲突会停止并提示，避免混入重复事件。","提示词支持单独锁定模块。新版调整结构时，失去原位置的自定义段落可在审阅页查看。"]},{"version":"0.99.3","date":"2026-12-14","notes":["设置页新增「记账与显示」。预设或角色卡已有场景信息、后续动向时，可分别关闭 NOW 和 NEXT。历史楼层与保存的协议原稿不变。","首次点击「安装并同步」可安装命运骰台 StateLink、隐藏 GM 变量、清理旧笔记三条全局正则。此后随引擎同步，可暂停或撤销上次正则改动。","已有其他皮肤、手动停用或修改过的规则会保留。重新打开聊天可刷新已显示的楼层。"]},{"version":"0.99.2","date":"2026-12-14","notes":["引擎现在会自己维护一本叫「GM引擎·自动」的世界书：规则类内容放在角色定义之前，聊天里只留调度台和输出格式。开启前请先关掉旧的 GM 世界书，否则同一套规则会发送两遍。","事件提示改成了指引式（会提醒「按前面的规则手册执行」），事件内容本身没有变。","三种轮次（本轮事件 / 落地中 / 空轮余韵）的提醒文案重写了，指向更明确。"]},{"version":"0.99.1","date":"2026-12-14","notes":["协议块与调度台统一改到注入深度 0（以前分别是 2 和 4），不再插进聊天记录中间打断上下文。","去掉了抽到事件时那句额外提醒（调度台自己已经在深度 0，重复了）。"]},{"version":"0.99.0","date":"2026-12-14","notes":["设置页新增「提示词」，默认关闭。开启前请先关闭旧 GM 世界书，避免重复发送。","可按段编辑、对照官方新版、恢复原文、添加自己的段落，或在「我的需求」里填入范例。选择口味后可预览。","两种口味的暗线和规则手册都放在深度 0。手册默认始终注入，也可选择随事件注入，抽中、落地中和最后一轮有事件正文时才发送。暗线和手册都可以单独关闭。"]},{"version":"0.97.16","date":"2026-12-13","notes":["设置页新增「版本与更新」：可以随时手动检查新版本。"]},{"version":"0.97.15","date":"2026-12-13","notes":["首个自动更新版本：以后有新版会在这里提示，点「现在更新」即可，不用再手动导入。"]}];
 // 用面板所在文档的顶层对话框。关闭后保留原页、折叠状态和滚动位置。
 function gmUiHistory() {
   const { doc, panel } = gmUiEnsurePanel();
@@ -9280,25 +9280,31 @@ function gmRContext(){
   const chat=c?.chatId||c?.getCurrentChatId?.()||'';
   return {key,chat,stamp:JSON.stringify([key,c?.groupId??null,chat]),name:c?.groups?.find(x=>String(x.id)===String(c.groupId))?.name||card?.name||c?.name2||'当前聊天'};
 }
-function gmRPoolRefs(pools,g){
-  const aliases=g[GM_R_KEY]?.aliases||{};
+// 每份聊天微调只重放保存之后的改名和删除。删除终止旧引用，同名新池独立。
+function gmRPoolRefs(pools,g,revision){
+  const cfg=g[GM_R_KEY]||{},changes=cfg.poolChanges||[];
+  const aliases=revision==null?cfg.aliases||{}:{};
   const out=[];
   for(let [name,w] of Object.entries(pools)){
     const seen=new Set();
     while(name&&Object.hasOwn(aliases,name)&&!seen.has(name)){seen.add(name);name=aliases[name]}
+    for(let i=revision||0;name&&i<changes.length;i++){
+      const [from,to]=changes[i];
+      if(name===from)name=to;
+    }
     if(name)out.push([name,w]);
   }
   return Object.fromEntries(out);
 }
 function gmRSaved(tree,g){
   const c=tree?.gm_r17?.choice;
-  return c?.tuned?{...c,pools:gmRPoolRefs(c.pools,g)}:c;
+  return c?.tuned?{...c,pools:gmRPoolRefs(c.pools,g,c.poolRev)}:c;
 }
 function gmRSchemes(g){
   const out=Object.create(null);
   function add(name,list,weights,push,pushOn,builtin){
     const pools=Object.fromEntries((list||Object.keys(weights||{})).map(n=>[n,weights?.[n]??gmPoolDefaultWeight(n)]));
-    out[name]={name,pools:builtin?gmRPoolRefs(pools,g):pools,push:{...DEF_PUSH,...push},pushOn:!!pushOn,builtin};
+    out[name]={name,pools:builtin?gmRPoolRefs(pools,g,g[GM_R_KEY]?.officialPoolRev):pools,push:{...DEF_PUSH,...push},pushOn:!!pushOn,builtin};
   }
   for(const n of gmP1PresetNames())add(n,gmP1PresetPools(n),gmP1PresetWeights(n),GM_SCHEME_PRESETS[n].push,false,true);
   for(const [n,v] of Object.entries(g[SCHEME_KEY]||{}))if(!out[n]&&v?.权重)add(n,v.我的故事,v.权重,v.推进权重,v.推进开关,false);
@@ -9375,7 +9381,7 @@ function gmRData(pack){
   const tags=Object.entries(pack.标签库).map(([name,t])=>({name,type:t.类型||'元素',def:t.定义||''}));
   return JSON.parse(JSON.stringify({pools,tags,categories,meta:{visiblePools:pools.length,sourcePack:pack.版本,events:pools.reduce((a,p)=>a+p.events.length,0)}}));
 }
-function gmRLibraryPatch(old,next,g){
+function gmRLibraryPatch(old,next,g,moves=[]){
   const delta={},same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   function put(key,name,val){
     if(!delta[key])delta[key]={...g[key]};
@@ -9395,6 +9401,19 @@ function gmRLibraryPatch(old,next,g){
     for(const [field,key] of Object.entries(fields))if(!same(p?.[field],b?.[field]))put(key,n,p?.[field]);
     if(!same(p?.writer,b?.writer))put(GM_POOL_WRITER_KEY,n,p?{...g[GM_POOL_WRITER_KEY]?.[n],开启:p.writer?.on!==false,命题:p.writer?.topic||'',子风味:p.writer?.flavors||[]}:null);
     if(p?.dynamic&&!same(p.dynamic,b?.dynamic))delta[n==='番外'?'gm_omake':'gm_rand_super']=p.dynamic;
+  }
+  // 基于保存时的库存改名，保留面板打开后新补的事件。
+  for(const [from,to] of moves){
+    const remap=e=>e?.sourcePool===from?{...e,sourcePool:to,...(!to?{formerPool:from}:{})}:e;
+    for(const [pool,list] of Object.entries(delta[EVENT_DB_KEY]||g[EVENT_DB_KEY]||{})){
+      if(Array.isArray(list)&&list.some(e=>e?.sourcePool===from))put(EVENT_DB_KEY,pool,list.map(remap));
+    }
+    for(const key of ['gm_ai_used','gm_ai_drafts']){
+      const list=delta[key]||g[key];
+      if(!Array.isArray(list))continue;
+      const updated=list.map(d=>key==='gm_ai_used'?remap(d):d?{...d,...(d.pool===from?{pool:to}:{}),...(d.ev?{ev:remap(d.ev)}:{})}:d);
+      if(!same(list,updated))delta[key]=updated;
+    }
   }
   if(!same(old.categories,next.categories))delta.gm_tag_list=next.categories;
   if(!same(old.tags,next.tags)){
@@ -9914,7 +9933,8 @@ return session.ctx.key?cards[ch.cardId]:null;
   function renamePoolData(oldName, newName) {
     const p = poolDef(oldName);
     if (!p) return false;
-    cfg.aliases??={};cfg.aliases[oldName]=newName;delete cfg.aliases[newName];p.name = newName;
+    studio.movePool(oldName,newName);
+    (cfg.poolChanges??=[]).push([oldName,newName]);p.name = newName;
     p.display = newName;
     for (const s of Object.values(schemes)) {
       if (s.pools && Object.prototype.hasOwnProperty.call(s.pools, oldName)) {
@@ -9932,6 +9952,17 @@ return session.ctx.key?cards[ch.cardId]:null;
     if (state.arrangementEvent && state.arrangementEvent.pool === oldName) state.arrangementEvent.pool = newName;
     return true;
   }
+  function removalNotice(names) {
+    const affected=[];
+    function include(label,pools){
+      const list=names.filter(n=>Object.hasOwn(pools||{},n));
+      if(list.length)affected.push(esc(label)+' · '+list.map(esc).join('、'));
+    }
+    for(const s of Object.values(schemes))include('「'+s.name+'」',s.pools);
+    if(currentChat().custom?.tuned)include('当前聊天微调',currentChat().custom.pools);
+    return '<div class="impact danger">'+(affected.length?'以下名单会移除这些池<br>'+affected.join('<br>')+'<br>':'')+
+      '删除对所有角色和聊天生效。其他聊天的微调名单也会移除这些池。新建同名池后，需要在「我的故事」里手动加回。</div>';
+  }
   function deletePoolData(poolName) {
     const p = poolDef(poolName);
     if (!p) return false;
@@ -9942,7 +9973,8 @@ return session.ctx.key?cards[ch.cardId]:null;
     for (const ch of Object.values(chats)) {
       if (ch.custom && ch.custom.pools) delete ch.custom.pools[poolName];
     }
-    cfg.aliases??={};cfg.aliases[poolName]='';if (state.libraryPool === poolName) state.libraryPool = null;
+    studio.movePool(poolName,'');
+    (cfg.poolChanges??=[]).push([poolName,'']);if (state.libraryPool === poolName) state.libraryPool = null;
     if (state.arrangementEvent && state.arrangementEvent.pool === poolName) state.arrangementEvent = null;
     if (state.libEventEdit && state.libEventEdit.pool === poolName) {
       state.libEventEdit = null;
@@ -11094,11 +11126,9 @@ if(state.arrangementFeedback==='locked')return '已锁定';if(state.arranged)ret
     if (m.type === 'deletePool') {
       const p = poolDef(m.pool);
       if (!p) return '';
-      const schemesUsing = Object.values(schemes).filter((s) => s.pools && s.pools[p.name] != null).length;
-      const chatsUsing = Object.values(chats).filter((ch) => ch.custom && ch.custom.pools && ch.custom.pools[p.name] != null).length;
       return dialogHtml('删除池「' + p.display + '」？',
         '<div class="dialog-message">这个池以及池内 ' + p.events.length + ' 条事件会一起删除。</div>' +
-        '<div class="impact danger">还会从 ' + schemesUsing + ' 个方案与 ' + chatsUsing + ' 条聊天的名单里移除这个池。删除不可恢复。</div>',
+        removalNotice([p.name]),
         actionsHtml([{ label: '取消', act: 'closeModal' }, { label: '删除池', cls: 'danger', act: 'poolDeleteDo' }]));
     }
     if (m.type === 'poolSettings') {
@@ -11151,7 +11181,7 @@ if(state.arrangementFeedback==='locked')return '已锁定';if(state.arranged)ret
       const events = pools.reduce((n, p) => n + p.events.length, 0);
       return dialogHtml('删除故事大类「' + cat + '」？',
         '<div class="dialog-message">这个大类下面的池和事件也会被删除。</div>' +
-        '<div class="impact danger">将删除 ' + pools.length + ' 个池、' + events + ' 条事件，并清理引用它们的故事方案 / 权重 / 池设置。此操作不可恢复。</div>',
+        '<div class="impact danger">将删除 ' + pools.length + ' 个池、' + events + ' 条事件，并清理引用它们的故事方案 / 权重 / 池设置。此操作不可恢复。</div>'+removalNotice(pools.map(p=>p.name)),
         actionsHtml([{ label: '取消', act: 'closeModal' }, { label: '删除大类', cls: 'danger', act: 'deleteCategoryDo' }]));
     }
     if (m.type === 'movePool') {
@@ -12068,14 +12098,8 @@ sub:ev.sub||'',tags:Array.isArray(ev.tags)?ev.tags.slice():[]
       const cat = state.modal && state.modal.category;
       if (!cat) return;
       const removedPools = DATA.pools.filter((p) => p.category === cat).map((p) => p.name);
-      DATA.pools = DATA.pools.filter((p) => p.category !== cat);
+      for(const name of removedPools)deletePoolData(name);
       DATA.categories = DATA.categories.filter((c) => c !== cat);
-      for (const s of Object.values(schemes)) {
-        for (const p of removedPools) delete s.pools[p];
-      }
-      for (const ch of Object.values(chats)) {
-        if (ch.custom) for (const p of removedPools) delete ch.custom.pools[p];
-      }
       apply(() => {
         state.modal = { type: 'manage' };
         if (state.libraryCat === cat) { state.libraryCat = null; state.libraryPool = null; }
@@ -12635,7 +12659,7 @@ const modSwitch=m=>(m.id==='dark'?toggle('',state,'darkOn')+(!on.dark?btn('恢�
    return '<div class="preset-row">'+(list.length?field(id,chosen,v=>choicesByType[id]=v,names):'<div class="preset-empty">还没有预设</div>')+'<div class="preset-actions">'+btn('存为预设',save)+(list.length?btn('载入',load)+btn('删除',remove):'')+'</div></div>';
  }
  function writerTemplates(){
- return box('AI 写手模板',note('仅用于独立写事件。留空＝使用内置默认（仍会发送）；点「填入默认原文」只是把内置文本拷进编辑框，保存后会固定为你的自定义。预览时随机抽取任务，不发送请求。')+preset('写手模板')+
+ return box('AI 写手模板',note('所有聊天共用，仅用于独立写事件。留空＝使用内置默认（仍会发送）；点「填入默认原文」只是把内置文本拷进编辑框，保存后会固定为你的自定义。预览时随机抽取任务，不发送请求。')+preset('写手模板')+
  btn('预览写手报文 · Token',()=>session.action(async()=>{
   const messages=await gmAiGenerateBatch({count:ai.count,pool:ai.range==='按权重随机'?'':ai.range,previewOnly:true});
   preview('写手报文预览',messages.map(m=>[m.role==='system'?'系统':'用户',m.content]));
@@ -12672,11 +12696,11 @@ const drafts=gmAiDrafts(),stock=gmAiPoolEntries(),historyList=gmAiUsedList(),see
       if(!valid(data.跳板词)||!Object.keys(s.种子包).every(k=>valid(data.种子包?.[k])))throw Error();
       if(await gmDlgConfirm('用文件替换当前词库？'))refresh(()=>F.seeds=data)
     })))+Object.entries({...s.种子包,跳板词:s.跳板词}).map(([k,a])=>{
-      seedOn[k]??=true;
+      if(k!=='跳板词')seedOn[k]??=true;
       return fold('seed'+k,k+' · '+a.length+' 词',toggle('参与抽取',k==='跳板词'?ai:seedOn,k==='跳板词'?'leap':k)+field('每行一个词',a.join('\n'),v=>{if(k==='跳板词')s.跳板词=words(v);else s.种子包[k]=words(v)},7))
     }).join(''));
   }
-  function writer(){
+   function writer(){
  const quick=ac.src==='external'&&ac.presets?.length?field('API 预设',ac.presetCur,name=>session.action(()=>{
    const p=gmAiCfg().presets.find(x=>x.name===name);
    if(p)return gmAiSaveCfg({presetCur:name,url:p.url,key:p.key,model:p.model});
@@ -12697,11 +12721,18 @@ const drafts=gmAiDrafts(),stock=gmAiPoolEntries(),historyList=gmAiUsedList(),see
       note('自动抽签命中后，按此比例优先抽取故事名单内的 AI 盲盒。关闭尝鲜不影响手动写事件或后台补货。')+
       '<div class="ai-gen"><div class="ai-gen-btn">'+btn('写事件',generate,'primary')+'</div><div class="ai-gen-opts">'+bind('单次条数',ai,'count','number','min="1" max="5"')+bind('范围',ai,'range',['按权重随机',...DATA.pools.filter(p=>p.writer?.on&&!GM_AI_SKIP_POOLS[p.name]).map(p=>p.name)])+'</div></div>'+
 refillPanel()+'<div class="api-block">'+(quick?'<div class="api-preset">'+quick+'</div>':'')+'<div class="api-connect"><span class="api-note">'+esc(ac.src==='local'?'酒馆当前 API':'外部 API')+'</span>'+btn('连接设置 ›',api)+'</div></div>')+
-      fold('automation','自动化与写作偏好',toggle('自动入池 · 不展示新正文',ai,'auto')+
+      note('按权重随机时，写手从「我的故事」取题。写作偏好、模板和种子选择全局共用，切换故事方案不会改动它们。')+fold('automation','自动化与写作偏好',toggle('自动入池 · 不展示新正文',ai,'auto')+
       preset('写作偏好')+bind('作者写作偏好',prefs,'text',5)+btn('从「我的需求」摘录…',excerpt)+row(field('玩家性别',prefs.gender,v=>refresh(()=>prefs.gender=v),['女','男','自定义']),bind('尺度',prefs,'scale',['按池自带','低','中','高']))+
       (prefs.gender==='自定义'?bind('自定义性别',prefs,'custom'):'')+row(bind('题材标签概率 %',prefs,'tag','number','max="100"'),bind('GM 授权概率 %',prefs,'gm','number','max="100"'))+toggle('使用通感跳板词',ai,'leap'))+
 box('草稿区 · '+drafts.length,(drafts.length?row(btn('全部入盲盒池',()=>session.action(gmAiAdoptAll)),btn('清空草稿',async()=>await gmDlgConfirm('清空所有草稿？')&&session.action(()=>gmAiWriteDrafts([])))):'')+eventGroup(drafts))+
-      fold('stock','AI 生成 · 盲盒池（'+stock.length+'）',eventGroup(stock))+fold('history','已用历史（'+historyList.length+'）',eventGroup(historyList))+seedPage());
+      fold('stock','AI 生成 · 盲盒池（'+stock.length+'）',eventGroup(stock))+fold('history','已用历史（'+historyList.length+'）',(historyList.length?btn('清空已用历史',async()=>{
+        if(!await gmDlgConfirm('清空全部已用历史？草稿、盲盒库存和聊天剧情都会保留。此操作无法撤销。',{danger:true,ok:'清空历史'}))return;
+        return session.action(async()=>{
+          if(JSON.stringify(gmAiUsedList())!==JSON.stringify(historyList))throw Error('历史已变化，请重新打开后确认');
+          if(!await gmAiUsedClear())throw Error('清空未保存，请重新核对');
+          return '已清空已用历史';
+        });
+      },'danger'):'')+eventGroup(historyList))+seedPage());
   }
   const pin=mobile=>poolDef('自定义')?`<button class="${mobile?'cat-row xpin':'tree-cat'}" data-act="libPool" data-pool="自定义">★ 灵感池 <span>${poolDef('自定义').events.length} 条</span></button>`:'';
   const subChoice=(p,d)=>poolFlavorNames(p).size?`<div class="field">子风味${choices(['不指定',...poolFlavorNames(p)],d.sub||'不指定',v=>d.sub=v==='不指定'?'':v)}</div>`:'';
@@ -12770,7 +12801,7 @@ box('草稿区 · '+drafts.length,(drafts.length?row(btn('全部入盲盒池',()
     function download(){
       const list=[...chosen];
       if(!list.length)return toast('请先选择池','warn');
-session.action(async()=>{const pack=await gmEvBuildPack('all');if(list.length!==pools.length)for(const k of ['事件库','池写作',...Object.keys(keys)])pack[k]=Object.fromEntries(Object.entries(pack[k]||{}).filter(([n])=>list.some(p=>p.name===n)));saveFile('GM事件包',pack)},false);
+session.action(async()=>{const pack=await gmEvBuildPack('all');for(const k of ['事件库','池写作',...Object.keys(keys)])pack[k]=Object.fromEntries(Object.entries(pack[k]||{}).filter(([n])=>list.some(p=>p.name===n)));saveFile('GM事件包',pack)},false);
     }
     function parse(pack){
       if(!pack.事件库||Array.isArray(pack.事件库)||typeof pack.事件库!=='object')throw Error();
@@ -12788,7 +12819,7 @@ session.action(async()=>{const pack=await gmEvBuildPack('all');if(list.length!==
     async function load(){
       if(!chosen.size)return toast('请先选择池','warn');
 if(overwrite&&!await gmDlgConfirm('以文件为准替换所选池及关联配置？请先导出备份。'))return;
- return session.action(async()=>{const r=await gmEvMergeImport(importData,[...chosen].map(p=>p.name),{force:overwrite});if(r.blocked)throw Error('导入未通过预检');return '新增 '+r.added+' 条，重复 '+r.dup+' 条'});
+ return session.action(async()=>{const r=await gmEvMergeImport(importData,[...chosen].map(p=>p.name),{force:overwrite,scoped:true});if(r.blocked)throw Error('导入未通过预检');return '新增 '+r.added+' 条，重复 '+r.dup+' 条'+(r.tagConflicts?'，保留本地同名标签 '+r.tagConflicts+' 个':'')});
     }
     const changes=p=>{
       const old=poolDef(p.name)?.events||[];
@@ -12879,7 +12910,7 @@ const refill={error:g.gm_refill_halt,last:ac.lastRefill};
   const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   function snapshot(){
    const c=currentChat().custom;
-   const choice=c?.tuned||c?.frozen||c&&!c.schemeName?{...c,tuned:true}:c?{schemeName:c.schemeName}:null;
+   const choice=c?.tuned||c?.frozen||c&&!c.schemeName?{...c,tuned:true,poolRev:cfg.poolChanges?.length||0}:c?{schemeName:c.schemeName}:null;
    const cardsMap={...cfg.cards};
    if(session.ctx.key)cardsMap[session.ctx.key]=cards.active.defaultScheme;
    for(const [k,v] of Object.entries(cardsMap))if(!schemes[v])delete cardsMap[k];
@@ -12908,7 +12939,26 @@ const refill={error:g.gm_refill_halt,last:ac.lastRefill};
      promptSys:writerDraft.sys||'',promptUser:writerDraft.user||'',seedUsageText:writerDraft.seedUsage||'',leapUsageText:writerDraft.leapUsage||'',useRecentDedup:!!writerDraft.recent}});
   }
   const diff=(a,b)=>Object.fromEntries(Object.entries(b).filter(([k,v])=>!same(a[k],v)));
+
   let prev=snapshot(),library=clone(DATA),timer;
+  const moves=[];
+  session.movePool=(from,to)=>{
+    prefsUI.pools=words(prefsUI.pools).map(n=>n===from?to:n).filter(Boolean).join('、');
+    // 保持面板中的事件与即将写入的来源一致，避免连续改名后误报外部变动。
+    function moveSource(e){
+      if(e?.sourcePool!==from)return;
+      if(!to)e.formerPool=from;
+      e.sourcePool=to;
+    }
+    for(const p of DATA.pools)p.events.forEach(moveSource);
+    stock.forEach(moveSource);
+    historyList.forEach(moveSource);
+    for(const d of drafts){
+      if(d?.pool===from)d.pool=to;
+      moveSource(d?.ev);
+    }
+    moves.push([from,to]);
+  }
   session.hasDiceDraft=()=>!!state.arrangementText.trim();
   session.fromDice=paused=>{
    if(session.closed||session.ctx.stamp!==gmRContext().stamp)return;
@@ -12923,12 +12973,13 @@ const refill={error:g.gm_refill_halt,last:ac.lastRefill};
    const next=snapshot(),old=prev,before=library,after=checkLib&&!same(DATA,before)?clone(DATA):before;
    if(same(old,next)&&before===after)return;
    prev=next;library=after;
+   const changes=checkLib?moves.splice(0):[];
    gmREnqueue(async()=>{
     if(session.failed)return;
     const noChat=!session.ctx.chat;   /* 无聊天时只同步全局内容，不写聊天级变量（gm_r17/暂停/暗线） */
     checkChat();
     const patch=diff(old.global,next.global),w=diff(old.writer,next.writer);
-    if(before!==after)Object.assign(patch,gmRLibraryPatch(before,after,gmGlobRead()));
+    if(before!==after)Object.assign(patch,gmRLibraryPatch(before,after,gmGlobRead(),changes));
     if(Object.keys(patch).length&&!await gmGlobWrite(patch))throw Error('全局设置保存失败');
     if(Object.keys(w).length&&!await gmAiSaveCfg(w))throw Error('写手设置保存失败');
     if(!noChat&&(!same(old.choice,next.choice)||old.paused!==next.paused)){
@@ -13019,7 +13070,7 @@ line(head('消息美化正则')+note(!gmRxHost()?'当前环境无法管理酒馆
 line(btn('运行自检',()=>session.native('check'))+btn('恢复出厂设置…',()=>session.action(gmResetAllCustom),'danger'))));
   }
 hydrate();
-return {dashboard,quietPanel,ask,engine:()=>prefsUI.engine,begin:()=>handlers.length=0,action:run,modal:()=>dialog(),lock:()=>unlocked=false,key:()=>childView?childView+(childView==='module'?selected.id:''):state.tab==='prompt'?'prompt'+panel:'',leave,child,api,calLink,roundLabel,roundBody,dark,darkLabel,jump,aiNotice,prompts,writer,settings,calendar,pin,tagTools,tag,subChoice,poolFields,commitPool,io};
+return {movePool:(a,b)=>session.movePool(a,b),dashboard,quietPanel,ask,engine:()=>prefsUI.engine,begin:()=>handlers.length=0,action:run,modal:()=>dialog(),lock:()=>unlocked=false,key:()=>childView?childView+(childView==='module'?selected.id:''):state.tab==='prompt'?'prompt'+panel:'',leave,child,api,calLink,roundLabel,roundBody,dark,darkLabel,jump,aiNotice,prompts,writer,settings,calendar,pin,tagTools,tag,subChoice,poolFields,commitPool,io};
 
 }
   boot();
@@ -15008,7 +15059,15 @@ async function gmEvRestoreFactory(opts) {
         if (typeof gmSchemeSetCurName === 'function') { await gmSchemeSetCurName('出厂'); }
       }
     } catch (eW) { console.warn('[GM引擎] 写回出厂权重失败（不影响事件库）：', eW); }
+    const panelConfig=gmGlobRead()?.gm_panel_r17;
+    const restored={};
+    if(panelConfig){
+      const aliases={...panelConfig.aliases};
+      for(const name of Object.keys(db))delete aliases[name];
+      restored.gm_panel_r17={...panelConfig,aliases,officialPoolRev:panelConfig.poolChanges?.length||0};
+    }
     await gmGlobWrite({
+      ...restored,
       [TAG_DB_KEY]: (function () {
         const out = {};
         for (const n of Object.keys(seedTags)) {
@@ -15208,6 +15267,21 @@ async function gmEvMergeImport(pack, selectedPools, opts) {
       return report;
     }
     gmEvValidateImport(pack, selectedPools);
+    // 共梦的「覆盖选中池」不授权替换整库的标签、分组、方向和其他池设置。
+    const scoped=opts?.scoped===true;
+    if(scoped){
+      if(!selectedPools?.length)throw Error('请选择要导入的池');
+      const names=new Set(selectedPools),subset=m=>Object.fromEntries(Object.entries(m).filter(([n])=>names.has(n)));
+      pack={...pack};
+      for(const k of ['事件库','池子大标签','池子尾部','池子默认尾部','池子落地','池子尺度','池子余韵','池写作','池子简介'])
+        if(pack[k])pack[k]=subset(pack[k]);
+      const refs=new Set(Object.values(pack.事件库).flatMap(a=>a.flatMap(e=>e.tags||[])));
+      for(const k of ['池子尺度','池子尾部','池子默认尾部'])for(const v of Object.values(pack[k]||{}))refs.add(v);
+      for(const w of Object.values(pack.池写作||{}))for(const f of w.子风味||[])refs.add(f.尺度);
+      if(pack.标签库)pack.标签库=Object.fromEntries(Object.entries(pack.标签库).filter(([k])=>refs.has(k)));
+      pack.大类列表=[...new Set(Object.values(pack.池子大标签||{}).filter(Boolean))];
+      delete pack.AI写作方向;delete pack.尾部库;
+    }
     const hasPools = !!(pack.事件库 && typeof pack.事件库 === 'object');
     const hasTags = !!(pack.标签库 && typeof pack.标签库 === 'object');
     const hasDirs = !!(pack.AI写作方向 && typeof pack.AI写作方向 === 'object');
@@ -15228,6 +15302,7 @@ async function gmEvMergeImport(pack, selectedPools, opts) {
       return report;
     }
     const cur = await gmEventDbEnsure();
+    const initialDb=JSON.stringify(cur);
     const g0 = gmGlobRead() || {};
     const curTags = (g0[TAG_DB_KEY] && typeof g0[TAG_DB_KEY] === 'object') ? JSON.parse(JSON.stringify(g0[TAG_DB_KEY])) : gmTagDbEnsure();
     const curPoolTag = Object.assign({}, (g0[POOL_TAG_KEY] && typeof g0[POOL_TAG_KEY] === 'object') ? g0[POOL_TAG_KEY] : {});
@@ -15383,7 +15458,7 @@ async function gmEvMergeImport(pack, selectedPools, opts) {
     };
     /* 先把库里遗留的退役尾部标签清掉（老数据 / 早前被导入复活的）。
        只在「文件里带标签库」时清 —— 守住「文件里没提到这一块 = 一个字都不动」的原则。 */
-    if (hasTags) {
+    if (hasTags && !scoped) {
       for (const name of Object.keys(curTags)) {
         if (_isRetiredTail(name, curTags[name])) {
           delete curTags[name];
@@ -15394,10 +15469,10 @@ async function gmEvMergeImport(pack, selectedPools, opts) {
 
     // 标签库：默认「尾部类以文件为准覆盖；其它标签只补缺失（避免冲掉用户自己写的定义）」
     //        force 时「完全按文件」：同名覆盖 + 删掉文件里没有的标签
-    if (force && !hasTags) {
+    if (force && !scoped && !hasTags) {
       // 文件里没有标签库（例如「导事件池」）→ 一个标签都不许删
       report.forceSkipped.push('标签库');
-    } else if (force) {
+    } else if (force && !scoped) {
       for (const name of Object.keys(curTags)) {
         if (!(name in incTags)) { delete curTags[name]; report.tagsDeleted++; }
       }
@@ -15457,13 +15532,13 @@ async function gmEvMergeImport(pack, selectedPools, opts) {
     if (force) {
       // ── 以文件为准：**文件里带了哪块才动哪块**（缺哪块就原样保留，并记账）──
       if (hasPoolTag) {
-        for (const p of Object.keys(curPoolTag)) { if (!(p in incPoolTag)) delete curPoolTag[p]; }
+        for (const p of Object.keys(curPoolTag)) { if ((!scoped || picked.includes(p)) && !(p in incPoolTag)) delete curPoolTag[p]; }
         for (const p of Object.keys(incPoolTag)) { curPoolTag[p] = incPoolTag[p]; }
       } else {
         report.forceSkipped.push('池子大类归类');
       }
       if (hasPoolTail) {
-        for (const p of Object.keys(curPoolTail)) { if (!(p in incPoolTail)) delete curPoolTail[p]; }
+        for (const p of Object.keys(curPoolTail)) { if ((!scoped || picked.includes(p)) && !(p in incPoolTail)) delete curPoolTail[p]; }
         for (const p of Object.keys(incPoolTail)) {
           const txt = _tailTextOf(incPoolTail[p]);     // 旧标签名 → 定义文本
           if (!txt) { delete curPoolTail[p]; }
@@ -15475,17 +15550,17 @@ async function gmEvMergeImport(pack, selectedPools, opts) {
       // 落地轮数本来只覆盖、不删除 → 不需要守卫
       for (const p of Object.keys(incLand)) { if (typeof incLand[p] === 'number') curLand[p] = incLand[p]; }
       if (hasScale) {
-        for (const p of Object.keys(curScale)) { if (!(p in incScale)) delete curScale[p]; }
+        for (const p of Object.keys(curScale)) { if ((!scoped || picked.includes(p)) && !(p in incScale)) delete curScale[p]; }
         for (const p of Object.keys(incScale)) { const v = String(incScale[p] == null ? '' : incScale[p]).trim(); if (v) curScale[p] = v; }
       } else { report.forceSkipped.push('池子尺度'); }
       if (hasQuiet) {
-        for (const p of Object.keys(curQuiet)) { if (!(p in incQuiet)) delete curQuiet[p]; }
+        for (const p of Object.keys(curQuiet)) { if ((!scoped || picked.includes(p)) && !(p in incQuiet)) delete curQuiet[p]; }
         for (const p of Object.keys(incQuiet)) {
           const v = Number(incQuiet[p]);
           if (isFinite(v) && v >= 0) { curQuiet[p] = Math.max(0, Math.min(10, Math.round(v))); }
         }
       } else { report.forceSkipped.push('池级余韵'); }
-      if (hasCatList) { curTagList = incTagList.slice(); report.catsReplaced = curTagList.length; }
+      if (hasCatList && !scoped) { curTagList = incTagList.slice(); report.catsReplaced = curTagList.length; }
       else { report.forceSkipped.push('大类列表'); }
     } else {
       // 池子归属 / 落地：只补缺失（★ v0.83.6：与文件不同要记账 —— 否则「合并」导入后
@@ -15509,6 +15584,7 @@ async function gmEvMergeImport(pack, selectedPools, opts) {
       for (const p of Object.keys(incPoolTail)) {
         const v = _tailTextOf(incPoolTail[p]);       // 旧标签名 → 定义文本
         const had = (curPoolTail[p] == null) ? null : String(curPoolTail[p]);
+        if(scoped && had!==null)continue;
         if (v === '') { if (had !== null) { delete curPoolTail[p]; report.tailMap++; } }
         else if (had !== v) { curPoolTail[p] = v; report.tailMap++; }
       }
@@ -15542,6 +15618,7 @@ async function gmEvMergeImport(pack, selectedPools, opts) {
     // ★ v0.56.1：池子简介 —— 导入的覆盖同名（编辑器里改的就是最新的那版）
     for (const pn of Object.keys(incIntro)) {
       const v = String(incIntro[pn] || '').trim();
+      if(scoped&&!force&&curIntro[pn]!=null)continue;
       if (v && curIntro[pn] !== v) { curIntro[pn] = v; report.introSet = (report.introSet || 0) + 1; }
     }
 
@@ -15552,6 +15629,7 @@ async function gmEvMergeImport(pack, selectedPools, opts) {
     for (const pn of Object.keys(incWriter)) {
       const v = incWriter[pn];
       if (!v || typeof v !== 'object') { continue; }
+      if(scoped&&!force&&curWriter[pn]!=null)continue;
       curWriter[pn] = JSON.parse(JSON.stringify(v));
       writerSet++;
     }
@@ -15573,7 +15651,15 @@ async function gmEvMergeImport(pack, selectedPools, opts) {
     report.quietSet = Object.keys(incQuiet).length;
     if (writerSet) { outPatch['gm_pool_writer'] = curWriter; outPatch['gm_pool_writer_ver'] = 2; }
     if (typeof POOL_SCALE_KEY !== 'undefined') { outPatch[POOL_SCALE_KEY] = curScale; }
-    await gmGlobWrite(outPatch);
+    if(scoped && typeof updateVariablesWith==='function'){
+      let saved=false;
+      await updateVariablesWith(v=>{
+        if(JSON.stringify(v[EVENT_DB_KEY])!==initialDb)return v;
+        saved=true;
+        return Object.assign(v,outPatch);
+      },GLOB);
+      if(!saved)throw Error('事件库已变化，请重新选择文件再导入');
+    }else if(await gmGlobWrite(outPatch)===false)throw Error('保存未成功，请重新打开事件库核对');
     console.log('[GM引擎] 导入(合并)完成｜新增 ' + report.added + ' 条｜跳过重复 ' + report.dup
       + ' 条' + (report.dupMerged ? '（其中 ' + report.dupMerged + ' 条补了标签）' : '')
       + '｜涉及 ' + report.pools + ' 个池子｜新标签 ' + report.tagsAdded
@@ -15828,7 +15914,7 @@ async function gmResetAllCustom() {
     await gmGlobWrite({
       'gm_pool_writer': {},
       'gm_weight_schemes': {},
-      gm_panel_r17:null,gm_refill_halt:'',
+      gm_preset_ai:{},gm_panel_r17:null,gm_refill_halt:'',
       'gm_render_tpl': {},
       'gm_output': {},
       'gm_calendar_tpls': {},
@@ -16287,7 +16373,7 @@ function gmP1Render(state, lastPick) {
           <button class="draw" data-gm-click="gmP1SchemeSaveAsDo">确定</button>
           <button class="ghost" data-gm-click="gmP1SchemeSaveAsCancel">取消</button>
         </div>
-        ${gmP1PresetAiRowHtml()}
+        ${typeof gmRSelection==='function'?'':gmP1PresetAiRowHtml()}
         <div class="mv" style="margin:2px 0 6px">
           <button class="ghost" title="把所有池子都加进「我的故事」，权重统一写 10（立刻生效）" data-gm-click="gmP1WFactory">+ 全部加入</button>
           <button class="ghost" title="这次一个池都不抽（立刻生效）" data-gm-click="gmP1ClearMy">清空我的故事</button>
@@ -16935,7 +17021,8 @@ async function gmP1PresetAiClear() {
 }
 async function gmP1ApplyPresetAi(name) {
   try {
-    const snap = gmP1PresetAiGet(name);
+    // 共梦只跟随方案的推进权重，写手使用玩家选择的全局预设。
+    const snap = typeof gmRSelection==='function'?null:gmP1PresetAiGet(name);
     const preset = GM_SCHEME_PRESETS[name] || {};
     /* 推进方：快照（用户点过「存当前写作设置」）优先，否则用预设自带默认。
        它必须**独立于 AI 快照**判断 —— 否则没绑定 AI 的预设就带不动推进方。 */
@@ -17284,7 +17371,7 @@ async function gmP1AutoApplyScheme() {
       // ★ 2026-11-24：绑定了 AI 写作设置的预设，新聊天也一起还原（没绑定就不动）
       await gmP1ApplyPresetAi(cur);
       console.log('[GM引擎] 新聊天没有权重 → 已自动套用内置方案「' + cur + '」（'
-        + gmP1PresetPools(cur).length + ' 个池' + (gmP1PresetAiGet(cur) ? '、含 AI 设置' : '') + '）');
+        + gmP1PresetPools(cur).length + ' 个池' + (typeof gmRSelection!=='function'&&gmP1PresetAiGet(cur) ? '、含 AI 设置' : '') + '）');
       return true;
     }
     const all = (g[SCHEME_KEY] && typeof g[SCHEME_KEY] === "object") ? g[SCHEME_KEY] : {};
@@ -17443,7 +17530,7 @@ async function gmP1SchemeApplyPreset(name) {
     const _miss = gmP1MissingPools(gmP1PresetPools(name));
     gmP1ClearDirty();
     gmUiStatus('已套用「' + name + '」（' + snap.mine.length + ' 个池参与、' + onN + ' 个开着'
-      + (aiDone ? '、写作设置已还原' : '、写作设置未绑定（推进方向用预设默认）') + '）'
+      + (typeof gmRSelection==='function'?'':aiDone ? '、写作设置已还原' : '、写作设置未绑定（推进方向用预设默认）') + '）'
       + (_miss.length
         ? ('｜另有 ' + _miss.length + ' 个池不在你的事件库里、已跳过（'
           + _miss.slice(0, 3).join('、') + (_miss.length > 3 ? '…' : '')
@@ -17644,6 +17731,7 @@ async function gmP1Roll() {
         blocked: gmBlockedTags(play),   // ② 屏蔽标签（v0.23.0）
         myPools: gmMyPoolFilter(),      // v0.70.5：未加入「我的故事」的池真的不抽
       },
+      落地窗口: typeof gmGlobRead==="function"?gmGlobRead()?.gm_pool_land||{}:{},
       强制注入: null,
       cal: [], 暂停: 调度.暂停 === true,
       占用: 调度.占用 || null,
@@ -19247,10 +19335,10 @@ function gmAiSeedsUnion(includeSpicy, cfg) {
   return out;
 }
 
-function gmAiPickSeeds(count, rnd, includeSpicy) {
+function gmAiPickSeeds(count, rnd, includeSpicy, cfg) {
   // ★ v0.39.0：发牌范围只由「6 大块勾选框」决定（cfg.seedPacks）；
   //   includeSpicy===true 是内部/测试用的强制含戏剧性入口，不再读旧的 spicySeeds / 风味模式。
-  const pool = gmAiSeedsUnion(includeSpicy === true);
+  const pool = gmAiSeedsUnion(includeSpicy === true, cfg);
   const n = Math.min(pool.length, Math.max(1, Number(count) || 5));
   const out = [];
   const r = rnd || Math.random;
@@ -20312,7 +20400,7 @@ function gmAiLeapUsage(cfg) {
 }
 
 const GM_AI_DEF_USER = [
-  '{{风味档位}}',
+
   '{{玩家性别}}',
   '【作者全局偏好】{{偏好}}',
   '【🚫 本次严禁触碰的屏蔽雷区（构思时绝对避开）】{{屏蔽雷区}}',
@@ -20341,7 +20429,7 @@ function gmAiBuildMessages(poolOrTasks, cfg, hist, retry, treeOpt) {
   const taskBlocks = tasks.map(function (tk, i) {
     const pName = (tk.pool && tk.pool.名) || '日常互动';
     const st = tk.st || gmAiPoolStyle(pName, tk.subTail);
-    const seeds = (Array.isArray(tk.seeds) && tk.seeds.length) ? tk.seeds : gmAiPickSeeds(5);
+    const seeds = (Array.isArray(tk.seeds) && tk.seeds.length) ? tk.seeds : gmAiPickSeeds(5,null,false,cfg);
     const leapSeed = (tk.leapSeed !== undefined)
       ? String(tk.leapSeed || '').trim()
       : ((cfg.leapSeedOn !== false) ? gmAiPickLeapSeed(null, cfg) : '');
@@ -20415,11 +20503,7 @@ function gmAiMakeEvent(pool, parsed, core, taskMeta) {
   else if (aiScale) { scaleTag = GM_SCALE_PREFIX + gmScaleTierKey(aiScale); }
   else { scaleTag = String(st.scaleName || ''); }
   if (!scaleTag) { scaleTag = GM_SCALE_RANDOM; }
-  // v0.38.2：轮数跟「方向/池子的演出节奏」走（st.land 已在 gmAiPoolStyle 里算好），
-  //   只有方向与池子都没配时才退回尺度档位。
-  let land = (st && isFinite(Number(st.land)) && Number(st.land) > 0) ? Number(st.land) : 0;
-  if (!land && typeof gmAiLandOf === 'function') { land = gmAiLandOf(scaleTag, (st && st.basePool) || pool.名, null); }
-  if (!land) { land = 2; }
+
   const tags = [GM_AI_TAG];
   const extraTag = (taskMeta && taskMeta.extraTag && taskMeta.extraTag.name) ? String(taskMeta.extraTag.name) : '';
   if (extraTag && tags.indexOf(extraTag) < 0) { tags.push(extraTag); }
@@ -20445,7 +20529,7 @@ function gmAiMakeEvent(pool, parsed, core, taskMeta) {
          · sub        → 子风味溯源与统计（也让抽签侧优先挑同口味的） */
     sourcePool: srcName,
     sub: (st && st.flavor) ? String(st.flavor) : '',
-    land: land,
+    // 新事件抽中时由 gmPickEvent 按最终池解析落地轮数。历史条目已有的 land 仍优先。
     scale: scaleTag,
     scaleTag: scaleTag,
     来源: 'AI生成·' + srcName
@@ -20455,6 +20539,7 @@ function gmAiMakeEvent(pool, parsed, core, taskMeta) {
 }
 
 // 批量生成（count=1..5）：优先按「设置」页「AI 写作方向标签」及「AI写」页独立权重抽取
+// 绑定按生效方案读取，只允许写作内容字段，不回写全局连接、尝鲜或自动补货。
 async function gmAiGenerateBatch(opts) {
   opts = opts || {};
   const cfg = gmAiCfg();
@@ -20477,7 +20562,7 @@ async function gmAiGenerateBatch(opts) {
     if (!p) { throw new Error('没有可写的池子（检查：池权重是否全为 0，或池设置里关掉了「让 AI 写这个池」）'); }
     const st = gmAiPoolStyle(p.名, null, p.__flavor || null);
     const extraTag = gmAiPickExtraTag(tree, cfg);
-    const seeds = gmAiPickSeeds(5);
+    const seeds = gmAiPickSeeds(5,null,false,cfg);
     const leapSeed = leapBatch[i] || '';
     // ★ 独立抽 GM授权（不再和题材标签抢名额）+ 定本条尺度
     const gmAuth = gmAiPickGmAuth(tree, cfg);
@@ -20829,7 +20914,7 @@ function gmAiUsedList() {
 
 async function gmAiUsedWrite(list) {
   const arr = Array.isArray(list) ? list.slice(-GM_AI_USED_CAP) : [];
-  try { await gmGlobWrite({ [GM_AI_USED_KEY]: arr }); return true; }
+  try { return await gmGlobWrite({ [GM_AI_USED_KEY]: arr }); }
   catch (e) { console.warn('[GM引擎][AI] 写已用历史失败：', e); return false; }
 }
 
@@ -20904,8 +20989,7 @@ async function gmAiUsedDel(id) {
 }
 
 async function gmAiUsedClear() {
-  await gmAiUsedWrite([]);
-  return true;
+  return gmAiUsedWrite([]);
 }
 
 async function gmAiUsedClearAsk() {
@@ -20913,7 +20997,7 @@ async function gmAiUsedClearAsk() {
     ? await gmTagAskConfirm('清空「已用历史区」？（只是删掉这些记录，不影响池子和剧情）')
     : await gmDlgConfirm('清空已用历史区？');
   if (!ok) { return; }
-  await gmAiUsedClear();
+  if(!await gmAiUsedClear())return gmAiSay('清空历史失败');
   gmAiSay('已清空历史区');
   gmAiRenderPage();
 }
@@ -20935,6 +21019,7 @@ function gmChatSignature() {
   try {
     const c = (typeof SillyTavern !== 'undefined' && SillyTavern && typeof SillyTavern.getContext === 'function')
       ? SillyTavern.getContext() : null;
+    if (c && typeof gmRContext==='function') return gmRContext().stamp;
     if (c && c.chatId) { return String(c.chatId); }
   } catch (e) {}
   return '';
@@ -21993,7 +22078,7 @@ function gmAiBind(d) {
         const cfg = gmAiCfg();
         const found = (cfg.presets || []).find(function (p) { return p && p.name === name; });
         if (!found) { return; }
-        await gmAiSaveCfg({ presetCur: found.name, url: found.url, key: found.key, model: found.model });
+        if(!await gmAiSaveCfg({ presetCur: found.name, url: found.url, key: found.key, model: found.model })){this.value=cfg.presetCur||'';return gmAiSay('预设保存失败，请重试');}
         gmAiSay('已切换到 API 预设「' + found.name + '」');
         gmAiRerender();
       };
@@ -22010,7 +22095,7 @@ function gmAiBind(d) {
         const cfg = gmAiCfg();
         const found = (cfg.presets || []).find(function (p) { return p && p.name === name; });
         if (!found) { return; }
-        await gmAiSaveCfg({ presetCur: found.name, url: found.url, key: found.key, model: found.model });
+        if(!await gmAiSaveCfg({ presetCur: found.name, url: found.url, key: found.key, model: found.model })){this.value=cfg.presetCur||'';return gmAiSay('预设保存失败，请重试');}
         gmAiSay('已切换到 API 预设「' + found.name + '」');
         gmAiRerender();
       };
@@ -22035,7 +22120,7 @@ function gmAiBind(d) {
     if (!ask) { return; }
     const list = (curCfg.presets || []).filter(function (p) { return p && p.name !== ask; });
     list.push({ name: ask, url: url, key: key, model: model });
-    await gmAiSaveCfg(Object.assign(formVal, { presets: list, presetCur: ask, url: url, key: key, model: model }));
+    if(!await gmAiSaveCfg(Object.assign(formVal, { presets: list, presetCur: ask, url: url, key: key, model: model }))){return gmAiSay('预设保存失败，请重试');}
     gmAiSay('已保存 API 预设「' + ask + '」');
     gmAiRerender();
   });
@@ -22046,7 +22131,7 @@ function gmAiBind(d) {
     if (!name) { gmAiSay('先在下拉框选中要删的预设'); return; }
     const curCfg = gmAiCfg();
     const list = (curCfg.presets || []).filter(function (p) { return p && p.name !== name; });
-    await gmAiSaveCfg({ presets: list, presetCur: '' });
+    if(!await gmAiSaveCfg({ presets: list, presetCur: '' })){return gmAiSay('预设保存失败，请重试');}
     gmAiSay('已删除 API 预设「' + name + '」');
     gmAiRerender();
   });
