@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "latest": {
-    "stable": "1.0.6",
+    "stable": "1.0.8",
     "beta": "1.0.8"
   },
   "versions": [
