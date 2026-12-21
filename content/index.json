@@ -3,9 +3,9 @@
   "latest": {
     "events": {
       "beta": {
-        "version": "1.0.1",
+        "version": "1.0.2",
         "minEngine": "0.99.10",
-        "sha256": "b9d18c3a7abf4e0aa8fbca889a8d1fed80537f733f84d4f644cd2230980fb5ed"
+        "sha256": "d5b6baf3ecdd4c1e7fbaf2a7e84d7cfb588b6cb19dec7be433748737358e782f"
       }
     },
     "prompts": {
