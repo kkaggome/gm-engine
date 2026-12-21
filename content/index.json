@@ -6,6 +6,11 @@
         "version": "1.0.2",
         "minEngine": "0.99.10",
         "sha256": "d5b6baf3ecdd4c1e7fbaf2a7e84d7cfb588b6cb19dec7be433748737358e782f"
+      },
+      "stable": {
+        "version": "1.0.2",
+        "minEngine": "0.99.10",
+        "sha256": "d5b6baf3ecdd4c1e7fbaf2a7e84d7cfb588b6cb19dec7be433748737358e782f"
       }
     },
     "prompts": {
