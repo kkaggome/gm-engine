@@ -2,9 +2,20 @@
   "schema": 1,
   "latest": {
     "stable": "1.0.15",
-    "beta": "1.0.15"
+    "beta": "1.0.17"
   },
   "versions": [
+    {
+      "version": "1.0.17",
+      "date": "2026-12-22",
+      "file": "dist/gm.js",
+      "sha256": "32e20ebb7191db5acb0ac3471fb2a41a6df314206c5496adb6658adbac6fe745",
+      "size": 2093396,
+      "notes": [
+        "「我的故事」里在「未加入的池」或「添加池」弹窗点下方池子的「加入」后，列表不再跳回顶部，停在原来的位置。"
+      ],
+      "minLoader": 1
+    },
     {
       "version": "1.0.15",
       "date": "2026-12-21",
