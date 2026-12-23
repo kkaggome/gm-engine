@@ -2,9 +2,20 @@
   "schema": 1,
   "latest": {
     "stable": "1.0.27",
-    "beta": "1.0.27"
+    "beta": "1.0.28"
   },
   "versions": [
+    {
+      "version": "1.0.28",
+      "date": "2026-12-23",
+      "file": "dist/gm.js",
+      "sha256": "8fafb980c635de6c933ecff6a9da37b0cec3769d0d5b60dab1682ceccf3ff37a",
+      "size": 2220733,
+      "notes": [
+        "载入旧版加载器时，可在顶栏或设置中查看升级提示。支持一键升级已核实的官方 v1 至 v7，其他情况可下载 v8 手动导入。"
+      ],
+      "minLoader": 1
+    },
     {
       "version": "1.0.27",
       "date": "2026-12-23",
