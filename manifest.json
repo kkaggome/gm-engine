@@ -1,10 +1,21 @@
 {
   "schema": 1,
   "latest": {
-    "stable": "1.0.27",
+    "stable": "1.1.6",
     "beta": "1.1.5"
   },
   "versions": [
+    {
+      "version": "1.1.6",
+      "date": "2026-12-26",
+      "file": "dist/gm.js",
+      "sha256": "7b989d04b670b3c77a8ab880824955f32eb73c8ae1c986e1bffc0ac0f34d943b",
+      "size": 2318385,
+      "notes": [
+        "关闭引擎后，跑团页显示「已关闭」，自动世界书解除全局挂载。重新开启时按原有偏好恢复。"
+      ],
+      "minLoader": 1
+    },
     {
       "version": "1.1.5",
       "date": "2026-12-26",
