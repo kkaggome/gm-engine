@@ -5,8 +5,12 @@
  const base={pools:Object.entries(official.gm_pool_tail||{}).map(([name,tail])=>({name,tail})),tags:Object.entries(official.gm_tag_db||{}).map(([name,t])=>({name,type:t.类型,def:t.定义}))};
  const F={factory:gmPrFactory(),tpl:{def:TPL_DEF,labels:TPL_LABELS,order:Object.keys(TPL_DEF)},proto:GM_PROTO_DEF,
  writer:[['sys','系统提示词',GM_AI_DEF_SYS],['user','用户提示词',GM_AI_DEF_USER],['seedUsage','种子用法',GM_AI_DEF_SEED_USAGE],['leapUsage','跳板词用法',GM_AI_DEF_LEAP_USAGE]].map(([key,label,text])=>({key,label,text})),
- seeds:clone({种子包:gmAiSeedPacksRead(),跳板词:gmAiLeapSeedsRead()}),dynamic:{超随机:gmRandSuperCfg(),番外:gmOmakeCfg()}};
- for(const p of DATA.pools)if(p.name==='超随机'||p.name==='番外')p.dynamic=clone(p.name==='番外'?gmOmakeCfg(g.gm_omake):gmRandSuperCfg(g.gm_rand_super));
+ seeds:clone({种子包:gmAiSeedPacksRead(),跳板词:gmAiLeapSeedsRead()}),dynamic:{'超随机':gmRandSuperCfg(),'超随机·大世界':gmRandWorldCfg(),'番外':gmOmakeCfg()}};
+ for(const p of DATA.pools){
+   if(p.name==='超随机')p.dynamic=clone(gmRandSuperCfg(g.gm_rand_super));
+   else if(p.name==='超随机·大世界')p.dynamic=clone(gmRandWorldCfg(g.gm_rand_world));
+   else if(p.name==='番外')p.dynamic=clone(gmOmakeCfg(g.gm_omake));
+ }
 
   const reg=fn=>handlers.push(fn)-1, run=id=>handlers[id]?.(), refresh=(fn=()=>{},top=false)=>(apply(fn,{top}),session.sync(state.tab==='library'));
   const btn=(text,fn,cls='',attr='')=>`<button type="button" class="btn sm xbtn ${cls}" data-act="studio" data-x="${reg(fn)}" ${attr}>${esc(text)}</button>`;
@@ -35,7 +39,9 @@
   });
   document.addEventListener('change',e=>{
     const el=e.target;
-    if(el.dataset.bind!=null&&el.type==='number'){
+    if(el.dataset.bind==null)return;
+    if(el.tagName==='SELECT'){handlers[el.dataset.bind]?.(el.value);return}
+    if(el.type==='number'){
       if(el.hasAttribute('data-optional')&&el.value==='')return;
       el.value=clamp(Number(el.value)||0,el.min===''?0:+el.min,el.max===''?999999:+el.max);
       handlers[el.dataset.bind]?.(+el.value);
@@ -73,7 +79,7 @@ const api=()=>session.native('api');
     input.onchange=async()=>{try{const f=input.files[0];if(!f)return;await fn(JSON.parse((await f.text()).replace(/^\uFEFF/,'')))}catch{toast('文件格式不符，原数据已保留','warn')}};
     input.click();
   }
-  const words=s=>[...new Set(s.split(/[\n,，、]+/).map(x=>x.trim()).filter(Boolean))];
+  const words=(s,lineMode=false)=>gmDynSplit(s,lineMode);
   const stages=['潜伏','留痕','裂缝','临界'], dk=['名称','状态','真相','表象','线头','引爆'];
 const readThreads=()=>gmDarkList().map(t=>({...t,...Object.fromEntries(dk.map(k=>[k,gmDarkVal(t,k)]))}));
 const chatData={threads:readThreads(),cal:gmCalCurTpl().cur,calendar:gmCalendarFlags(session.tree.事件开关),birth:parseBirthdays(session.tree.生日||{}).length},local=()=>chatData;

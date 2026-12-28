@@ -78,6 +78,10 @@ function gmP1Weights(db) {
     out['超随机'] = (typeof wsrc['超随机'] === 'number') ? wsrc['超随机']
       : ((typeof DEF_WEIGHTS['超随机'] === 'number') ? DEF_WEIGHTS['超随机'] : 10);
   }
+  if (Object.keys(db || {}).length && out['超随机·大世界'] === undefined) {
+    out['超随机·大世界'] = (typeof wsrc['超随机·大世界'] === 'number') ? wsrc['超随机·大世界']
+      : ((typeof DEF_WEIGHTS['超随机·大世界'] === 'number') ? DEF_WEIGHTS['超随机·大世界'] : 5);
+  }
   return out;
 }
 
@@ -859,18 +863,18 @@ const GM_SCHEME_PRESETS = {
      一般向以「外力 / 牵动玩家」为主（用户 2026-11-24 定：10 / 10 / 50 / 30）。 */
   [SCHEME_ROMANCE]: { 参与: null, 权重: null, push: { char: 40, '双方': 25, '外力': 20, user: 15 } },
   [SCHEME_GENERAL]: {
-    /* ★ 2026-12-10（用户正式版名单）：14 池，权重合计 50。
-       裂缝1 钩子3 日轻2 超随机3 争执·价值观1 未知遭遇5 恶搞支线2 环境动向3
+    /* ★ 2026-12-10（用户正式版名单）→ 2026-12-28 将恋爱向「超随机」替换为「超随机·大世界」：14 池，权重合计 50。
+       裂缝1 钩子3 日轻2 超随机·大世界3 争执·价值观1 未知遭遇5 恶搞支线2 环境动向3
        突发情况1 队友互动6 轻松一刻5 人际博弈5 日常·通用10 资源运转3
        未列出的池 = 不参与（权重 0）。
        「各种玩梗」不在名单里 = 不参与；异常池随新大类「异能异变」独立，也不在一般向。 */
     参与: [
-      '裂缝', '钩子', '日轻', '超随机', '争执·价值观',
+      '裂缝', '钩子', '日轻', '超随机·大世界', '争执·价值观',
       '未知遭遇', '恶搞支线', '环境动向', '突发情况',
       '队友互动', '轻松一刻', '人际博弈', '日常·通用', '资源运转',
     ],
     权重: {
-      '裂缝': 1, '钩子': 3, '日轻': 2, '超随机': 3, '争执·价值观': 1,
+      '裂缝': 1, '钩子': 3, '日轻': 2, '超随机·大世界': 3, '争执·价值观': 1,
       '未知遭遇': 5, '恶搞支线': 2, '环境动向': 3, '突发情况': 1,
       '队友互动': 6, '轻松一刻': 5, '人际博弈': 5, '日常·通用': 10, '资源运转': 3,
     },
@@ -1713,6 +1717,9 @@ async function gmP1Roll() {
       const gR = gmGlobRead() || {};
       if (!(Number((tree.事件冷却 || {})['e_rand']) > 0)) {
         dynManual.push(genRandomEvent(state, null, gR['gm_rand_super'] || null));
+      }
+      if (!(Number((tree.事件冷却 || {})['e_rand_world']) > 0)) {
+        dynManual.push(genWorldRandomEvent(state, null, gR['gm_rand_world'] || null));
       }
       if (!(Number((tree.事件冷却 || {})['e_omake']) > 0)) {
         const omk = genOmakeEvent(gR['gm_omake'] || null);

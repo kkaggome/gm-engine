@@ -105,7 +105,7 @@ function gmRData(pack){
   const pools=names.map(name=>{
     const w=pack.池写作[name]||{};
     return {name,display:name==='自定义'?'灵感池':name,category:pack.池子大标签[name]||'通用',
-      land:pack.池子落地[name]??2,quiet:pack.池子余韵[name]??null,scale:pack.池子尺度[name]||'',
+      land:pack.池子落地[name]??(typeof LANDMAP!=='undefined'?LANDMAP[name]:undefined)??2,quiet:pack.池子余韵[name]??null,scale:pack.池子尺度[name]||'',
       intro:pack.池子简介[name]||'',tail:pack.池子尾部[name]||'',events:pack.事件库[name],
       writer:{on:w.开启!==false,topic:w.命题||'',flavors:w.子风味||[]}};
   });
@@ -131,7 +131,8 @@ function gmRLibraryPatch(old,next,g,moves=[]){
     }
     for(const [field,key] of Object.entries(fields))if(!same(p?.[field],b?.[field]))put(key,n,p?.[field]);
     if(!same(p?.writer,b?.writer))put(GM_POOL_WRITER_KEY,n,p?{...g[GM_POOL_WRITER_KEY]?.[n],开启:p.writer?.on!==false,命题:p.writer?.topic||'',子风味:p.writer?.flavors||[]}:null);
-    if(p?.dynamic&&!same(p.dynamic,b?.dynamic))delta[n==='番外'?'gm_omake':'gm_rand_super']=p.dynamic;
+    const dynKey=({'番外':'gm_omake','超随机':'gm_rand_super','超随机·大世界':'gm_rand_world'})[n];
+    if(dynKey&&p?.dynamic&&!same(p.dynamic,b?.dynamic))delta[dynKey]=p.dynamic;
   }
   // 基于保存时的库存改名，保留面板打开后新补的事件。
   for(const [from,to] of moves){

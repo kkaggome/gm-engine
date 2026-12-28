@@ -15,7 +15,7 @@
   /* 折叠状态跨 session.reload 保留：否则点「存为预设 / 载入」后重开页面会整片折叠。 */
   session.routeNow=()=>({
     aiShelf:state.modal?.aiShelf?{title:state.modal.aiShelf,top:$('.dialog-body')?.scrollTop||0}:null,
-    tab:state.tab,aiRange:ai.range,calendarChild:childView==='calendar',libraryTab:state.libraryTab,runView:state.runView,promptIndex:panel,folds:Object.fromEntries(folds)});
+    tab:state.tab,aiRange:ai.range,calendarChild:childView==='calendar',libraryTab:state.libraryTab,runView:state.runView,promptIndex:panel,dynOmakeOpen:!!state.dynOmakeOpen,folds:Object.fromEntries(folds)});
   const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   function snapshot(){
    const c=currentChat().custom;
@@ -131,7 +131,7 @@
    }).catch(e=>{session.failed=true;session.warn(e.message+'，请重开面板核对')});
   };
   for(const name of ['click','change','drop','input'])document.addEventListener(name,e=>{
-   if(name==='input'&&e.target.matches('textarea,input[type=text],input[type=number],input[type=range]')){clearTimeout(timer);timer=setTimeout(()=>session.sync(false),250)}
+   if(name==='input'&&e.target.matches('textarea,input[type=text],input[type=number],input[type=range]')){clearTimeout(timer);timer=setTimeout(()=>session.sync(state.tab==='library'),250)}
    else session.sync(name!=='input'&&state.tab==='library');
   });
   session.action=async(fn,reload=true)=>{

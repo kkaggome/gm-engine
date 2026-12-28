@@ -17,6 +17,31 @@ const RAND_ACTS = ['一个吻','一句真话','一条留言','一个谎言','一
 
 function pick1(arr, rnd) { return arr[Math.floor((rnd || Math.random)() * arr.length)]; }
 
+/* ── 括号感知的词表切分器（v1.1.11 修复番外 OMAKE_TYPES[0] 括号内中文逗号被切碎的 Bug）──
+   · depth > 0（处于（…）或 (...) 内）时，绝不按逗号/顿号切分（仅换行重置并切分）；
+   · lineMode = true（用于番外「画外类型」等长句词条）：顶层仅按换行与顿号「、」切分，绝不按句内逗号「，/,」切分；
+   · lineMode = false（用于超随机短词表）：顶层按换行、顿号、中英文逗号切分，同时保护括号内的逗号。 */
+function gmDynSplit(text, lineMode) {
+  const s = String(text == null ? '' : text);
+  const out = [];
+  let buf = '', depth = 0;
+  const push = () => {
+    const t = buf.trim();
+    if (t && out.indexOf(t) < 0) out.push(t);
+    buf = '';
+  };
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (ch === '\n' || ch === '\r') { depth = 0; push(); continue; }
+    if (ch === '（' || ch === '(') { depth++; buf += ch; continue; }
+    if ((ch === '）' || ch === ')') && depth > 0) { depth--; buf += ch; continue; }
+    if (depth === 0 && (ch === '、' || (!lineMode && (ch === ',' || ch === '，')))) { push(); continue; }
+    buf += ch;
+  }
+  push();
+  return out;
+}
+
 /* ── 超随机：用户可编辑的覆盖（v0.34.0）──
    global gm_rand_super = { cd, nsfw, 题材:[], NSFW:[], 基调:[], 落地:[] }
    没填的项用代码里的默认词表（= 原世界书 500676 的词）。 */
@@ -93,4 +118,106 @@ function genOmakeEvent(cfgMap, rnd) {
   return { id: 'e_omake', cd: c.cd, bucket: '番外', t: String(c.tpl).split('{类型}').join(type) };
 }
 
-export { genRandomEvent, SUPER_TPL, RAND_SFW, RAND_NSFW, RAND_TONES, RAND_ACTS, gmRandSuperCfg, OMAKE_TYPES, OMAKE_TPL, gmOmakeCfg, genOmakeEvent };
+/* ── 超随机·大世界（v1.1.11：独立大成功/大失败极值槽 + 常态骰面 × 遭遇切口 × 走向与落点）──
+   global gm_rand_world = { cd, critGood, critBad, 骰面:[], 大成功:[], 大失败:[], 遭遇:[], 落点:[], tpl } */
+const RAND_WORLD_DICE = [
+  '顺风得利', '事半功倍', '利落达成', '意外捡漏', '超常发挥', '福至心灵',
+  '波澜不惊', '按部就班', '中规中矩', '寻常顺手', '不过不失',
+  '擦边险过', '有惊无险', '虚惊一场', '塞翁失马', '歪打正着', '得非所求',
+  '带价成事', '以耗换果', '险中求成', '将错就错',
+  '受阻卡壳', '扑了个空', '打草惊蛇', '白忙一场', '出个小岔'
+];
+
+const RAND_WORLD_CRIT_GOOD = [
+  '无损白嫖', '双倍收获', '化害为利', '神来之笔', '摸清窍门', '震慑全场', '顺手除患',
+  '天时护体', '一步到位', '意外横财', '借力破局', '满载而归', '绝处逢生', '完美隐匿'
+];
+
+const RAND_WORLD_CRIT_BAD = [
+  '核心损毁', '后路断绝', '行踪彻底暴露', '重伤或反噬', '家底重创', '引狼入室', '底牌穿帮',
+  '孤立无援', '落入圈套', '连锁崩盘', '致命误判', '结下死怨', '险境贴脸', '横遭嫁祸'
+];
+
+const RAND_WORLD_ENC = [
+  '随身器物', '紧缺耗材', '废弃残骸', '封闭容器', '备用藏点', '冷门配件', '防身家伙', '照明与热源', '饮食与水源', '来历不明旧物', '载具与脚力', '行囊配重',
+  '路边杂物', '破旧家具', '日常器皿', '旧衣与布料', '一段空路', '灰尘与杂草', '普通路人', '随口闲谈', '寻常吃喝', '不起眼角落', '常见虫鸟', '生活废品',
+  '隐蔽死角', '未知岔路', '门锁与关卡', '高处视野', '狭窄地形', '天气变化', '声响与回音', '气味与痕迹', '光线明暗', '地貌异动', '临时落脚处', '撤离路线',
+  '前人留痕', '残缺记录', '路标与暗记', '截获风声', '本地规矩', '坊间传闻', '规律与空档', '真假口风', '旧日契据', '地图盲区', '时间差', '禁忌边界',
+  '过路外人', '行商与换物', '同行搭档', '暗处视线', '巡逻与盘查', '潜伏异动', '本土小活物', '旧识回响', '临时搭手', '立场试探', '身体直觉', '突发灵光'
+];
+
+const RAND_WORLD_OUTCOME = [
+  '表里如一', '直来直去', '顺理成章', '平淡无奇', '纯粹巧合', '原样照旧', '各忙各的', '不了了之', '实打实干', '一如预期',
+  '假象露底', '两方相撞', '旧因新果', '限时窗口', '信息不对称', '移花接木', '土法偏门', '明牌二选一', '顺藤摸瓜', '物极必反', '暗度陈仓', '反客为主', '意外共鸣', '顺水推舟', '隔墙有耳', '真假掺半', '旁人弃物', '错位需求', '认错目标', '替罪挡灾', '留一手底牌', 'AI自由命题',
+  '一件寻常日用品', '半截剩余吃食', '一处普通歇脚点', '一句家常闲话', '一样不值钱小物', '一捧净水或柴火', '一件合身旧物', '一处生活痕迹', '一块普通路牌', '一阵寻常风声', '一件顺手工具', '一顿普通热乎饭', '一次日常修整', '一点不起眼零碎',
+  '一处夹层暗格', '一枚核心零件', '一句漏嘴实话', '一串前人暗记', '一件挡灾替身物', '一道反常声响', '一笔不对等交换', '一条盲区近道', '一样蒙尘旧物', '一次无声默契', '一段空档间隙', '一条古怪规矩', '一处背风死角', '半截残缺线索', '一把钥匙或凭证', '一份遗留补给', '一处细微破绽', '一笔未清旧账', '一只本土活物', '一道封条或锁扣', '一份手记批注', '一处未熄余温', '一道伪装痕迹', '一笔意外筹码', '一处松动结构', '一句同行提醒'
+];
+
+const WORLD_SUPER_TPL =
+  '【超随机·大世界 · 本轮事件骰已定】\n骰面＝{骰面}\n遭遇＝{遭遇}\n走向与落点＝{落点}\n\n' +
+  '以遭遇为切口、骰面定义这桩事件本身的成色与顺逆、走向与落点为具体落脚处，紧贴当前场景落地。\n' +
+  '★ 边界铁律（只管事件降临，不管后续应对）：骰面只决定「本桩外部变数或境遇本身是怎么发生的」（可顺着 {{user}} 当前动作引出，也可作为迎面发生之事的性质），严禁越权接管或预判 {{user}} 针对该事件做出的后续应对是成是败（若处于多轮窗口且前轮已引出该状况，后续轮次仅顺应 {{user}} 的应对正常推演，不得重复套用负向骰面）。\n' +
+  '★ 烈度与落点：\n' +
+  '① 落点须在正文中真实发生且可被指认；抽中平实或不拐弯词条时如实平淡写出，严禁强行加戏反转。\n' +
+  '② 抽中正向得利或【大成功】时，实质好处与破局红利须干净落袋，严禁借高压恐怖氛围暗埋背刺陷阱。\n' +
+  '③ 抽中常态小挫时仅写局部小磕绊；但若抽中【大失败】，事件降临时须制造真切肉痛的实质损失、防线崩口或局势恶化，严禁拿小乌龙轻飘糊弄（仅留一线止损求生余地，不当场死档；之后怎么拆招止损完全交给 {{user}}）。不搭时合理变形。';
+
+function gmRandWorldCfg(map) {
+  const u = (map && typeof map === 'object') ? map : {};
+  const arr = (v, def) => (Array.isArray(v) && v.filter(Boolean).length) ? v.filter(Boolean) : def;
+  const pct = (v, def) => {
+    if (v === undefined || v === null || v === '') return def;
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : def;
+  };
+  const cdNum = Number(u.cd);
+  return {
+    cd: (Number.isFinite(cdNum) && cdNum > 0) ? Math.min(999, Math.max(1, Math.round(cdNum))) : 5,
+    critGood: pct(u.critGood, 6),
+    critBad: pct(u.critBad, 4),
+    骰面: arr(u['骰面'], RAND_WORLD_DICE),
+    大成功: arr(u['大成功'], RAND_WORLD_CRIT_GOOD),
+    大失败: arr(u['大失败'], RAND_WORLD_CRIT_BAD),
+    遭遇: arr(u['遭遇'], RAND_WORLD_ENC),
+    落点: arr(u['落点'], RAND_WORLD_OUTCOME),
+    tpl: (typeof u.tpl === 'string' && u.tpl.trim()) ? u.tpl : WORLD_SUPER_TPL,
+  };
+}
+
+function genWorldRandomEvent(state, rnd, cfgMap) {
+  const c = gmRandWorldCfg(cfgMap);
+  const rf = rnd || Math.random;
+  const roll = rf() * 100;
+  let dice;
+  if (c.critGood > 0 && roll < c.critGood) {
+    dice = '大成功 · ' + pick1(c['大成功'], rf);
+  } else if (c.critBad > 0 && roll < c.critGood + c.critBad) {
+    dice = '大失败 · ' + pick1(c['大失败'], rf);
+  } else {
+    dice = pick1(c['骰面'], rf);
+  }
+  const enc = pick1(c['遭遇'], rf);
+  const out = pick1(c['落点'], rf);
+  const body = String(c.tpl)
+    .split('{骰面}').join(dice)
+    .split('{遭遇}').join(enc)
+    .split('{落点}').join(out);
+  return { id: 'e_rand_world', cd: c.cd, bucket: '超随机·大世界', t: body };
+}
+
+function gmDynPackDefaults() {
+  return {
+    '超随机': gmRandSuperCfg({}),
+    '超随机·大世界': gmRandWorldCfg({}),
+    '番外': gmOmakeCfg({}),
+  };
+}
+
+function gmDynNormalizeOne(pool, raw) {
+  if (pool === '超随机') return gmRandSuperCfg(raw);
+  if (pool === '超随机·大世界') return gmRandWorldCfg(raw);
+  if (pool === '番外') return gmOmakeCfg(raw);
+  return null;
+}
+
+export { gmDynSplit, gmDynPackDefaults, gmDynNormalizeOne, genRandomEvent, SUPER_TPL, RAND_SFW, RAND_NSFW, RAND_TONES, RAND_ACTS, gmRandSuperCfg, OMAKE_TYPES, OMAKE_TPL, gmOmakeCfg, genOmakeEvent, RAND_WORLD_DICE, RAND_WORLD_CRIT_GOOD, RAND_WORLD_CRIT_BAD, RAND_WORLD_ENC, RAND_WORLD_OUTCOME, WORLD_SUPER_TPL, gmRandWorldCfg, genWorldRandomEvent };

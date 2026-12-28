@@ -26,7 +26,7 @@ const DEF_WEIGHTS = {
   // 脑洞小剧场 = 0：与 IF线 同属「主线结束后」番外池，默认不参与
   '脑洞小剧场': 0,
   '未知遭遇': 5, '恶搞支线': 3, '环境动向': 3, '轻松一刻': 3,
-  '人际博弈': 4, '日常·通用': 5, '资源运转': 5, '各种玩梗': 2
+  '人际博弈': 4, '日常·通用': 5, '资源运转': 5, '各种玩梗': 2, '超随机·大世界': 5
 };
 
 // 池子默认权重（唯一口径）：出厂池查 DEF_WEIGHTS，用户自建的新池子给 10。
@@ -58,7 +58,7 @@ const DEF_PUSH = { char: 40, '双方': 25, '外力': 20, user: 15 };
 
 // 落地窗口保护轮数（与引擎 _LANDMAP 一致；雏形预留，不启用占用锁）
 const LANDMAP = {
-  /* ★ 20261222（promote-pack）：与出厂包 GM事件库-出厂-20261222.json 的「池子落地」逐池对齐；
+  /* ★ 20261228（promote-pack）：与出厂包 GM事件库-出厂-20261228.json 的「池子落地」逐池对齐；
      包里没写落地的虚拟池（如 日程）沿用旧值或默认 2。 */
   '异地': 3,
   '甜蜜': 2,
@@ -92,7 +92,8 @@ const LANDMAP = {
   '日常·通用': 2,
   '脑洞小剧场': 3,
   '资源运转': 2,
-  '各种玩梗': 2
+  '各种玩梗': 2,
+  '超随机·大世界': 1
 };
 
 // 一次性事件判定：兼容老字段 once:true 与新写法「打上『一次性』标签」
@@ -107,7 +108,7 @@ function gmIsOnce(e) {
 // 同楼避让仅作用于自动抽签。超随机和画外番外共用固定 ID，比较拼基调前的内容。
 function gmSwipeSeen(e, avoid) {
   if (!avoid) return false;
-  if (e.id === 'e_rand' || e.id === 'e_omake') {
+  if (e.id === 'e_rand' || e.id === 'e_rand_world' || e.id === 'e_omake') {
     return avoid.dynamic.some(old => old.id === e.id && (old.t === e.t || (old.t.startsWith(e.t) && /^（(?:标签：|尺度[·参]|基调：)/.test(old.t.slice(e.t.length)))));
   }
   return avoid.ids.has(e.id);
@@ -117,7 +118,7 @@ function gmSwipeSeen(e, avoid) {
 function gmChatBlockItem(e) {
   if (!e?.id) return null;
   const id = String(e.id);
-  const dynamic = id === 'e_rand' || id === 'e_omake';
+  const dynamic = id === 'e_rand' || id === 'e_rand_world' || id === 'e_omake';
   const body = String(e.t || '').split(/（(?:标签：|尺度·|尺度参考·|基调：)/, 1)[0];
   if (dynamic && !body) return null;
   return { id, pool: e.桶 || e.bucket || '自定义', t: dynamic ? body : body.slice(0, 100),

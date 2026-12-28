@@ -212,10 +212,14 @@ const drafts=gmAiDrafts(),stock=gmAiPoolEntries(),historyList=gmAiUsedList(),see
       $('#moreFlavors').innerHTML=x.flavors.filter(f=>!f.removed).map(flavorFields).join('');
       x.flavors.filter(f=>!f.removed).forEach((f,i)=>f.node=$$('#moreFlavors>.xbox')[i]);
     };
+    const DYN_LABELS={nsfw:'包含 NSFW',types:'画外类型',on:'启用番外',tpl:'生成模板',cd:'冷却轮数',
+      critGood:'大成功概率 %',critBad:'大失败概率 %（填 0 关闭）',
+      骰面:'常态骰面',大成功:'大成功暴击词',大失败:'大失败重挫词',遭遇:'遭遇切口',落点:'走向与落点'};
     const dynamic=()=>Object.keys(x.dynamic||{}).map(k=>{
-      const v=x.dynamic[k],label=({nsfw:'包含 NSFW',types:'画外类型',on:'启用番外',tpl:'生成模板',cd:'冷却轮数'})[k]||k;
+      const v=x.dynamic[k],label=DYN_LABELS[k]||k,isLine=p.name==='番外'&&k==='types';
       if(typeof v==='boolean')return field(label,v?'开':'关',s=>x.dynamic[k]=s==='开',['开','关']);
-      return Array.isArray(v)?field(label,v.join('、'),s=>x.dynamic[k]=words(s),3):bind(label,x.dynamic,k,k==='cd'?'number':4);
+      if(typeof v==='number')return bind(label,x.dynamic,k,'number',k==='cd'?'min="1" max="999"':'min="0" max="100"');
+      return Array.isArray(v)?field(label,v.join(isLine?'\n':'、'),s=>x.dynamic[k]=words(s,isLine),isLine?6:3):bind(label,x.dynamic,k,k==='tpl'?6:4);
     }).join('');
     queueMicrotask(()=>{if($('#moreFlavors'))draw()});
     return bind('池基调 · 演出尾部要求',x,'tail',3,'id="tailText"')+btn('恢复官方基调',()=>{$('#tailText').value=x.tail=base.pools.find(b=>b.name===p.name)?.tail||''})+
@@ -229,6 +233,157 @@ const drafts=gmAiDrafts(),stock=gmAiPoolEntries(),historyList=gmAiUsedList(),see
     p.tail=x.tail;p.dynamic=x.dynamic;p.writer??={};
     p.writer.flavors=active.map(({node,old,...f})=>({...f,名:f.名.trim(),比例:+f.比例||0}));
     return true;
+  }
+  let dynPreview={pool:'',text:''};
+  function dynEnsure(p){
+    if(!p||!F.dynamic[p.name])return null;
+    p.dynamic??=clone(F.dynamic[p.name]);
+    return p.dynamic;
+  }
+  function dynCombCount(name,d){
+    if(!d)return 0;
+    if(name==='超随机'){
+      const t=(d.题材?.length||0)+(d.nsfw!==false?(d.NSFW?.length||0):0);
+      return t*(d.基调?.length||0)*(d.落地?.length||0);
+    }
+    if(name==='超随机·大世界'){
+      const dice=(d.骰面?.length||0)+((+d.critGood>0)?(d.大成功?.length||0):0)+((+d.critBad>0)?(d.大失败?.length||0):0);
+      return dice*(d.遭遇?.length||0)*(d.落点?.length||0);
+    }
+    if(name==='番外')return d.types?.length||0;
+    return 0;
+  }
+  function dynStatText(name,d){
+    if(!d)return '';
+    if(name==='番外')return d.on===false?'已停用':`启用中 · ${d.types?.length||0} 种类型 · cd ${d.cd||10} 轮`;
+    if(name==='超随机')return `${dynCombCount(name,d).toLocaleString()} 种组合 · cd ${d.cd||5} 轮${d.nsfw===false?' · 不含 NSFW':' · 含 NSFW'}`;
+    if(name==='超随机·大世界')return `${dynCombCount(name,d).toLocaleString()} 种组合 · 大成功 ${d.critGood??6}% / 大失败 ${d.critBad??4}% · cd ${d.cd||5} 轮`;
+    return '';
+  }
+  function dynSample(name,d){
+    if(name==='超随机')return genRandomEvent({cfg:{nsfwTopic:d.nsfw!==false}},Math.random,d).t;
+    if(name==='超随机·大世界')return genWorldRandomEvent(null,Math.random,d).t;
+    if(name==='番外')return (genOmakeEvent({...d,on:true},Math.random)||{}).t||'';
+    return '';
+  }
+  function poolDynamicHtml(p){
+    const d=dynEnsure(p);
+    if(!d)return '';
+    const listField=(key,label,hint,lineMode,rows)=>{
+      const cid='dynCnt-'+key.replace(/[^\w\u4e00-\u9fa5]/g,'_');
+      const list=Array.isArray(d[key])?d[key]:[];
+      const val=lineMode?list.join('\n'):list.join('、');
+      const set=reg(raw=>{
+        const arr=words(raw,lineMode);
+        d[key]=arr;
+        const cntEl=$('#'+cid);
+        if(cntEl)cntEl.textContent=arr.length+(lineMode?' 种':' 词');
+        const combEl=$('#dynCombStat');
+        if(combEl)combEl.textContent=dynStatText(p.name,d);
+      });
+      return `<label class="xfield dyn-field"><span class="dyn-flabel"><b>${esc(label)}</b><span class="badge acc" id="${cid}">${list.length}${lineMode?' 种':' 词'}</span></span>`+
+        (hint?`<span class="dyn-fhint">${esc(hint)}</span>`:'')+
+        `<textarea rows="${rows}" class="input" data-focus="dyn-${esc(p.name)}-${esc(key)}" data-bind="${set}">${esc(val)}</textarea></label>`;
+    };
+    const numField=(key,label,min,max)=>{
+      const set=reg(raw=>{
+        const n=clamp(Number(raw)||0,min,max);
+        d[key]=n;
+        const combEl=$('#dynCombStat');
+        if(combEl)combEl.textContent=dynStatText(p.name,d);
+      });
+      return `<label class="xfield dyn-num"><span>${esc(label)}</span><input type="number" class="input" min="${min}" max="${max}" value="${esc(d[key])}" data-focus="dyn-${esc(p.name)}-${esc(key)}" data-bind="${set}"></label>`;
+    };
+    const tplField=(phHint,tokens)=>{
+      const wid='dynTplWarn';
+      const checkMiss=s=>tokens.filter(t=>String(s||'').indexOf(t)<0);
+      const miss=checkMiss(d.tpl);
+      const set=reg(raw=>{
+        d.tpl=raw;
+        const wEl=$('#'+wid);
+        if(wEl){
+          const m=checkMiss(raw);
+          wEl.hidden=!m.length;
+          wEl.textContent=m.length?'提醒：模板缺少占位符 '+m.join(' ')+'，抽出的对应词条将不会出现在事件里。':'';
+        }
+      });
+      return `<label class="xfield dyn-field"><span class="dyn-flabel"><b>生成模板</b><span class="dyn-fhint-inline">${esc(phHint)}</span></span>`+
+        `<textarea rows="6" class="input" data-focus="dyn-${esc(p.name)}-tpl" data-bind="${set}">${esc(d.tpl||'')}</textarea>`+
+        `<span id="${wid}" class="dyn-warn"${miss.length?'':' hidden'}>${miss.length?esc('提醒：模板缺少占位符 '+miss.join(' ')+'，抽出的对应词条将不会出现在事件里。'):''}</span></label>`;
+    };
+    const previewBox=dynPreview.pool===p.name&&dynPreview.text
+      ?`<div class="dyn-preview"><div class="dyn-preview-head"><b>试摇结果预览（仅展示，不写入本轮）</b><div class="xrow">${btn('再摇一次',()=>refresh(()=>{dynPreview={pool:p.name,text:dynSample(p.name,d)}}))}${btn('收起',()=>refresh(()=>{dynPreview={pool:'',text:''}}))}</div></div><div class="xtext">${esc(dynPreview.text)}</div></div>`
+      :'';
+    const rollBtn=btn('试摇一条',()=>refresh(()=>{dynPreview={pool:p.name,text:dynSample(p.name,d)}}));
+    const resetBtn=btn('恢复默认',async()=>{
+      if(await gmDlgConfirm(`把「${p.display}」的动态词表、开关与生成模板恢复为官方默认？`))refresh(()=>{
+        p.dynamic=clone(F.dynamic[p.name]);
+        if(dynPreview.pool===p.name)dynPreview={pool:'',text:''};
+        toast(`已恢复「${p.display}」默认设置`,'ok');
+      });
+    });
+
+    if(p.name==='番外'){
+      const open=!!state.dynOmakeOpen;
+      const sampleNames=(d.types||[]).slice(0,3).map(x=>String(x).replace(/（[\s\S]*$/,'')).filter(Boolean).join('、');
+      const toggleOpen=()=>refresh(()=>{state.dynOmakeOpen=!state.dynOmakeOpen});
+      const toggleOn=()=>refresh(()=>{d.on=d.on===false;toast(d.on?'已启用「番外·画外」动态事件':'已停用「番外·画外」（仅抽取下方固定事件）','ok')});
+      return `<section class="dyn-pin-card${d.on===false?' is-off':''}" aria-label="动态事件 本轮番外·画外">`+
+        `<div class="dyn-pin-head">`+
+          `<button type="button" class="dyn-pin-main" data-act="studio" data-x="${reg(toggleOpen)}" aria-expanded="${open}">`+
+            `<span class="badge acc">动态事件</span>`+
+            `<b class="dyn-pin-title">本轮番外·画外</b>`+
+            `<span class="badge ${d.on===false?'':'good'}" id="dynCombStat">${esc(dynStatText('番外',d))}</span>`+
+          `</button>`+
+          `<div class="dyn-pin-acts">`+
+            pick(d.on===false?'已停用':'启用中',d.on!==false,toggleOn,' aria-label="启用番外画外"')+
+            btn(open?'收起编辑 ▴':'展开编辑 ▾',toggleOpen,open?'':'primary')+
+          `</div>`+
+        `</div>`+
+        (!open
+          ?`<button type="button" class="dyn-pin-brief" data-act="studio" data-x="${reg(toggleOpen)}">抽中时从「${esc(sampleNames||'画外类型')}${(d.types?.length||0)>3?'…':''}」等 ${d.types?.length||0} 种类型随机取一则套入模板，在正文之外另起【画外】切片。点此展开编辑类型列表与生成模板。</button>`
+          :`<div class="dyn-pin-body">`+
+            `<div class="dyn-toolbar">${numField('cd','冷却轮数',1,999)}<div class="dyn-toolbtns">${rollBtn}${resetBtn}</div></div>`+
+            previewBox+
+            listField('types','画外类型','一行一项；括号（…）或句内逗号「，」不会把单条拆断',true,7)+
+            tplField('保留 {类型} 占位符',['{类型}'])+
+            note(`修改自动保存；下方 ${p.events.length} 条为番外池的固定事件，与本条动态画外共同参与抽取。`)+
+          `</div>`)+
+      `</section>`;
+    }
+
+    if(p.name==='超随机'){
+      return `<section class="dyn-bench" aria-label="超随机动态词表与模板">`+
+        `<div class="dyn-bench-head">`+
+          `<div class="dyn-bench-title"><span class="badge acc">运行时动态生成</span><b id="dynCombStat">${esc(dynStatText(p.name,d))}</b></div>`+
+          `<div class="dyn-toolbtns">${rollBtn}${resetBtn}</div>`+
+        `</div>`+
+        previewBox+
+        `<div class="dyn-ctrl-grid">${numField('cd','冷却轮数',1,999)}<div class="dyn-toggle-cell">${toggle('包含 NSFW 题材',d,'nsfw')}</div></div>`+
+        listField('题材','题材（SFW）','顿号、逗号或换行分隔；括号（…）内的逗号不会拆断',false,3)+
+        listField('NSFW','NSFW 题材',d.nsfw===false?'上方「包含 NSFW 题材」当前为关，本组词暂不参与抽取':'开启上方开关后，与 SFW 题材合并抽取',false,2)+
+        listField('基调','基调','定义这幕小剧场的情绪色调',false,2)+
+        listField('落地','落地内容','正文中必须真实发生、可被读者指认的动作或物件',false,3)+
+        tplField('占位符：{题材} {基调} {落地内容}',['{题材}','{基调}','{落地内容}'])+
+        note('修改自动保存，下次抽签立即生效。若还想给本池补充固定事件，可点右上角「新建事件」。')+
+      `</section>`;
+    }
+
+    return `<section class="dyn-bench" aria-label="超随机·大世界动态词表与模板">`+
+      `<div class="dyn-bench-head">`+
+        `<div class="dyn-bench-title"><span class="badge acc">运行时命运投骰</span><b id="dynCombStat">${esc(dynStatText(p.name,d))}</b></div>`+
+        `<div class="dyn-toolbtns">${rollBtn}${resetBtn}</div>`+
+      `</div>`+
+      previewBox+
+      `<div class="dyn-ctrl-grid dyn-ctrl-3">${numField('cd','冷却轮数',1,999)}${numField('critGood','大成功概率 %',0,100)}${numField('critBad','大失败概率 %（填 0 关）',0,100)}</div>`+
+      listField('骰面','常态骰面','未命中大成功/大失败极值槽时抽取的常态顺逆成色（顿号、逗号或换行分隔）',false,2)+
+      listField('大成功','大成功暴击词','命中大成功概率时抽取，拼为「大成功 · xxx」',false,2)+
+      listField('大失败','大失败重挫词','命中大失败概率时抽取，拼为「大失败 · xxx」（概率填 0 则永不触发）',false,2)+
+      listField('遭遇','遭遇切口','事件从什么器物、环境、线索或人事切入',false,3)+
+      listField('落点','走向与落点','具体落到哪件实物、信息或局势拐点（含平实日常不拐弯项）',false,4)+
+      tplField('占位符：{骰面} {遭遇} {落点}',['{骰面}','{遭遇}','{落点}'])+
+      note('修改自动保存，下次抽签立即生效。骰面只管事件如何降临，不接管玩家后续应对成败。')+
+    `</section>`;
   }
   let tagDraft;
   const tagTools=()=>row(btn('＋ 自由元素',async()=>{
@@ -267,13 +422,15 @@ const drafts=gmAiDrafts(),stock=gmAiPoolEntries(),historyList=gmAiUsedList(),see
     let pools=DATA.pools,chosen=new Set(pools),overwrite=false,importData;
     let fileInfo=null,exportMode='single';
     const keys={池子大标签:'category',池子尾部:'tail',池子落地:'land',池子尺度:'scale',池子余韵:'quiet',池子简介:'intro'};
-    const PACK_POOL_KEYS=['事件库','池写作',...Object.keys(keys)];
+    const PACK_POOL_KEYS=['事件库','池写作','动态池设置',...Object.keys(keys)];
     const badPoolName=n=>!String(n||'').trim()||Object.hasOwn(Object.prototype,n)||['__proto__','constructor','prototype','日程','AI 生成'].includes(n);
 
     function previewPools(pack){
-      return Object.entries(pack.事件库||{}).filter(([n])=>![GM_AI_POOL,'日程'].includes(n)).map(([name,events])=>{
+      const allNames=[...new Set([...Object.keys(pack.事件库||{}),...Object.keys(pack.动态池设置||{})])];
+      return allNames.filter(n=>![GM_AI_POOL,'日程'].includes(n)).map(name=>{
+        const events=pack.事件库?.[name]??[];
         if(badPoolName(name)||!Array.isArray(events)||events.some(e=>typeof e?.t!=='string'||(e.tags!=null&&(!Array.isArray(e.tags)||e.tags.some(t=>typeof t!=='string')))))throw Error('事件包格式不兼容');
-        const p={name,display:name==='自定义'?'灵感池':name,events:events.map(e=>({...e,id:String(e.id||crypto.randomUUID())})),category:DATA.categories[0],writer:{on:true,topic:'',flavors:[]}};
+        const p={name,display:name==='自定义'?'灵感池':name,events:events.map(e=>({...e,id:String(e.id||crypto.randomUUID())})),hasDyn:!!pack.动态池设置?.[name],category:DATA.categories[0],writer:{on:true,topic:'',flavors:[]}};
         for(const [k,v] of Object.entries(keys))if(['number','string'].includes(typeof pack[k]?.[name]))p[v]=pack[k][name];
         const w=pack.池写作?.[name];
         if(w&&Array.isArray(w.子风味)&&w.子风味.every(f=>typeof f?.名==='string'))p.writer={on:!!w.开启,topic:String(w.命题||''),flavors:w.子风味};
@@ -288,7 +445,10 @@ const drafts=gmAiDrafts(),stock=gmAiPoolEntries(),historyList=gmAiUsedList(),see
           if(badPoolName(n)||!Array.isArray(list))continue;
           db[n]=(db[n]||[]).concat(list);
         }
-        for(const k of ['池子大标签','池子尾部','池子落地','池子尺度','池子余韵','池子简介','池写作'])
+        for(const n of Object.keys(pk.动态池设置||{})){
+          if(!badPoolName(n)&&!db[n])db[n]=[];
+        }
+        for(const k of ['池子大标签','池子尾部','池子落地','池子尺度','池子余韵','池子简介','池写作','动态池设置'])
           if(pk[k]&&typeof pk[k]==='object'&&!Array.isArray(pk[k]))out[k]=Object.assign(out[k]||{},pk[k]);
         if(pk.标签库&&typeof pk.标签库==='object'&&!Array.isArray(pk.标签库))Object.assign(tags,pk.标签库);
         if(Array.isArray(pk.大类列表))for(const c of pk.大类列表)if(typeof c==='string'&&c.trim()&&!cats.includes(c))cats.push(c);
@@ -337,12 +497,17 @@ const drafts=gmAiDrafts(),stock=gmAiPoolEntries(),historyList=gmAiUsedList(),see
     const selectedCounts=()=>{const ps=pools.filter(p=>chosen.has(p));return {pools:ps.length,events:ps.reduce((s,p)=>s+p.events.length,0)}};
     const changes=p=>{
       const old=poolDef(p.name)?.events||[];
-      if(exporting)return p.events.length+' 条';
-      if(overwrite)return old.length+' → '+p.events.length+' 条';
+      if(exporting){
+        if(p.name==='超随机'||p.name==='超随机·大世界')return p.events.length?`${p.events.length} 条 + 动态`:'动态词表';
+        if(p.name==='番外')return `${p.events.length} 条 + 画外`;
+        return p.events.length+' 条';
+      }
+      const dynTag=p.hasDyn?' + 动态设置':'';
+      if(overwrite)return old.length+' → '+p.events.length+' 条'+dynTag;
       const ids=new Set(old.map(e=>e.id)),texts=new Set(old.map(e=>e.t));
       let n=0;
       for(const e of p.events)if(!ids.has(e.id)&&!texts.has(e.t)){ids.add(e.id);texts.add(e.t);n++}
-      return old.length+' + '+n+' 条';
+      return old.length+' + '+n+' 条'+dynTag;
     };
     function poolPickHtml(){
       return [...new Set(pools.map(p=>p.category))].map(c=>{

@@ -3326,8 +3326,9 @@ function gmUiRenderEventDb(db) {
         const pid = 'gmplug-pool-' + p.replace(/[^a-zA-Z0-9\u4e00-\u9fa5]/g, '_');
         const pOpen = (_terms.length > 0) || openMap[pid] === true;
         const land = (typeof landMap[p] === 'number') ? landMap[p] : '';
-        // v0.69.3：超随机才是"运行时动态生成"；灵感池是用户手写存入的，文案别搞混
+        // v0.69.3：超随机/超随机·大世界是"运行时动态生成"；灵感池是用户手写存入的，文案别搞混
         const isRand = (p === '超随机');
+        const isWorldRand = (p === '超随机·大世界');
         const isIdeas = (p === '自定义');
         html += '<div class="evpool" data-pool="' + gmP1Esc(p) + '" data-tag="' + gmP1Esc(tagMap[p] || TAG_DEF) + '">';
         // 标题行：名称 + 条数在左，操作按钮收在右侧（设置项全部进「设置」弹窗，不占行）
@@ -3336,9 +3337,10 @@ function gmUiRenderEventDb(db) {
           + '<span class="evpool-grip" title="按住拖到其它故事大类，松手即可改归属">&#8801;</span>'
           + '<span class="ar" style="cursor:pointer;color:var(--acc)" data-gm-click="gmEvToggle" data-gm-a0="' + pid + '">' + (pOpen ? '▾' : '▸') + '</span>'
           + '<span class="evpool-nm" data-gm-click="gmEvToggle" data-gm-a0="' + pid + '">' + gmP1Esc(disp(p)) + '</span>'
-          + '<span class="evpool-n">' + list.length + ' 条' + (isRand ? ' · 运行时生成' : '') + '</span>'
+          + '<span class="evpool-n">' + list.length + ' 条' + ((isRand || isWorldRand) ? ' · 运行时生成' : '') + '</span>'
           + '<span class="evpool-acts">'
           + (isRand ? '<button class="evbtn hot" title="超随机词组设置（题材 / 基调 / 落地内容 / 模板）" data-gm-click="gmRandSuperOpen">随机设置</button>' : '')
+          + (isWorldRand ? '<button class="evbtn hot" title="超随机·大世界设置（大成功/大失败概率 / 骰面 / 遭遇 / 落点 / 模板）" data-gm-click="gmRandWorldOpen">骰子设置</button>' : '')
           + (p === '番外' ? '<button class="evbtn hot" title="番外画外设置（类型 / 模板 / 冷却）" data-gm-click="gmOmakeOpen">画外设置</button>' : '')
           + '<button class="evbtn" title="往这个池子新增一条事件" data-gm-click="gmEvShowAddForm" data-gm-a0="' + js(p) + '">+ 加事件</button>'
           + '<button class="evbtn" title="池设置：这个大类的默认值（大标签 / 落地轮数 / 演出基调 / 尺度 / 我的故事 / 改名）" data-gm-click="gmEvOpenPoolEditor" data-gm-a0="' + js(p) + '">&#x2699;&#xFE0E; 池设置</button>'

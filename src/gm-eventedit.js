@@ -141,7 +141,7 @@ function gmEvPoolTagMap(db) {
     if (p === '日程') continue;
     // v0.38.3：「AI 生成」是盲盒池，由「AI写」页专门管理，不再混进事件库的大类分组
     if (p === 'AI 生成') continue;
-    out[p] = saved[p] || ((p === '超随机' || p === '自定义') ? TAG_GENERIC : TAG_DEFAULT);
+    out[p] = saved[p] || ((p === '超随机' || p === '超随机·大世界' || p === '自定义') ? TAG_GENERIC : TAG_DEFAULT);
   }
   return out;
 }
@@ -167,7 +167,7 @@ async function gmEvSetPoolTag(poolName, tag) {
 // 文案由用户 2026-11-19 亲自定稿；「自定义」在界面上叫「灵感池」，两个键都留一份。
 // 用户可用全局变量 gm_pool_intro = {池名: 简介} 覆盖单条。
 const GM_POOL_INTRO_DEF = {
-  /* ★ 20261222（promote-pack）：与出厂包 GM事件库-出厂-20261222.json 的「池子简介」逐条一致。
+  /* ★ 20261228（promote-pack）：与出厂包 GM事件库-出厂-20261228.json 的「池子简介」逐条一致。
      改简介请改包（或编辑器）再重建，不要只改这里。 */
   "异地": "专为异地/网恋写的事件素材，也可以临时改出差",
   "甜蜜": "日常撒糖瞬间",
@@ -205,6 +205,7 @@ const GM_POOL_INTRO_DEF = {
   "恶搞支线": "无厘头恶搞支线",
   "各种玩梗": "致敬一些经典",
   "日常·通用": "通用生活切面与烟火气",
+  "超随机·大世界": "TRPG式命运投骰：骰面×遭遇×走向落点随机组合",
 };
 
 function gmEvPoolIntro(poolName) {
@@ -1567,8 +1568,9 @@ async function gmEvSetPoolScale(poolName, tagName) {
    超随机：global gm_rand_super = { cd, nsfw, 题材:[], NSFW:[], 基调:[], 落地:[] }
    番外：  global gm_omake     = { on, cd, types:[], tpl }
    没填的项回退代码默认值（= 原世界书 500676 / 番外画外 那套）。 */
-function gmRandSplit(text) {
-  return String(text || '').split(/[\n\r、,，]+/).map(x => x.trim()).filter(Boolean);
+function gmRandSplit(text, lineMode) {
+  if (typeof gmDynSplit === 'function') return gmDynSplit(text, !!lineMode);
+  return String(text || '').split(lineMode ? /[\n\r、]+/ : /[\n\r、,，]+/).map(x => x.trim()).filter(Boolean);
 }
 function gmGlobMapGet(key) {
   try { const g = gmGlobRead() || {}; const m = g[key]; return (m && typeof m === 'object') ? JSON.parse(JSON.stringify(m)) : {}; } catch (e) { return {}; }
@@ -1660,6 +1662,85 @@ async function gmRandSuperReset() {
   } catch (e) { console.warn('[GM引擎] 恢复超随机失败：', e); }
 }
 
+function gmRandWorldOpen() {
+  try {
+    const form = gmFormEnsure('gmplug-randworld');
+    if (!form) return;
+    const doc = form.ownerDocument || document;
+    const c = gmRandWorldCfg(gmGlobMapGet('gm_rand_world'));
+    form.innerHTML = '<h3 style="margin:0 0 8px;color:var(--acc)">超随机·大世界设置</h3>'
+      + '<div style="font-size:11px;color:var(--dim);margin-bottom:8px">独立大成功/大失败极值概率槽 + 常态骰面 × 遭遇切口 × 走向与落点。一行一个词（也可用顿号/逗号分隔）。</div>'
+      + '<div style="margin:4px 0 8px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">'
+      + '<span style="font-size:12px;color:var(--dim)">冷却（轮） <input id="gmrw-cd" type="number" min="1" max="999" value="' + (Number(c.cd) || 5) + '" style="width:64px;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:4px;padding:3px"></span>'
+      + '<span style="font-size:12px;color:var(--dim)">大成功 % <input id="gmrw-cgood" type="number" min="0" max="100" value="' + Number(c.critGood) + '" style="width:64px;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:4px;padding:3px"></span>'
+      + '<span style="font-size:12px;color:var(--dim)">大失败 %（填0关闭） <input id="gmrw-cbad" type="number" min="0" max="100" value="' + Number(c.critBad) + '" style="width:64px;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:4px;padding:3px"></span>'
+      + '</div>'
+      + '<div style="font-size:12px;color:var(--dim);margin:6px 0 2px">常态骰面 · ' + c['骰面'].length + ' 个</div>'
+      + '<textarea id="gmrw-dice" rows="3" style="width:100%;box-sizing:border-box;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:4px;padding:6px">' + gmP1Esc(c['骰面'].join('\n')) + '</textarea>'
+      + '<div style="font-size:12px;color:var(--dim);margin:6px 0 2px">大成功暴击词 · ' + c['大成功'].length + ' 个</div>'
+      + '<textarea id="gmrw-goodlist" rows="2" style="width:100%;box-sizing:border-box;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:4px;padding:6px">' + gmP1Esc(c['大成功'].join('\n')) + '</textarea>'
+      + '<div style="font-size:12px;color:var(--dim);margin:6px 0 2px">大失败重挫词 · ' + c['大失败'].length + ' 个</div>'
+      + '<textarea id="gmrw-badlist" rows="2" style="width:100%;box-sizing:border-box;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:4px;padding:6px">' + gmP1Esc(c['大失败'].join('\n')) + '</textarea>'
+      + '<div style="font-size:12px;color:var(--dim);margin:6px 0 2px">遭遇切口 · ' + c['遭遇'].length + ' 个</div>'
+      + '<textarea id="gmrw-enc" rows="3" style="width:100%;box-sizing:border-box;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:4px;padding:6px">' + gmP1Esc(c['遭遇'].join('\n')) + '</textarea>'
+      + '<div style="font-size:12px;color:var(--dim);margin:6px 0 2px">走向与落点 · ' + c['落点'].length + ' 个</div>'
+      + '<textarea id="gmrw-out" rows="4" style="width:100%;box-sizing:border-box;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:4px;padding:6px">' + gmP1Esc(c['落点'].join('\n')) + '</textarea>'
+      + '<div style="font-size:12px;color:var(--dim);margin:8px 0 2px">正文模板（{骰面} {遭遇} {落点} 会被替换）</div>'
+      + '<textarea id="gmrw-tpl" rows="7" style="width:100%;box-sizing:border-box;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:4px;padding:6px">' + gmP1Esc(c.tpl) + '</textarea>'
+      + '<div style="margin-top:12px;text-align:right">'
+      + '<button id="gmrw-reset" style="' + GM_FORM_BTN + ';margin-right:6px">恢复默认</button>'
+      + '<button id="gmrw-cancel" style="' + GM_FORM_BTN + ';margin-right:6px">取消</button>'
+      + '<button id="gmrw-save" style="background:var(--acc);color:var(--onAcc);border:1px solid color-mix(in srgb, var(--acc) 55%, transparent);border-radius:4px;padding:6px 14px;cursor:pointer">保存</button>'
+      + '</div>';
+    if (typeof gmUiShowOverlay === 'function') { gmUiShowOverlay(form); } else { form.style.display = 'block'; }
+    doc.getElementById('gmrw-cancel').onclick = () => { if (typeof gmUiHideOverlay === 'function') { gmUiHideOverlay(form); } else { form.style.display = 'none'; } };
+    doc.getElementById('gmrw-reset').onclick = () => { gmRandWorldReset(); };
+    doc.getElementById('gmrw-save').onclick = () => { gmRandWorldSave(); };
+  } catch (e) { console.warn('[GM引擎] 打开超随机·大世界设置失败：', e); }
+}
+async function gmRandWorldSave() {
+  try {
+    const form = (typeof gmEvGetDoc === 'function' ? gmEvGetDoc() : document).getElementById('gmplug-randworld');
+    if (!form) return;
+    const doc = form.ownerDocument || document;
+    const 骰面 = gmRandSplit(doc.getElementById('gmrw-dice').value);
+    const 大成功 = gmRandSplit(doc.getElementById('gmrw-goodlist').value);
+    const 大失败 = gmRandSplit(doc.getElementById('gmrw-badlist').value);
+    const 遭遇 = gmRandSplit(doc.getElementById('gmrw-enc').value);
+    const 落点 = gmRandSplit(doc.getElementById('gmrw-out').value);
+    if (!骰面.length || !大成功.length || !大失败.length || !遭遇.length || !落点.length) {
+      await gmDlgAlert('[GM引擎] 骰面 / 大成功 / 大失败 / 遭遇 / 落点词表均不能为空');
+      return;
+    }
+    const tpl = String(doc.getElementById('gmrw-tpl').value || '').trim();
+    if (!tpl) { await gmDlgAlert('[GM引擎] 正文模板不能为空'); return; }
+    if (tpl.indexOf('{骰面}') < 0 && tpl.indexOf('{遭遇}') < 0 && tpl.indexOf('{落点}') < 0) {
+      await gmDlgAlert('[GM引擎] 模板里至少要保留一个占位符（{骰面} / {遭遇} / {落点}）');
+      return;
+    }
+    const cd = Math.max(1, Math.min(999, parseInt(doc.getElementById('gmrw-cd').value, 10) || 5));
+    const cgRaw = Number(doc.getElementById('gmrw-cgood').value);
+    const cbRaw = Number(doc.getElementById('gmrw-cbad').value);
+    const critGood = Number.isFinite(cgRaw) ? Math.max(0, Math.min(100, cgRaw)) : 6;
+    const critBad = Number.isFinite(cbRaw) ? Math.max(0, Math.min(100, cbRaw)) : 4;
+    await gmGlobMapSet('gm_rand_world', { cd, critGood, critBad, 骰面, 大成功, 大失败, 遭遇, 落点, tpl });
+    const comb = (骰面.length + 大成功.length + 大失败.length) * 遭遇.length * 落点.length;
+    gmUiStatus('超随机·大世界已保存（' + comb + ' 种组合｜大成功 ' + critGood + '% / 大失败 ' + critBad + '%）');
+    if (typeof gmUiHideOverlay === 'function') { gmUiHideOverlay(form); } else { form.style.display = 'none'; }
+    const db = await gmEventDbEnsure();
+    try { gmUiRenderEventDb(db); } catch (e) {}
+  } catch (e) { console.warn('[GM引擎] 保存超随机·大世界失败：', e); }
+}
+async function gmRandWorldReset() {
+  try {
+    const ok = await gmTagAskConfirm('把超随机·大世界的词表与概率恢复成默认？');
+    if (!ok) return;
+    await gmGlobMapSet('gm_rand_world', {});
+    gmUiStatus('已恢复默认设置');
+    gmRandWorldOpen();
+  } catch (e) { console.warn('[GM引擎] 恢复超随机·大世界失败：', e); }
+}
+
 function gmOmakeOpen() {
   try {
     const form = gmFormEnsure('gmplug-omake');
@@ -1695,7 +1776,7 @@ async function gmOmakeSave() {
     const doc = form.ownerDocument || document;
     const on = !!doc.getElementById('gmo-on').checked;
     const cd = Math.max(1, Math.min(999, parseInt(doc.getElementById('gmo-cd').value, 10) || 10));
-    const types = gmRandSplit(doc.getElementById('gmo-types').value);
+    const types = gmRandSplit(doc.getElementById('gmo-types').value, true);
     const tpl = String(doc.getElementById('gmo-tpl').value || '').trim();
     if (!types.length) { await gmDlgAlert('[GM引擎] 类型不能为空'); return; }
     if (!tpl) { await gmDlgAlert('[GM引擎] 模板不能为空'); return; }
@@ -1877,6 +1958,13 @@ async function gmEvBuildPack(mode) {
     /* ★ v0.73.0：池写作配置（让 AI 写 / 写手命题 / 子风味）。
        不带这一块的话，导出→导入会把子风味全丢掉，而它现在是「一个池多种口味」的唯一载体。 */
     pack.池写作 = (typeof gmPoolWriterAll === 'function') ? gmPoolWriterAll() : {};
+    /* ★ v1.1.11：三大动态池（超随机 / 超随机·大世界 / 番外画外）专项设置随包导出，
+       让离线事件编辑器与好友分享包都能看见、编辑并往返保留完整动态词表与模板。 */
+    pack.动态池设置 = {
+      '超随机': gmRandSuperCfg(g['gm_rand_super']),
+      '超随机·大世界': gmRandWorldCfg(g['gm_rand_world']),
+      '番外': gmOmakeCfg(g['gm_omake']),
+    };
   }
   if (m === 'all' || m === 'tags') {
     pack.标签库 = tagDb;
@@ -2145,6 +2233,9 @@ async function gmEvRestoreFactory(opts) {
         const s = meta.池写作;
         return (s && typeof s === 'object' && Object.keys(s).length) ? 2 : 1;
       })(),
+      'gm_rand_super': (meta.动态池设置 && meta.动态池设置['超随机']) ? gmRandSuperCfg(meta.动态池设置['超随机']) : {},
+      'gm_rand_world': (meta.动态池设置 && meta.动态池设置['超随机·大世界']) ? gmRandWorldCfg(meta.动态池设置['超随机·大世界']) : {},
+      'gm_omake': (meta.动态池设置 && meta.动态池设置['番外']) ? gmOmakeCfg(meta.动态池设置['番外']) : {},
       ...(_mine ? { 'gm_my_pools': _mine } : {}),
     });
     /* 清零后重跑一次「方向种子 → 池」迁移：把官方命题与三组出厂子风味装回来。
@@ -2178,10 +2269,20 @@ function gmEvValidateImport(pack, selectedPools) {
   if (pack.格式 === 'GM调度引擎-事件包' || has(pack,'池属性') || has(pack,'池分类'))
     fail('检测到其他引擎的事件包' + (typeof pack.版本 === 'string' ? '（版本 ' + pack.版本.slice(0,40) + '）' : '') + '，主线、日期池和标签指令无法直接导入，请先转换格式');
   if (pack.kind === 'events' && pack.data?.db) fail('这是官方更新文件，请使用设置里的「内容更新」');
-  for (const k of ['事件库','标签库','AI写作方向','尾部库','池子大标签','池子尾部','池子默认尾部','池子落地','池子尺度','池子余韵','池写作','池子简介']) {
+  for (const k of ['事件库','标签库','AI写作方向','尾部库','池子大标签','池子尾部','池子默认尾部','池子落地','池子尺度','池子余韵','池写作','池子简介','动态池设置']) {
     if (!has(pack,k)) continue;
     if (!dict(pack[k])) fail(k + ' 应为按名称组织的对象');
     for (const n of Object.keys(pack[k])) if (!n.trim() || has(Object.prototype,n) || n === 'prototype') fail(k+' 中存在不可用的名称');
+  }
+  for (const [pName, dCfg] of Object.entries(pack.动态池设置 || {})) {
+    if (!dict(dCfg)) fail('动态池设置「' + pName + '」应为配置对象');
+    for (const [fk, fv] of Object.entries(dCfg)) {
+      if (has(Object.prototype, fk) || fk === 'prototype') fail('动态池设置「' + pName + '」含不可用字段');
+      if (Array.isArray(fv) && fv.some(s => typeof s !== 'string' || !s.trim()))
+        fail('动态池设置「' + pName + ' → ' + fk + '」词表不能包含空项或非字符串');
+      if (typeof fv === 'number' && !Number.isFinite(fv))
+        fail('动态池设置「' + pName + ' → ' + fk + '」数值无效');
+    }
   }
   if (has(pack,'大类列表') && (!Array.isArray(pack.大类列表) || pack.大类列表.some(c=>typeof c!=='string'||!c.trim()))) fail('大类列表格式不兼容');
   const db = pack.事件库 || {};
@@ -2260,6 +2361,14 @@ function gmEvImportDiff(pack, selectedPools) {
     for (const p of Object.keys(incQuiet2)) {
       if (Number(curQuiet2[p] == null ? -1 : curQuiet2[p]) !== Number(incQuiet2[p])) out.quietChange++;
     }
+    const incDyn2 = (pack.动态池设置 && typeof pack.动态池设置 === 'object') ? pack.动态池设置 : {};
+    const dynLive = { '超随机': gmRandSuperCfg(g['gm_rand_super']), '超随机·大世界': gmRandWorldCfg(g['gm_rand_world']), '番外': gmOmakeCfg(g['gm_omake']) };
+    out.dynChange = 0; out.dynPools = [];
+    for (const p of ['超随机', '超随机·大世界', '番外']) {
+      if (!incDyn2[p] || (Array.isArray(selectedPools) && selectedPools.length && selectedPools.indexOf(p) < 0)) continue;
+      const normInc = gmDynNormalizeOne(p, incDyn2[p]);
+      if (JSON.stringify(dynLive[p]) !== JSON.stringify(normInc)) { out.dynChange++; out.dynPools.push(p); }
+    }
   } catch (e) { console.warn('[GM引擎] 差异预览失败：', e); }
   return out;
 }
@@ -2286,6 +2395,7 @@ function gmEvDiffText(d) {
     + (d.writerPools && d.writerPools.length ? '（' + d.writerPools.slice(0, 6).join('、') + (d.writerPools.length > 6 ? ' …' : '') + '）' : ''));
   if (d.scaleChange) L.push('池级尺度：' + d.scaleChange + ' 个池会被改写');
   if (d.quietChange) L.push('池级余韵：' + d.quietChange + ' 个池会被改写');
+  if (d.dynChange) L.push('动态池专项设置：' + d.dynChange + ' 个池会被文件替换（' + (d.dynPools || []).join('、') + '）');
   if (d.skipped && d.skipped.length) {
     L.push('原样保留：' + d.skipped.join('、') + '（文件里没有这一块，不会被删）');
   }
@@ -2312,7 +2422,7 @@ async function gmEvMergeImport(pack, selectedPools, opts) {
       if(!selectedPools?.length)throw Error('请选择要导入的池');
       const names=new Set(selectedPools),subset=m=>Object.fromEntries(Object.entries(m).filter(([n])=>names.has(n)));
       pack={...pack};
-      for(const k of ['事件库','池子大标签','池子尾部','池子默认尾部','池子落地','池子尺度','池子余韵','池写作','池子简介'])
+      for(const k of ['事件库','池子大标签','池子尾部','池子默认尾部','池子落地','池子尺度','池子余韵','池写作','池子简介','动态池设置'])
         if(pack[k])pack[k]=subset(pack[k]);
       const refs=new Set(Object.values(pack.事件库).flatMap(a=>a.flatMap(e=>e.tags||[])));
       for(const k of ['池子尺度','池子尾部','池子默认尾部'])for(const v of Object.values(pack[k]||{}))refs.add(v);
@@ -2324,6 +2434,7 @@ async function gmEvMergeImport(pack, selectedPools, opts) {
     const hasPools = !!(pack.事件库 && typeof pack.事件库 === 'object');
     const hasTags = !!(pack.标签库 && typeof pack.标签库 === 'object');
     const hasDirs = !!(pack.AI写作方向 && typeof pack.AI写作方向 === 'object');
+    const hasDyn = !!(pack.动态池设置 && typeof pack.动态池设置 === 'object' && Object.keys(pack.动态池设置).length);
     /* ★ v0.71.2：「以文件为准」必须**先看文件里有没有这一块**，再决定删不删。
        以前直接拿 incTags / incPoolTag 去删「文件里没有的」—— 可「导事件池」的文件根本不含标签库，
        于是勾一次 force 就把整个标签库清空（还顺手清掉池子大类归类），预览里只写「删除 N 个标签」，
@@ -2335,7 +2446,7 @@ async function gmEvMergeImport(pack, selectedPools, opts) {
     const hasCatList = !!(pack && Array.isArray(pack.大类列表));
     const hasScale = !!(pack && Object.prototype.hasOwnProperty.call(pack, '池子尺度'));
     const hasQuiet = !!(pack && Object.prototype.hasOwnProperty.call(pack, '池子余韵'));
-    if (!hasPools && !hasTags && !hasDirs) {
+    if (!hasPools && !hasTags && !hasDirs && !hasDyn) {
       report.blocked = true;
       await gmDlgAlert('[GM引擎] 导入失败：文件里没有可导入的内容。\n怎么办：它可能只是某个切片（比如只导了种子库）。换完整事件包再试。');
       return report;
@@ -2690,6 +2801,39 @@ async function gmEvMergeImport(pack, selectedPools, opts) {
     report.quietSet = Object.keys(incQuiet).length;
     if (writerSet) { outPatch['gm_pool_writer'] = curWriter; outPatch['gm_pool_writer_ver'] = 2; }
     if (typeof POOL_SCALE_KEY !== 'undefined') { outPatch[POOL_SCALE_KEY] = curScale; }
+    /* ★ v1.1.11：三大动态池（超随机 / 超随机·大世界 / 番外画外）专项设置导入
+       · force（以文件为准 / 覆盖选中池）：整池配置直接按文件归一化覆盖；
+       · 非 force（合并导入）：若本地尚未自定义（空对象）则整套采纳文件配置；若本地已有自定义，则词表取并集追加新词，保留本地已改的模板/概率/冷却。 */
+    const incDyn = (pack.动态池设置 && typeof pack.动态池设置 === 'object') ? pack.动态池设置 : {};
+    const DYN_STORAGE = { '超随机': 'gm_rand_super', '超随机·大世界': 'gm_rand_world', '番外': 'gm_omake' };
+    let dynSet = 0;
+    for (const pn of Object.keys(DYN_STORAGE)) {
+      if (!incDyn[pn] || typeof incDyn[pn] !== 'object' || Array.isArray(incDyn[pn])) continue;
+      if (Array.isArray(selectedPools) && selectedPools.length && selectedPools.indexOf(pn) < 0) continue;
+      const skey = DYN_STORAGE[pn];
+      const rawCur = (g0[skey] && typeof g0[skey] === 'object' && !Array.isArray(g0[skey])) ? g0[skey] : {};
+      const hasCustom = Object.keys(rawCur).length > 0;
+      const normInc = gmDynNormalizeOne(pn, incDyn[pn]);
+      if (!normInc) continue;
+      if (force || !hasCustom) {
+        if (JSON.stringify(gmDynNormalizeOne(pn, rawCur)) !== JSON.stringify(normInc)) {
+          outPatch[skey] = normInc;
+          dynSet++;
+        }
+      } else {
+        const merged = gmDynNormalizeOne(pn, rawCur);
+        let changed = false;
+        for (const fk of Object.keys(normInc)) {
+          if (!Array.isArray(normInc[fk]) || !Array.isArray(merged[fk])) continue;
+          for (const w of normInc[fk]) {
+            const s = String(w || '').trim();
+            if (s && merged[fk].indexOf(s) < 0) { merged[fk].push(s); changed = true; }
+          }
+        }
+        if (changed) { outPatch[skey] = merged; dynSet++; }
+      }
+    }
+    report.dynSet = dynSet;
     if(scoped && typeof updateVariablesWith==='function'){
       let saved=false;
       await updateVariablesWith(v=>{
@@ -2968,6 +3112,7 @@ async function gmResetAllCustom() {
          以前 rand_super / omake 写成数组、quiet_pools 写成对象（读取侧靠"缺字段"侥幸回退），
          而 quiet_on 写 false —— 而出厂默认是 true（余韵默认开），等于「恢复出厂」把余韵永久关掉。 */
       'gm_rand_super': {},
+      'gm_rand_world': {},
       'gm_omake': {},
       'gm_quiet_on': true,
       'gm_quiet_pools': (typeof GM_QUIET_DEF !== 'undefined' && GM_QUIET_DEF && GM_QUIET_DEF.pools) ? GM_QUIET_DEF.pools.slice() : [],
@@ -2992,6 +3137,7 @@ async function gmResetAllCustom() {
       'gm_factory_meta_ver': 0,
       'gm_factory_cfg_ver': 0,
       'gm_comp_ver': 0,
+      'gm_rand_world_ver': 0,
     });
     const resetTree=gmRead()||{};resetTree.gm_r17={choice:null};await gmWrite(resetTree);
     if (typeof gmPrRun === 'function') await gmPrRun('boot');
@@ -3049,6 +3195,9 @@ gmEvExpose('gmEvSetPoolScale', gmEvSetPoolScale);
 gmEvExpose('gmRandSuperOpen', gmRandSuperOpen);
 gmEvExpose('gmRandSuperSave', gmRandSuperSave);
 gmEvExpose('gmRandSuperReset', gmRandSuperReset);
+gmEvExpose('gmRandWorldOpen', gmRandWorldOpen);
+gmEvExpose('gmRandWorldSave', gmRandWorldSave);
+gmEvExpose('gmRandWorldReset', gmRandWorldReset);
 gmEvExpose('gmOmakeOpen', gmOmakeOpen);
 gmEvExpose('gmOmakeSave', gmOmakeSave);
 gmEvExpose('gmOmakeReset', gmOmakeReset);

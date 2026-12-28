@@ -2124,3 +2124,123 @@ input.input, select.input, textarea.input { padding: 5px 8px; border-radius: 8px
 
 .productbar button.product-ver{flex:none;cursor:pointer;background:var(--card);color:var(--accTxt);border:1px solid var(--line);border-radius:8px;padding:4px 7px;min-height:28px;font-family:inherit}
 .productbar button.product-ver:hover{border-color:var(--acc)}
+
+/* ═══ v1.1.11：三大动态池主页内联工作台 & 番外置顶动态事件卡（摆法 A） ═══ */
+.dyn-bench {
+  margin: 0 0 12px;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--acc) 26%, var(--line));
+  border-radius: 12px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--acc) 5%, var(--card)), var(--card));
+}
+.dyn-bench-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 9px;
+  margin-bottom: 9px;
+  border-bottom: 1px solid var(--line);
+}
+.dyn-bench-title { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; min-width: 0; }
+.dyn-bench-title b { color: var(--txt); font-size: 12px; font-weight: 700; }
+.dyn-toolbtns { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.dyn-ctrl-grid {
+  display: grid;
+  grid-template-columns: minmax(110px, 160px) minmax(0, 1fr);
+  gap: 8px 10px;
+  align-items: end;
+  margin-bottom: 8px;
+}
+.dyn-ctrl-grid.dyn-ctrl-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.dyn-toggle-cell { display: flex; align-items: center; min-height: 34px; }
+.dyn-toggle-cell .xswitch { width: 100%; margin: 0; }
+.dyn-num { display: flex; flex-direction: column; gap: 4px; margin: 0 !important; color: var(--dim); font-size: 11px; }
+.dyn-field { display: flex; flex-direction: column; gap: 4px; margin: 9px 0 0 !important; }
+.dyn-flabel { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.dyn-flabel b { color: var(--txt); font-size: 12px; font-weight: 650; }
+.dyn-fhint, .dyn-fhint-inline { color: var(--dim); font-size: 10.5px; line-height: 1.45; font-weight: 400; }
+.dyn-warn { display: block; margin-top: 3px; padding: 5px 8px; border-radius: 7px; background: var(--warn-soft); border: 1px solid color-mix(in srgb, var(--warn) 32%, var(--line)); color: var(--warn); font-size: 11px; line-height: 1.45; }
+.dyn-warn[hidden] { display: none !important; }
+.dyn-preview {
+  margin: 0 0 10px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--acc-line);
+  background: color-mix(in srgb, var(--acc) 7%, var(--bg));
+}
+.dyn-preview-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.dyn-preview-head b { color: var(--accTxt); font-size: 11.5px; }
+.dyn-preview .xtext { white-space: pre-wrap; font-size: 12px; line-height: 1.65; color: var(--txt); margin: 0; }
+
+/* 番外池置顶动态卡（摆法 A） */
+.dyn-pin-card {
+  margin: 0 0 10px;
+  border: 1px solid color-mix(in srgb, var(--acc) 32%, var(--line));
+  border-radius: 11px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--acc) 7%, var(--card)), var(--card));
+  overflow: hidden;
+}
+.dyn-pin-card.is-off {
+  border-color: var(--line);
+  background: var(--card-soft);
+}
+.dyn-pin-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 11px;
+}
+.dyn-pin-main {
+  flex: 1 1 200px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.dyn-pin-title { color: var(--txt); font-size: 13px; font-weight: 700; }
+.dyn-pin-main:hover .dyn-pin-title { color: var(--accTxt); }
+.dyn-pin-acts { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; flex: 0 0 auto; }
+.dyn-pin-brief {
+  display: block;
+  width: 100%;
+  padding: 0 11px 9px;
+  border: 0;
+  background: transparent;
+  color: var(--dim);
+  font-size: 11.5px;
+  line-height: 1.55;
+  text-align: left;
+  cursor: pointer;
+}
+.dyn-pin-brief:hover { color: var(--txt2); }
+.dyn-pin-body {
+  padding: 10px 11px 11px;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 35%, transparent);
+}
+.dyn-toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.dyn-toolbar .dyn-num { width: 130px; }
+@media (max-width: 560px) {
+  .dyn-ctrl-grid, .dyn-ctrl-grid.dyn-ctrl-3 { grid-template-columns: 1fr; }
+  .dyn-toolbar .dyn-num { width: 100%; }
+}

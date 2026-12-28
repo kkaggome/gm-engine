@@ -103,9 +103,9 @@ ui = ui.replace(/^export .*$/gm, '').trim();
 const tagSeed = read('tag-seed.json');
 // 4j. 官方出厂元数据（大类列表 / 池子归类 / 池级尾巴 / 落地轮数）
 //     来源 = 交付目录的出厂包，「恢复官方」按钮用它把配置也一起复原
-// ★ 2026-12-22 定稿：出厂包换成 462 条 / 33 池（由 promote-pack.mjs 升格）。
-//   旧包 GM事件库-出厂-20261210.json 留作历史备份，不再参与构建。
-const factoryPackPath = resolveAsset('assets/GM事件库-出厂-20261222.json', '../../交付/GM调度引擎插件化/GM事件库-出厂-20261222.json');
+// ★ 2026-12-28 定稿：出厂包换成 466 条 / 34 池（由 promote-pack.mjs 升格）。
+//   旧包 GM事件库-出厂-20261222.json 留作历史备份，不再参与构建。
+const factoryPackPath = resolveAsset('assets/GM事件库-出厂-20261228.json', '../../交付/GM调度引擎插件化/GM事件库-出厂-20261228.json');
 const factoryPack = JSON.parse(fs.readFileSync(factoryPackPath, 'utf8'));
 const factoryMeta = JSON.stringify({
   大类列表: factoryPack['大类列表'] || [],
@@ -116,6 +116,8 @@ const factoryMeta = JSON.stringify({
   池子尺度: factoryPack['池子尺度'] || {},
   池子余韵: factoryPack['池子余韵'] || {},
   池写作: factoryPack['池写作'] || {},
+  /* ★ v1.1.11：三大动态池（超随机 / 超随机·大世界 / 番外画外）专项设置随出厂包与事件包统一携带 */
+  动态池设置: factoryPack['动态池设置'] || {},
 });
 console.log('出厂元数据：大类 ' + (factoryPack['大类列表'] || []).length
   + ' 个 / 归类 ' + Object.keys(factoryPack['池子大标签'] || {}).length
@@ -521,7 +523,7 @@ const history = fs.readdirSync(path.join(dir, 'release-notes'))
   }));
 if (history[0]?.version !== currentVersion || !history[0].notes.length) throw Error('缺少当前版本更新说明');
 script = script
-  .replace('// __EVENT_DB__ 占位，构建时替换为 EVENT_DB.js 的内容', () => 'const EVENT_DB = ' + eventDb + ';\n/* 动态池占位：超随机/自定义（空数组，运行时生成事件） */\n["超随机", "自定义"].forEach(function (k) { if (!EVENT_DB[k]) { EVENT_DB[k] = []; } });')
+  .replace('// __EVENT_DB__ 占位，构建时替换为 EVENT_DB.js 的内容', () => 'const EVENT_DB = ' + eventDb + ';\n/* 动态池占位：超随机/超随机·大世界/自定义（空数组，运行时生成事件） */\n["超随机", "超随机·大世界", "自定义"].forEach(function (k) { if (!EVENT_DB[k]) { EVENT_DB[k] = []; } });')
   .replace('// __DYNPOOL__ 占位', () => dynpool)
   .replace('// __PICK__ 占位', () => pick)
   .replace('// __REPLAY__ 占位', () => replay)

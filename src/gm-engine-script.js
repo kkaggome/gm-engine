@@ -566,8 +566,12 @@
         ② 大世界外力事件补「免内驱动机 ≠ 免客观因果前摇」，切清「落地中 vs 已落地」两级判据与槽位绑定防工具人条款，收紧调度台窗口首轮直落门槛；
         ③ AI 写事件玩家性别新增并默认「不指定」（发跨性别通用禁令 + 系统提示词禁预设性别与体型差），旧默认 female 一次性迁为「不指定」（gm_ai_gender_ver=1）。
 
+    v1.1.11（2026-12-28）：出厂事件库升格（promote-pack.mjs 自动生成）——
+        新包 GM事件库-出厂-20261228.json（466 条 / 34 池，版本 GM引擎事件包 v8（20261228 定稿））；
+        同步 EVENT_DB / build 路径 / DEF_WEIGHTS / LANDMAP / 简介 / 子风味 / 一般向名单 / tag-seed。
+
 */
-const GM_ENGINE_VERSION = '1.1.10';
+const GM_ENGINE_VERSION = '1.1.11';
 console.log('[GM引擎] GM 调度引擎 v' + GM_ENGINE_VERSION + ' 加载');
 
 /* ══════════ ⓪ 环形错误缓冲（v0.75.3 · review 建议④）══════════
@@ -1965,7 +1969,7 @@ let gmSwipeMemory = null;
 function gmSwipeRemember(avoid, turn) {
   const e = turn?.事件;
   if (!e?.id) return;
-  if (e.id === 'e_rand' || e.id === 'e_omake') {
+  if (e.id === 'e_rand' || e.id === 'e_rand_world' || e.id === 'e_omake') {
     const t = String(e.t || '');
     if (t && !avoid.dynamic.some(x => x.id === e.id && x.t === t)) avoid.dynamic.push({id:e.id,t});
   } else avoid.ids.add(e.id);
@@ -2201,6 +2205,10 @@ async function runDispatch(genType) {
     if (!(Number(state.cd['e_rand']) > 0)) {
       // ★ v0.34.0：超随机 = 四组词随机（「内容」页「🎲随机设置」可改）
       dyn.push(genRandomEvent(state, null, _gRand['gm_rand_super'] || null));
+    }
+    if (!(Number(state.cd['e_rand_world']) > 0)) {
+      // ★ v1.1.11：超随机·大世界 = 独立极值槽 + 三轴投骰随机
+      dyn.push(genWorldRandomEvent(state, null, _gRand['gm_rand_world'] || null));
     }
     // ★ v0.34.0：番外 = 画外类型随机（「内容」页「🎬画外设置」可改）
     try {
@@ -3050,7 +3058,7 @@ const GM_SCALE_PREFIX = '尺度-';
 const GM_POOL_DEFAULT_SCALE = {
   '日常互动': '低·微澜与插曲', '互相了解': '中·位移与揭露', '狗血': '高·越界与破局',
   '暴雷': '高·越界与破局', '日轻': '低·微澜与插曲', '涩涩': '高·越界与破局',
-  '超随机': '', '日程': '中·位移与揭露',
+  '超随机': '', '超随机·大世界': '', '日程': '中·位移与揭露',
   /* ★ v0.70.3（用户 2026-11-23 定）：**「自定义」（界面叫「灵感池」）不在出厂映射里了。**
      原来它被写死成「中·位移与揭露」，于是你手写的事件总被硬塞一个中档分量 + 正文尾巴那段尺度说明。
      现在它算"没配尺度的池" → 走「列全部档位让模型按事件内容自选」那条路。
@@ -3395,7 +3403,9 @@ const GM_TAILREF_PAIRS = [
   ['必须按GM手册【变形参考】将其拆解为符合角色当前阶段的自然行为', '必须把它改成符合角色当前阶段的自然行为（怎么改由人设与剧情定）'],
   ['或调用变形参考', '或换个说得通的承载方式'],
   ['并选择合适的暗线留延展空间。', '若留下未挑明的信息差，可记入暗线延展。'],
-  ['此条事件涉及{{user}}部分可根据叙事协议内GM授权许可进行设计。', '处境介入许可：默认事件变故仅落于环境或[char]侧；带此标签时，允许GM动用外力直接改变{{user}}的客观处境（如突发身体状况/异变、财物受损、被第三方找上或卷入乌龙），但仅限客观事实降临，严禁代写{{user}}的主观心情、台词与应对决定。'],
+  ['此条事件涉及{{user}}部分可根据叙事协议内GM授权许可进行设计。', '处境介入许可：带此标签时，允许GM动用外力直接改变{{user}}的客观处境（如突发身体状况/异变、财物受损、被第三方找上或卷入乌龙）；授权范围仅限客观变故降临，不预设{{user}}的心态定论与破局取舍（PC临场言行尺度依用户预设与既有人设执行）。'],
+  ['处境介入许可：默认事件变故仅落于环境或[char]侧；带此标签时，允许GM动用外力直接改变{{user}}的客观处境（如突发身体状况/异变、财物受损、被第三方找上或卷入乌龙），但仅限客观事实降临，严禁代写{{user}}的主观心情、台词与应对决定。', '处境介入许可：带此标签时，允许GM动用外力直接改变{{user}}的客观处境（如突发身体状况/异变、财物受损、被第三方找上或卷入乌龙）；授权范围仅限客观变故降临，不预设{{user}}的心态定论与破局取舍（PC临场言行尺度依用户预设与既有人设执行）。'],
+  ['处境介入许可：带此标签时，允许GM动用外力直接改变{{user}}的客观处境（如突发身体状况/异变、财物受损、被第三方找上或卷入乌龙），但仅限客观事实降临，严禁代写{{user}}的主观心情、台词与应对决定。', '处境介入许可：带此标签时，允许GM动用外力直接改变{{user}}的客观处境（如突发身体状况/异变、财物受损、被第三方找上或卷入乌龙）；授权范围仅限客观变故降临，不预设{{user}}的心态定论与破局取舍（PC临场言行尺度依用户预设与既有人设执行）。'],
 ];
 function gmFixTailRefText(s) {
   let v = String(s == null ? '' : s);
@@ -3407,7 +3417,7 @@ function gmFixTailRefText(s) {
 async function gmMigrateTailRefText() {
   try {
     const g = gmGlobRead() || {};
-    if (Number(g['gm_tailref_ver']) >= 2) { return false; }
+    if (Number(g['gm_tailref_ver']) >= 3) { return false; }
     // ① 池级基调
     let nPt = 0;
     const ptRaw = (g['gm_pool_tail'] && typeof g['gm_pool_tail'] === 'object') ? g['gm_pool_tail'] : null;
@@ -3433,7 +3443,7 @@ async function gmMigrateTailRefText() {
       }
       if (nTag) { await gmTagWriteDb(db); }
     } catch (e1) { gmErr('迁移:基调去跨层引用(标签)', e1); }
-    await gmGlobWrite({ 'gm_tailref_ver': 2 });
+    await gmGlobWrite({ 'gm_tailref_ver': 3 });
     if (nPt || nTag) {
       console.log('[GM引擎] 基调去跨层引用：池基调 ' + nPt + ' 处 / 标签 ' + nTag + ' 处');
     }
@@ -3569,9 +3579,28 @@ async function gmRunMigrationsOnce() {
   /* ★ v0.75.2：修补被旧 bug 写坏的子风味（基调=内部标签名 / 比例被写成 0 / 尺度被降级为中档） */
   try { if (typeof gmMigrateFlavorFix === 'function') { await gmMigrateFlavorFix(); } } catch (e) { gmErr('迁移:子风味修补', e); }
   try { await gmMigrateTailRefText(); } catch (e) { gmErr('迁移:基调去跨层引用', e); }
+  try { await gmMigrateRandWorldPool(); } catch (e) { gmErr('迁移:超随机大世界动态池占位', e); }
   await gmUpBoot('events');
   await gmRMigrate();
   try { if (typeof gmP1AutoApplyScheme === 'function') { await gmP1AutoApplyScheme(); } } catch (e) { gmErr('迁移:套用权重方案', e); }
+}
+
+/* ★ v1.1.11：存量库一次性补齐动态空池「超随机·大世界」（与「超随机」成对，默认归通用、落地 1 轮）。
+   若用户曾主动清空整个事件库（{}），尊重用户空白库不往回塞。 */
+async function gmMigrateRandWorldPool() {
+  const g = gmGlobRead() || {};
+  if (Number(g['gm_rand_world_ver']) >= 1) return false;
+  const cur = g[EVENT_DB_KEY];
+  const patch = { 'gm_rand_world_ver': 1 };
+  if (cur && typeof cur === 'object' && Object.keys(cur).length > 0 && !Object.prototype.hasOwnProperty.call(cur, '超随机·大世界')) {
+    patch[EVENT_DB_KEY] = Object.assign({}, cur, { '超随机·大世界': [] });
+    const pTag = (g[POOL_TAG_KEY] && typeof g[POOL_TAG_KEY] === 'object') ? Object.assign({}, g[POOL_TAG_KEY]) : {};
+    if (!pTag['超随机·大世界']) { pTag['超随机·大世界'] = '通用'; patch[POOL_TAG_KEY] = pTag; }
+    const pLand = (g[POOL_LAND_KEY] && typeof g[POOL_LAND_KEY] === 'object') ? Object.assign({}, g[POOL_LAND_KEY]) : {};
+    if (pLand['超随机·大世界'] === undefined) { pLand['超随机·大世界'] = 1; patch[POOL_LAND_KEY] = pLand; }
+  }
+  await gmGlobWrite(patch);
+  return true;
 }
 
 /* ══════════ ⑨j 故事大类预设（v0.47.0）══════════

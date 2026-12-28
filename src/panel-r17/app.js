@@ -172,6 +172,7 @@
     tagSearch: '',
     batchMode: false,
     batchSel: [],
+    dynOmakeOpen: false,
 
     modal: null,
     scrolls: {}
@@ -1104,10 +1105,13 @@ if(state.arrangementFeedback==='locked')return '已锁定';if(state.arranged)ret
       const catActive = !criteria && state.libraryCat === cat;
       html += '<button type="button" class="tree-cat' + (catActive ? ' active' : '') + '" data-act="libCat" data-cat="' + esc(cat) + '">' +
         esc(cat) + '<span>' + eventCount + ' 条</span></button>';
-      html += '<div class="tree-pools">' + ps.map((p) =>
-        '<button type="button" class="tree-pool' + (!criteria && state.libraryPool === p.name ? ' active' : '') + '" data-act="libPool" data-pool="' + esc(p.name) + '">' +
-        esc(p.display) + '<span>' + p.events.length + '</span></button>'
-      ).join('') + '</div>';
+      html += '<div class="tree-pools">' + ps.map((p) => {
+        const cnt = (p.name === '超随机' || p.name === '超随机·大世界')
+          ? (p.events.length ? '动态+' + p.events.length : '动态')
+          : (p.name === '番外' ? p.events.length + (p.dynamic && p.dynamic.on === false ? '' : '+画外') : p.events.length);
+        return '<button type="button" class="tree-pool' + (!criteria && state.libraryPool === p.name ? ' active' : '') + '" data-act="libPool" data-pool="' + esc(p.name) + '">' +
+          esc(p.display) + '<span>' + cnt + '</span></button>';
+      }).join('') + '</div>';
     }
     html += '</div>';
     return html;
@@ -1164,10 +1168,13 @@ if(state.arrangementFeedback==='locked')return '已锁定';if(state.arranged)ret
   }
   function poolRowHtml(p) {
     const intro = p.intro ? '<div class="pool-intro">' + esc(p.intro) + '</div>' : '';
+    const countLabel = (p.name === '超随机' || p.name === '超随机·大世界')
+      ? (p.events.length ? '动态 + ' + p.events.length + ' 条' : '动态生成')
+      : (p.name === '番外' ? p.events.length + ' 条' + (p.dynamic && p.dynamic.on === false ? '（画外关）' : ' + 动态画外') : p.events.length + ' 条');
     return '<div class="pool-row" data-act="libPool" data-pool="' + esc(p.name) + '">' +
       '<div class="pool-row-main">' +
         '<button type="button" class="pool-open" data-act="libPool" data-pool="' + esc(p.name) + '">' +
-          '<span class="pool-name">' + esc(p.display) + '</span><span class="pool-count">' + p.events.length + ' 条</span>' +
+          '<span class="pool-name">' + esc(p.display) + '</span><span class="pool-count">' + countLabel + '</span>' +
         '</button>' +
         intro +
       '</div>' +
@@ -1182,40 +1189,38 @@ if(state.arrangementFeedback==='locked')return '已锁定';if(state.arranged)ret
     if (!p) {
       return libCrumbsHtml(null, null) + '<div class="empty">这个池已经不在了，返回全部池看看。</div>';
     }
+    const isPureDyn = (p.name === '超随机' || p.name === '超随机·大世界');
     let html = libCrumbsHtml(p.category, p.name);
     html += '<div class="lib-poolhead">' +
       '<div class="lib-poolhead-main"><h2 class="lib-poolhead-name">' + esc(p.display) + '</h2>' +
       '<p class="lib-poolhead-intro">' + esc(p.intro || '（这个池还没有简介）') + '</p></div>' +
       '<div class="lib-poolhead-actions">' +
-        '<button type="button" class="btn primary" data-act="newEventAsk" data-pool="' + esc(p.name) + '">新建事件</button>' +
+        '<button type="button" class="btn primary" data-act="newEventAsk" data-pool="' + esc(p.name) + '">' + (isPureDyn ? '＋ 附加固定事件' : '新建事件') + '</button>' +
         (p.events.length ? '<button type="button" class="btn" data-act="batchToggle">' + (state.batchMode ? '完成批量' : '批量管理') + '</button>' : '') +
         '<button type="button" class="btn icon-btn pool-set-btn" data-act="poolSettingsAsk" data-pool="' + esc(p.name) + '" title="池设置" aria-label="池设置">⚙︎</button>' +
         '<button type="button" class="btn more-btn icon-btn" data-act="poolMoreAsk" data-pool="' + esc(p.name) + '" title="更多操作" aria-label="更多操作">⋯</button>' +
       '</div>' +
     '</div>';
+    const scopeLead = isPureDyn
+      ? '运行时动态池' + (p.events.length ? ' · 附加固定 <b>' + p.events.length + '</b> 条' : '')
+      : (p.name === '番外'
+          ? '<b>' + p.events.length + '</b> 条固定事件 · <b>+1</b> 项动态画外'
+          : '<b>' + p.events.length + '</b> 条事件');
     html += '<div class="lib-scope">' +
-      '<b>' + p.events.length + '</b> 条事件 · 落地 <b>' + esc(p.land) + '</b> 轮 · 尺度 <b>' + esc(p.scale || '未设置') + '</b> · 写手 <b>' + (p.writer && p.writer.on ? '开' : '关') + '</b>' +
+      scopeLead + ' · 落地 <b>' + esc(p.land) + '</b> 轮 · 尺度 <b>' + esc(p.scale || '未设置') + '</b> · 写手 <b>' + (p.writer && p.writer.on ? '开' : '关') + '</b>' +
     '</div>';
-    /* v0.99.15：超随机 / 番外的专项设置原先只藏在池设置弹窗里，页面是空的像 bug。
-       在池页最上方给出显眼入口，点开直接滚到「xx专项设置」区。 */
-    const specialInfo = p.name === '超随机'
-      ? { title: '超随机专项设置', desc: '运行时随机生成事件 · 冷却、包含 NSFW、题材 / 基调 / 落地词与生成模板' }
-      : p.name === '番外'
-        ? { title: '番外专项设置', desc: '画外切片 · 启用开关、冷却、画外类型与生成模板' }
-        : null;
-    if (specialInfo) {
-      html += '<div class="special-entry"><div class="special-entry-text"><b>' + specialInfo.title + '</b><span>' + specialInfo.desc + '</span></div>' +
-        '<button type="button" class="btn" data-act="poolSpecialAsk" data-pool="' + esc(p.name) + '">打开专项设置 ›</button></div>';
-    }
+    /* v1.1.11：三大动态池直接在池主页就地编辑 ——
+       · 超随机 / 超随机·大世界：在池主页直接铺开动态词表与生成模板工作台；
+       · 番外（摆法 A）：在 3 条固定事件正上方置顶「动态事件 · 本轮番外·画外」卡片，默认紧凑折叠，点开就地编辑。 */
+    html += studio.poolDynamicHtml(p);
     if (state.batchMode && p.events.length) html += batchPanelHtml(p);
     if (p.events.length) {
+      if (isPureDyn) html += '<div class="result-section-title" style="margin-top:12px">附加固定事件<span class="count">' + p.events.length + '</span></div>';
       html += '<div class="ev-list">' + p.events.map((ev) => eventRowHtml(p, ev, { showPool: false, batch: state.batchMode })).join('') + '</div>';
-    } else {
-      const dynamicNote = p.name === '超随机'
-        ? '这个池由运行时随机生成事件，事件库里没有静态条目。'
-        : p.name === '自定义'
-          ? '这个池在引擎里用于临时的自定义/灵感内容，事件库里还没有静态条目。'
-          : '这个池还没有事件。';
+    } else if (!isPureDyn) {
+      const dynamicNote = p.name === '自定义'
+        ? '这个池在引擎里用于临时的自定义/灵感内容，事件库里还没有静态条目。'
+        : '这个池还没有事件。';
       html += '<div class="empty">' + dynamicNote + '<br><button type="button" class="btn" data-act="newEventAsk" data-pool="' + esc(p.name) + '">新建第一条事件</button></div>';
     }
     return html;
@@ -2605,7 +2610,7 @@ if(act==='resetAsk')return session.action(({clear:gmEvClearAll,official:gmEvRest
     if (act === 'poolRenameAsk') {
       const p = poolDef(ds.pool);
       if (!p) return;
-      if (p.name === '自定义' || p.name === '超随机') { toast('动态池暂时不支持重命名', 'warn'); return; }
+      if (p.name === '自定义' || p.name === '超随机' || p.name === '超随机·大世界') { toast('动态池暂时不支持重命名', 'warn'); return; }
       openModal('renamePool', { pool: ds.pool });
       return;
     }
@@ -2625,14 +2630,14 @@ if(act==='resetAsk')return session.action(({clear:gmEvClearAll,official:gmEvRest
     if (act === 'poolDeleteAsk') {
       const p = poolDef(ds.pool);
       if (!p) return;
-      if (p.name === '自定义' || p.name === '超随机') { toast('动态池暂时不支持删除', 'warn'); return; }
+      if (p.name === '自定义' || p.name === '超随机' || p.name === '超随机·大世界') { toast('动态池暂时不支持删除', 'warn'); return; }
       openModal('deletePool', { pool: ds.pool });
       return;
     }
     if (act === 'poolDeleteDo') {
       const m = state.modal; if (!m) return;
       const p = poolDef(m.pool); if (!p) { closeModal(); return; }
-      if (p.name === '自定义' || p.name === '超随机') { toast('动态池暂时不支持删除', 'warn'); return; }
+      if (p.name === '自定义' || p.name === '超随机' || p.name === '超随机·大世界') { toast('动态池暂时不支持删除', 'warn'); return; }
       apply(() => { deletePoolData(m.pool); state.modal = null; });
       toast('已删除池「' + p.display + '」', 'ok');
       return;
