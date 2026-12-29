@@ -2244,3 +2244,58 @@ input.input, select.input, textarea.input { padding: 5px 8px; border-radius: 8px
   .dyn-ctrl-grid, .dyn-ctrl-grid.dyn-ctrl-3 { grid-template-columns: 1fr; }
   .dyn-toolbar .dyn-num { width: 100%; }
 }
+
+/* ═══ v1.1.12：「我的故事」池名直达事件库对应池 + 一键原位返回 ═══ */
+#frame button.wrow-jump {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 3px 6px;
+  margin: -3px -6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background .14s ease, opacity .14s ease;
+}
+#frame button.wrow-jump:hover,
+#frame button.wrow-jump:focus-visible {
+  background: var(--hover);
+}
+#frame button.wrow-jump:hover .wrow-name {
+  color: var(--accTxt);
+}
+#frame .wrow.wrow-out button.wrow-jump:hover,
+#frame .wrow.wrow-out button.wrow-jump:focus-visible {
+  opacity: .92;
+}
+.wrow-chev {
+  color: var(--dim);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1;
+  opacity: .72;
+  transition: transform .14s ease, color .14s ease, opacity .14s ease;
+}
+#frame button.wrow-jump:hover .wrow-chev {
+  color: var(--acc);
+  opacity: 1;
+  transform: translateX(2px);
+}
+#frame .lib-back-story {
+  border-color: var(--acc-line);
+  background: var(--acc-soft);
+  color: var(--accTxt);
+  font-weight: 650;
+}
+#frame .lib-back-story:hover {
+  border-color: var(--acc);
+  background: color-mix(in srgb, var(--acc) 22%, transparent);
+  color: var(--accTxt);
+}

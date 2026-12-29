@@ -205,7 +205,7 @@ const GM_POOL_INTRO_DEF = {
   "恶搞支线": "无厘头恶搞支线",
   "各种玩梗": "致敬一些经典",
   "日常·通用": "通用生活切面与烟火气",
-  "超随机·大世界": "TRPG式命运投骰：骰面×遭遇×走向落点随机组合",
+  "超随机·大世界": "品鉴波澜起伏的剧情进展（大世界推荐）",
 };
 
 function gmEvPoolIntro(poolName) {
@@ -214,7 +214,11 @@ function gmEvPoolIntro(poolName) {
     const m = (g['gm_pool_intro'] && typeof g['gm_pool_intro'] === 'object') ? g['gm_pool_intro'] : {};
     const v = m[poolName];
     if (typeof v === 'string' && v.trim()) { return v.trim(); }
-    return (g.gm_official_updates?.events?.base?.cfg?.gm_pool_intro || GM_POOL_INTRO_DEF)[poolName] || '';
+    const baseIntro = g.gm_official_updates?.events?.base?.cfg?.gm_pool_intro;
+    if (baseIntro && Object.prototype.hasOwnProperty.call(baseIntro, poolName)) return baseIntro[poolName] || '';
+    const baseDb = g.gm_official_updates?.events?.base?.db;
+    if (baseDb && Object.prototype.hasOwnProperty.call(baseDb, poolName)) return '';
+    return GM_POOL_INTRO_DEF[poolName] || '';
   } catch (e) { return GM_POOL_INTRO_DEF[poolName] || ''; }
 }
 
@@ -1941,7 +1945,18 @@ async function gmEvBuildPack(mode) {
     pack.池子简介 = (function () {
       const out = {};
       try {
-        Object.assign(out,g.gm_official_updates?.events?.base?.cfg?.gm_pool_intro || GM_POOL_INTRO_DEF);
+        const baseIntro = g.gm_official_updates?.events?.base?.cfg?.gm_pool_intro;
+        const baseDb = g.gm_official_updates?.events?.base?.db;
+        if (baseIntro && typeof baseIntro === 'object') {
+          Object.assign(out, baseIntro);
+          for (const k of Object.keys(GM_POOL_INTRO_DEF)) {
+            if (!Object.prototype.hasOwnProperty.call(out, k) && !(baseDb && Object.prototype.hasOwnProperty.call(baseDb, k))) {
+              out[k] = GM_POOL_INTRO_DEF[k];
+            }
+          }
+        } else {
+          Object.assign(out, GM_POOL_INTRO_DEF);
+        }
         const cur = (g['gm_pool_intro'] && typeof g['gm_pool_intro'] === 'object') ? g['gm_pool_intro'] : {};
         for (const p of Object.keys(cur)) {
           const v = String(cur[p] == null ? '' : cur[p]).trim();

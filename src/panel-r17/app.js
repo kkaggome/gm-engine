@@ -152,6 +152,7 @@
     runView: 'home',
     storyCollapsed: {},
     storyOutOpen: false,
+    storyOutScroll: 0,
 
     arrangementText: '',
     arrangementFeedback: '',
@@ -173,6 +174,7 @@
     batchMode: false,
     batchSel: [],
     dynOmakeOpen: false,
+    libFromStory: false,
 
     modal: null,
     scrolls: {}
@@ -790,10 +792,10 @@ return '自定义方案';
         const w = Number(pools[p.name]) || 0;
         const pct = total > 0 && w > 0 ? '≈ ' + (w / total * prob).toFixed(1) + '%' : (w > 0 ? '—' : '0%');
         html += '<div class="wrow">' +
-          '<div class="wrow-text">' +
-            '<div class="wrow-name-line"><span class="wrow-name">' + esc(p.display) + '</span><span class="wrow-count">' + p.events.length + ' 条</span></div>' +
-            (p.intro ? '<div class="wrow-intro">' + esc(p.intro) + '</div>' : '') +
-          '</div>' +
+          '<button type="button" class="wrow-text wrow-jump" data-act="storyOpenPool" data-pool="' + esc(p.name) + '" title="点此跳转到事件库「' + esc(p.display) + '」查看或删改事件">' +
+            '<span class="wrow-name-line"><span class="wrow-name">' + esc(p.display) + '</span><span class="wrow-count">' + p.events.length + ' 条</span><span class="wrow-chev" aria-hidden="true">›</span></span>' +
+            (p.intro ? '<span class="wrow-intro">' + esc(p.intro) + '</span>' : '') +
+          '</button>' +
           '<div class="wrow-weight">' +
             '<input class="input weight-input" type="number" min="0" max="60" step="1" value="' + w + '" data-change="weight" data-pool="' + esc(p.name) + '" aria-label="' + esc(p.display) + ' 权重" title="权重">' +
             '<span class="weight-prob">' + pct + '</span>' +
@@ -808,10 +810,10 @@ return '自定义方案';
       let outRows = '';
       for (const p of outPools) {
         outRows += '<div class="wrow wrow-out" data-out-pool="' + esc(p.name) + '">' +
-          '<div class="wrow-text">' +
-            '<div class="wrow-name-line"><span class="wrow-name">' + esc(p.display) + '</span><span class="wrow-count">' + p.events.length + ' 条</span></div>' +
-            (p.intro ? '<div class="wrow-intro">' + esc(p.intro) + '</div>' : '') +
-          '</div>' +
+          '<button type="button" class="wrow-text wrow-jump" data-act="storyOpenPool" data-pool="' + esc(p.name) + '" title="点此跳转到事件库「' + esc(p.display) + '」查看或删改事件">' +
+            '<span class="wrow-name-line"><span class="wrow-name">' + esc(p.display) + '</span><span class="wrow-count">' + p.events.length + ' 条</span><span class="wrow-chev" aria-hidden="true">›</span></span>' +
+            (p.intro ? '<span class="wrow-intro">' + esc(p.intro) + '</span>' : '') +
+          '</button>' +
           '<button type="button" class="story-out-add" data-act="addPoolFromStoryOut" data-pool="' + esc(p.name) + '" title="加入当前名单">加入</button>' +
         '</div>';
       }
@@ -1226,10 +1228,13 @@ if(state.arrangementFeedback==='locked')return '已锁定';if(state.arranged)ret
     return html;
   }
   function libCrumbsHtml(cat, poolName) {
+    const storyBack = state.libFromStory
+      ? '<button type="button" class="btn sec backbtn lib-back-story" data-act="backToStory" title="返回跑团 · 我的故事（原滚动位置）">← 返回我的故事</button>'
+      : '';
     const back = poolName && cat
       ? '<button type="button" class="btn ghost backbtn lib-back" data-act="libCat" data-cat="' + esc(cat) + '" title="返回大类：' + esc(cat) + '">← 返回上一级</button>'
       : '<button type="button" class="btn ghost backbtn lib-back" data-act="libRoot" title="返回全部池">← 返回上一级</button>';
-    let html = '<div class="lib-navrow">' + back + '<div class="breadcrumb">' +
+    let html = '<div class="lib-navrow">' + storyBack + back + '<div class="breadcrumb">' +
       '<button type="button" class="crumb' + (!cat ? ' current' : '') + '" data-act="libRoot">全部池</button>';
     if (cat) {
       html += '<span class="crumb-sep">›</span><button type="button" class="crumb' + (!poolName ? ' current' : '') + '" data-act="libCat" data-cat="' + esc(cat) + '">' + esc(cat) + '</button>';
@@ -1904,10 +1909,13 @@ if(state.arrangementFeedback==='locked')return '已锁定';if(state.arranged)ret
 
   function goTab(tab) {
     if (!TABS.some(([id]) => id === tab)) return;
+    if (state.tab === 'library' && tab !== 'library') {
+      try { if (typeof session.sync === 'function') session.sync(true); } catch (e0) {}
+    }
     apply(() => {
       studio.leave(); state.tab = tab;
       if (tab === 'run') state.runView = 'home';
-      if (tab !== 'library') { state.batchMode = false; state.batchSel = []; }
+      if (tab !== 'library') { state.batchMode = false; state.batchSel = []; state.libFromStory = false; }
       /* 「恢复首次使用状态」后：下次进入跑团时重新显示三屏引导。 */
       if (tab === 'run' && state.firstUse && !state.guide) state.guide = { step: 1, mode: 'first' };
     });
@@ -2065,7 +2073,51 @@ if(act==='closePanel'){session.sync();gmUiClose();return}
       return;
     }
     if (act === 'ioGoLibrary') {
-      apply(() => { state.ioResult = null; state.modal = null; state.tab = 'library'; state.libraryTab = 'browse'; state.libraryCat = null; state.libraryPool = null; state.libSearch = ''; state.libFilterCat = ''; state.libFilterTags = []; });
+      apply(() => { state.ioResult = null; state.modal = null; state.tab = 'library'; state.libraryTab = 'browse'; state.libraryCat = null; state.libraryPool = null; state.libFromStory = false; state.libSearch = ''; state.libFilterCat = ''; state.libFilterTags = []; });
+      return;
+    }
+    if (act === 'storyOpenPool') {
+      const p = poolDef(ds.pool);
+      if (!p) { toast('这个池已经不在了', 'warn'); return; }
+      const outList = document.querySelector('[data-scroll-keep="story-out"]');
+      const outTop = outList ? outList.scrollTop : 0;
+      apply(() => {
+        studio.leave();
+        state.storyOutScroll = outTop;
+        state.tab = 'library';
+        state.libraryTab = 'browse';
+        state.libraryCat = p.category;
+        state.libraryPool = p.name;
+        state.libFromStory = true;
+        state.batchMode = false;
+        state.batchSel = [];
+        state.libSearch = '';
+        state.libFilterCat = '';
+        state.libFilterTags = [];
+        state.libEventEdit = null;
+        state.libEventDraft = null;
+      }, { top: true });
+      return;
+    }
+    if (act === 'backToStory') {
+      if (state.tab === 'library') {
+        try { if (typeof session.sync === 'function') session.sync(true); } catch (e0) {}
+      }
+      const restoreOutTop = state.storyOutScroll || 0;
+      apply(() => {
+        studio.leave();
+        state.tab = 'run';
+        state.runView = 'story';
+        state.libFromStory = false;
+        state.batchMode = false;
+        state.batchSel = [];
+        state.libEventEdit = null;
+        state.libEventDraft = null;
+      });
+      if (restoreOutTop > 0) {
+        const outList = document.querySelector('[data-scroll-keep="story-out"]');
+        if (outList) outList.scrollTop = restoreOutTop;
+      }
       return;
     }
     if (act === 'ioAddStory') {
@@ -2457,6 +2509,7 @@ if(schemes[name]?.builtin||Object.hasOwn(Object.prototype,name))return toast('�
       if (!['browse', 'tags', 'ai'].includes(tab)) return;
       apply(() => {
         state.libraryTab = tab;
+        state.libFromStory = false;
         state.libEventEdit = null;
         state.libEventDraft = null;
         state.modal = null;
@@ -2470,6 +2523,7 @@ if(schemes[name]?.builtin||Object.hasOwn(Object.prototype,name))return toast('�
         state.libraryTab = 'browse';
         state.libraryCat = null;
         state.libraryPool = null;
+        state.libFromStory = false;
         state.batchMode = false;
         state.batchSel = [];
         state.libSearch = '';
@@ -2487,6 +2541,7 @@ if(schemes[name]?.builtin||Object.hasOwn(Object.prototype,name))return toast('�
         state.libraryTab = 'browse';
         state.libraryCat = cat;
         state.libraryPool = null;
+        state.libFromStory = false;
         state.batchMode = false;
         state.batchSel = [];
         state.libSearch = '';
@@ -2504,6 +2559,7 @@ if(schemes[name]?.builtin||Object.hasOwn(Object.prototype,name))return toast('�
         state.libraryTab = 'browse';
         state.libraryCat = p.category;
         state.libraryPool = p.name;
+        state.libFromStory = false;
         state.batchMode = false;
         state.batchSel = [];
         state.libSearch = '';

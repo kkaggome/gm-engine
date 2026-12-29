@@ -103,9 +103,9 @@ ui = ui.replace(/^export .*$/gm, '').trim();
 const tagSeed = read('tag-seed.json');
 // 4j. 官方出厂元数据（大类列表 / 池子归类 / 池级尾巴 / 落地轮数）
 //     来源 = 交付目录的出厂包，「恢复官方」按钮用它把配置也一起复原
-// ★ 2026-12-28 定稿：出厂包换成 466 条 / 34 池（由 promote-pack.mjs 升格）。
-//   旧包 GM事件库-出厂-20261222.json 留作历史备份，不再参与构建。
-const factoryPackPath = resolveAsset('assets/GM事件库-出厂-20261228.json', '../../交付/GM调度引擎插件化/GM事件库-出厂-20261228.json');
+// ★ 2026-12-30 定稿：出厂包升为 v9（466 条 / 34 池，「超随机·大世界」简介与精简前缀词表同步）。
+//   旧包 GM事件库-出厂-20261228.json 留作历史备份，不再参与构建。
+const factoryPackPath = resolveAsset('assets/GM事件库-出厂-20261230.json', '../../交付/GM调度引擎插件化/GM事件库-出厂-20261230.json');
 const factoryPack = JSON.parse(fs.readFileSync(factoryPackPath, 'utf8'));
 const factoryMeta = JSON.stringify({
   大类列表: factoryPack['大类列表'] || [],

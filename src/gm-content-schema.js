@@ -1,6 +1,6 @@
 // 内容包只包含 JSON。发布工具和运行时共用格式与引用检查。
 // ★ 改动随引擎内置的提示词/事件出厂数据时必须同步提高这里的版本；否则旧 remote 缓存会遮住新版内置内容。
-const GM_CONTENT_BUILTIN = {events:'1.0.4',prompts:'1.0.16'};
+const GM_CONTENT_BUILTIN = {events:'1.0.5',prompts:'1.0.16'};
 function gmContentVersion(v) {
   return typeof v==='string' && /^(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})$/.test(v);
 }

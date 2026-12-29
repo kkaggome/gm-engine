@@ -15,7 +15,7 @@
   /* 折叠状态跨 session.reload 保留：否则点「存为预设 / 载入」后重开页面会整片折叠。 */
   session.routeNow=()=>({
     aiShelf:state.modal?.aiShelf?{title:state.modal.aiShelf,top:$('.dialog-body')?.scrollTop||0}:null,
-    tab:state.tab,aiRange:ai.range,calendarChild:childView==='calendar',libraryTab:state.libraryTab,runView:state.runView,promptIndex:panel,dynOmakeOpen:!!state.dynOmakeOpen,folds:Object.fromEntries(folds)});
+    tab:state.tab,aiRange:ai.range,calendarChild:childView==='calendar',libraryTab:state.libraryTab,libraryCat:state.libraryCat,libraryPool:state.libraryPool,libFromStory:!!state.libFromStory,storyOutScroll:state.storyOutScroll||0,runView:state.runView,promptIndex:panel,dynOmakeOpen:!!state.dynOmakeOpen,folds:Object.fromEntries(folds)});
   const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   function snapshot(){
    const c=currentChat().custom;

@@ -570,8 +570,10 @@
         新包 GM事件库-出厂-20261228.json（466 条 / 34 池，版本 GM引擎事件包 v8（20261228 定稿））；
         同步 EVENT_DB / build 路径 / DEF_WEIGHTS / LANDMAP / 简介 / 子风味 / 一般向名单 / tag-seed。
 
+    v1.1.12（2026-12-30）：共梦「我的故事」点击池名直达事件库对应池（含一键返回原位置）＋「超随机·大世界」官方简介补齐与词表前缀简化（内置事件版本 1.0.5）。
+
 */
-const GM_ENGINE_VERSION = '1.1.11';
+const GM_ENGINE_VERSION = '1.1.12';
 console.log('[GM引擎] GM 调度引擎 v' + GM_ENGINE_VERSION + ' 加载');
 
 /* ══════════ ⓪ 环形错误缓冲（v0.75.3 · review 建议④）══════════

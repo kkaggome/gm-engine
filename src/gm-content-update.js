@@ -157,7 +157,8 @@ function gmUpEvents(g,state,base,official,edit,row,warnings) {
   for(const [k,values] of Object.entries(official.cfg)) {
     const prev=base.cfg[k] ||= {};
     for(const name of gmUpKeys(prev,values)) {
-      if(k!=='gm_tag_db' && (newPools.has(name)||unsafePools.has(name)||!db[name]?.length))continue;
+      const isDynEmpty=(name==='超随机'||name==='超随机·大世界')&&Array.isArray(db[name]);
+      if(k!=='gm_tag_db' && (newPools.has(name)||unsafePools.has(name)||(!db[name]?.length&&!isDynEmpty)))continue;
       const old=prev[name],next=values[name];
       if(gmUpEqual(old,next))continue;
       const target=edit(k);
