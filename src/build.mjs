@@ -42,6 +42,8 @@ fingerprints[0].push('fb822468bece685f2efea9a3007e377aeed1802eda32da3462b47d7c07
 fingerprints[0].push('4e7ffe289c44e5909c79fd04fe3c6d69e68ccce85b76d19060c508306702727d');
 // 1.1.9 官方骰台与 1.0.13–1.1.9 变量隐藏/旧笔记清理，显式同步时识别升级为禁跨同名标签版。
 fingerprints[0].push('b0483aa81530490b46aac0f808e186b479e97e72e69400795c798d7984433d45');
+// 1.1.10–1.1.12 官方骰台，同步时识别升级为自带零依赖高度与破限高兜底版。
+fingerprints[0].push('2d69e882f7eca718db0d24b57da8138a6ae21e4e2a84906450ca6eb87d1ff28d');
 fingerprints[1].push('60cd2d95e2908d752e4b905a325df82940b8d78208881c8953f108ea6705d2e8');
 fingerprints[2].push('568c867c6b7a718ca54e6c30f22389de1fe9413d19ff5fdfdc47a8e397ec3e06');
 const rxModule = gmRxSignature.toString() + '\nconst GM_RX_LEGACY = ' + JSON.stringify(fingerprints) + ';\n'

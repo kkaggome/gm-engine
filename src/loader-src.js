@@ -13,13 +13,15 @@
    - 运行：Blob URL + import()（与原来 <script type="module"> 语义一致）；失败退回 new Function。
    - 检查更新（v9）：手动点「检查更新」时额外读一次 GitHub API 的 main 清单参与取最高（匿名额度
      60 次/小时/IP）；API 失败/额度用完静默退回原五镜像。自动检查不调用 API。
+   - 非强制刷新（v10）：更新弹窗默认首推「下载更新（刷新后生效）」（后台缓存代码并写好锁定版本与 pendingPin，
+     不自动刷新当前网页，下次刷新/重进酒馆秒生效），同时保留「更新并立刻刷新」供想马上生效的玩家一键直刷。
    - 本加载器要尽量**永不更新**：新功能写进引擎，别写进这里。真要改，把 LOADER_VERSION +1，
      并在清单里给需要它的引擎版本写 minLoader。
 
    测试：node test-loader.mjs（核心逻辑在 CORE 段，测试会把它切出来跑）。 */
 
 /*__CORE_START__*/
-const LOADER_VERSION = 9;
+const LOADER_VERSION = 10;
 const GM_REPO = 'kkaggome/gm-engine';
 const SNOOZE_MS = 24 * 3600 * 1000;
 const GITHUB_MANIFEST_API = 'https://api.github.com/repos/' + GM_REPO + '/contents/manifest.json?ref=main';
@@ -132,7 +134,7 @@ function shouldPrompt(state, local, entry, now) {
    env.cache.get(ver) / env.cache.put(ver, code)        代码缓存
    env.state.read() / env.state.write(obj)              跨设备状态（gm_loader）
    env.local.read() / env.local.write(obj)              本机状态（snooze）
-   env.ui.ask(entry, pinned) → 'update' | 'later' | 'skip'
+   env.ui.ask(entry, pinned) → 'download' | 'update' | 'later' | 'skip'
    env.ui.notify(msg, kind)
    env.run(code) → Promise   执行引擎
    env.reload()  env.subtle  env.now()  env.log(...) */
@@ -233,8 +235,9 @@ function createLoader(env) {
     }
   }
 
-  /* 更新：下载 → 校验 → 缓存 → 改锁定版本 → 请用户刷新。 */
-  async function applyUpdate(state, entry) {
+  /* 更新：下载 → 校验 → 缓存 → 改锁定版本 → 按用户选择稍后刷新或立刻刷新。 */
+  async function applyUpdate(state, entry, opts) {
+    const doReload = !(opts && opts.reload === false);
     if ((entry.minLoader || 1) > LOADER_VERSION) {
       env.ui.notify('v' + entry.version + ' 需要新版加载器，请重新导入「GM 调度引擎」脚本后再更新。', 'warning');
       return false;
@@ -263,16 +266,22 @@ function createLoader(env) {
     try {
       env.local.write(Object.assign({}, env.local.read() || {}, { pendingPin: entry.version, pendingPrev: from, pendingNotified:false }));
     } catch (e) { log('记录本机待生效版本失败', e); }
-    /* ★ 2026-12-15：不再二次确认「立即刷新/稍后」——用户点过「现在更新」就等于做好了准备，
-       再问一次只是多一次点击。提醒已写进更新弹窗（正在生成就点「这次先不」）。 */
     const saved=env.local.read()||{};
     if(saved.pendingPin!==entry.version || saved.pendingPrev!==from){
       // 全局变量写入完成并不等于服务器已落盘，缺少刷新接力时不抢先刷新。
       const pinned=(await env.state.read())?.pinned;
+      if (!doReload && pinned===entry.version) {
+        env.ui.notify('新版 v' + entry.version + ' 已下载，待酒馆保存完成后刷新页面即可生效。', 'success');
+        return true;
+      }
       env.ui.notify(pinned===entry.version
         ? '新版已下载，但浏览器未保存刷新记录。请等酒馆保存完成后手动刷新。'
         : '新版已下载，但版本未保存。请检查浏览器存储权限后重试。','warning');
       return false;
+    }
+    if (!doReload) {
+      env.ui.notify('新版 v' + entry.version + ' 已下载，刷新页面后生效。', 'success');
+      return true;
     }
     env.reload();
     return true;
@@ -296,7 +305,8 @@ function createLoader(env) {
     const choice = await env.ui.ask(target, state.pinned);
     const latestState=await env.state.read()||{};
     if(latestState.channel!==state.channel||latestState.pinned!==state.pinned)return 'changed';
-    if (choice === 'update') return (await applyUpdate(state, target)) ? 'updated' : 'failed';
+    if (choice === 'update') return (await applyUpdate(state, target, { reload: true })) ? 'updated' : 'failed';
+    if (choice === 'download') return (await applyUpdate(state, target, { reload: false })) ? 'downloaded' : 'failed';
     if (choice === 'skip') { state.skip = target.version; await env.state.write(state); return 'skipped'; }
     env.local.write(Object.assign({}, env.local.read()||{}, { snoozeVer: target.version, snoozeAt: env.now() }));
     return 'later';
@@ -477,9 +487,10 @@ function createLoader(env) {
         mask.remove();
         resolve(value);
       };
+      const cancelBtn = buttons.find(x => x && x[1] === 'later') || buttons[1] || buttons[0];
       mask.addEventListener('cancel', e => {
         e.preventDefault();
-        finish(buttons[1][1]);
+        finish(cancelBtn[1]);
       });
       const cssv = (el, k, dft) => { try { const v = pdoc.defaultView.getComputedStyle(el).getPropertyValue(k).trim(); return v || dft; } catch (e) { return dft; } };
       let thBg = '#1d1f27', thFg = '#f2eee6', thAcc = '#dfc082', thLine = 'rgba(255,255,255,.12)';
@@ -508,7 +519,7 @@ function createLoader(env) {
         const btn = pdoc.createElement('button');
         btn.type = 'button';
         btn.textContent = label;
-        btn.setAttribute('style', 'flex:1;min-width:90px;min-height:42px;white-space:normal;line-height:1.4;padding:9px 6px;font-size:13px;border-radius:9px;cursor:pointer;font-family:inherit;'
+        btn.setAttribute('style', 'flex:1 1 calc(50% - 8px);min-width:128px;min-height:42px;white-space:normal;line-height:1.35;padding:9px 8px;font-size:13px;border-radius:9px;cursor:pointer;font-family:inherit;'
           + (primary ? 'background:' + thAcc + ';border:1px solid ' + thAcc + ';color:#181308;font-weight:700' : 'background:transparent;border:1px solid ' + thLine + ';color:' + thFg + ''));
         btn.addEventListener('click', () => finish(value));
         f.appendChild(btn);
@@ -548,8 +559,8 @@ function createLoader(env) {
       ask: (entry, pinned) => dialog('GM 调度引擎有新版本',
         ['当前 v' + pinned + ' → 新版 v' + entry.version + (entry.date ? '（' + entry.date + '）' : ''), '']
           .concat((entry.notes || []).map((n) => '· ' + n))
-          .concat(['', '事件库和设置不受影响。', '更新后会自动刷新页面；如果正在生成回复，先点「这次先不」。']),
-        [['现在更新', 'update', true], ['这次先不', 'later'], ['跳过这个版本', 'skip']]),
+          .concat(['', '事件库和设置不受影响。', '可先下载待下次刷新生效（不打断当前页面），或选择立刻刷新；正在生成回复时请勿选立刻刷新。']),
+        [['下载更新（刷新后生效）', 'download', true], ['更新并立刻刷新', 'update'], ['这次先不', 'later'], ['跳过这个版本', 'skip']]),
       notify: toast,
     },
     async run(code) {

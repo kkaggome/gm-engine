@@ -1,6 +1,6 @@
 // 随引擎携带经过构建核对的官方包。仅识别已核实的原版，不按名称猜测。
 const GM_LOADER_OFFER=/*__LOADER_OFFER__*/null;
-// 交付包来源按 v1 → v8：c068d0f、dca0bf1/259c4f0/3fca67e、9b02516、b48a942、f7025b9、99e07d5、c554960、aea61ab。
+// 交付包来源按 v1 → v9：c068d0f、dca0bf1/259c4f0/3fca67e、9b02516、b48a942、f7025b9、99e07d5、c554960、aea61ab、fd7cc08。
 const GM_LOADER_ORIGINALS={
   "1": [
     "8b01d18092037c34a6e0b64fa7e791a0b3c28f035b448f59be440a4adfc81c6a"
@@ -27,6 +27,9 @@ const GM_LOADER_ORIGINALS={
   ],
   "8": [
     "1c8938776288c4c69a58589262831d0facd974191667eb5f462a54a825d119ef"
+  ],
+  "9": [
+    "07581783e0c6fc4188dd8d7ec5df4694fcdbb47afff7861e8a534a420d27771d"
   ]
 };
 const GM_LOADER_SCOPE={type:'global'};

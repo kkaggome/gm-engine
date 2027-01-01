@@ -572,8 +572,10 @@
 
     v1.1.12（2026-12-30）：共梦「我的故事」点击池名直达事件库对应池（含一键返回原位置）＋「超随机·大世界」官方简介补齐与词表前缀简化（内置事件版本 1.0.5）。
 
+    v1.1.13（2027-01-01）：Gemini 规则减法重构（「一事合流 + 动机多解留白 + 五切口横向发散」，内置提示词 1.0.17 / 事件 1.0.6）＋「超随机」合成模板优化＋精简调度台暂停提示词＋StateLink 骰台零依赖自量高与破主题限高截断兜底＋内嵌加载器 v10（「下载更新（刷新后生效）」不刷页面＋「更新并立刻刷新」双入口）。
+
 */
-const GM_ENGINE_VERSION = '1.1.12';
+const GM_ENGINE_VERSION = '1.1.13';
 console.log('[GM引擎] GM 调度引擎 v' + GM_ENGINE_VERSION + ' 加载');
 
 /* ══════════ ⓪ 环形错误缓冲（v0.75.3 · review 建议④）══════════
@@ -3408,6 +3410,7 @@ const GM_TAILREF_PAIRS = [
   ['此条事件涉及{{user}}部分可根据叙事协议内GM授权许可进行设计。', '处境介入许可：带此标签时，允许GM动用外力直接改变{{user}}的客观处境（如突发身体状况/异变、财物受损、被第三方找上或卷入乌龙）；授权范围仅限客观变故降临，不预设{{user}}的心态定论与破局取舍（PC临场言行尺度依用户预设与既有人设执行）。'],
   ['处境介入许可：默认事件变故仅落于环境或[char]侧；带此标签时，允许GM动用外力直接改变{{user}}的客观处境（如突发身体状况/异变、财物受损、被第三方找上或卷入乌龙），但仅限客观事实降临，严禁代写{{user}}的主观心情、台词与应对决定。', '处境介入许可：带此标签时，允许GM动用外力直接改变{{user}}的客观处境（如突发身体状况/异变、财物受损、被第三方找上或卷入乌龙）；授权范围仅限客观变故降临，不预设{{user}}的心态定论与破局取舍（PC临场言行尺度依用户预设与既有人设执行）。'],
   ['处境介入许可：带此标签时，允许GM动用外力直接改变{{user}}的客观处境（如突发身体状况/异变、财物受损、被第三方找上或卷入乌龙），但仅限客观事实降临，严禁代写{{user}}的主观心情、台词与应对决定。', '处境介入许可：带此标签时，允许GM动用外力直接改变{{user}}的客观处境（如突发身体状况/异变、财物受损、被第三方找上或卷入乌龙）；授权范围仅限客观变故降临，不预设{{user}}的心态定论与破局取舍（PC临场言行尺度依用户预设与既有人设执行）。'],
+  ['按GM规则手册置换动机或合理变形', '按GM规则手册做动机多解或合理变形'],
 ];
 function gmFixTailRefText(s) {
   let v = String(s == null ? '' : s);
@@ -3419,7 +3422,7 @@ function gmFixTailRefText(s) {
 async function gmMigrateTailRefText() {
   try {
     const g = gmGlobRead() || {};
-    if (Number(g['gm_tailref_ver']) >= 3) { return false; }
+    if (Number(g['gm_tailref_ver']) >= 4) { return false; }
     // ① 池级基调
     let nPt = 0;
     const ptRaw = (g['gm_pool_tail'] && typeof g['gm_pool_tail'] === 'object') ? g['gm_pool_tail'] : null;
@@ -3445,7 +3448,15 @@ async function gmMigrateTailRefText() {
       }
       if (nTag) { await gmTagWriteDb(db); }
     } catch (e1) { gmErr('迁移:基调去跨层引用(标签)', e1); }
-    await gmGlobWrite({ 'gm_tailref_ver': 3 });
+    // ③ 超随机默认模板（仅当玩家未自改过模板、仍存着旧版官方默认串时静默升为新版合流模板）
+    if (typeof SUPER_TPL_OLD === 'string' && typeof SUPER_TPL === 'string'
+      && g['gm_rand_super'] && typeof g['gm_rand_super'] === 'object'
+      && g['gm_rand_super'].tpl === SUPER_TPL_OLD) {
+      const nextRs = JSON.parse(JSON.stringify(g['gm_rand_super']));
+      nextRs.tpl = SUPER_TPL;
+      await gmGlobWrite({ gm_rand_super: nextRs });
+    }
+    await gmGlobWrite({ 'gm_tailref_ver': 4 });
     if (nPt || nTag) {
       console.log('[GM引擎] 基调去跨层引用：池基调 ' + nPt + ' 处 / 标签 ' + nTag + ' 处');
     }

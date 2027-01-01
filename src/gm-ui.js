@@ -982,10 +982,19 @@ function gmUiLoader() {
   try { const L = globalThis.GM_LOADER; return (L && typeof L.check === 'function') ? L : null; } catch (e) { return null; }
 }
 if (typeof gmEvExpose === 'function') gmEvExpose('gmUiPrompt', (action, id) => gmPrRun(action, id));
-const gmEngineNotice={channel:'',version:'',manual:null,probing:false,last:Date.now(),started:false,epoch:0};
+const gmEngineNotice={channel:'',version:'',manual:null,probing:false,pendingReload:false,last:Date.now(),started:false,epoch:0};
+function gmLoaderPendingVer(){
+  try{
+    const st=gmUiLoader()?.state?.();
+    if(st&&typeof st==='object'&&typeof st.then!=='function'&&st.pinned&&st.pinned!==GM_ENGINE_VERSION)return st.pinned;
+  }catch{}
+  return '';
+}
 function gmVersionLabel(){
   const n=gmEngineNotice;
-  return n.manual?'检查中…':n.version&&n.channel===gmUiLoaderChannel()?'有新版':'';
+  if(n.manual)return '检查中…';
+  if(n.pendingReload||gmLoaderPendingVer())return '待刷新';
+  return n.version&&n.channel===gmUiLoaderChannel()?'有新版':'';
 }
 function gmVersionPaint(){
   if(typeof gmRSession==='undefined')return;
@@ -1037,6 +1046,10 @@ function gmVersionSchedule(){
     window.removeEventListener('online',wake);
   });
 }
+function gmUiReloadHost(){
+  try{window.parent.location.reload();return}catch{}
+  try{location.reload()}catch{}
+}
 function gmUiCheckUpdate(){
   const L=gmUiLoader(),n=gmEngineNotice;
   if(!L)return gmUiStatus('当前是手动导入版，不支持自动更新');
@@ -1046,11 +1059,19 @@ function gmUiCheckUpdate(){
   n.manual=Promise.resolve().then(async()=>{
     const st=await L.state?.();
     if(st?.pinned&&st.pinned!==GM_ENGINE_VERSION){
-      return gmUiStatus('运行 v'+GM_ENGINE_VERSION+'，保存 v'+st.pinned+'，请刷新核对');
+      n.pendingReload=true;n.version='';
+      const msg='运行 v'+GM_ENGINE_VERSION+'，已就绪 v'+st.pinned+'（刷新后生效）';
+      gmUiStatus(msg);
+      if(typeof gmDlgConfirm==='function'){
+        const yes=await gmDlgConfirm('新版 v'+st.pinned+' 已下载就绪（当前正在运行 v'+GM_ENGINE_VERSION+'）。\n\n要现在刷新页面让新版生效吗？（如果正在生成回复或还要更新其他插件，可点「稍后自己刷新」）',{title:'新版已就绪',ok:'现在刷新',cancel:'稍后自己刷新'});
+        if(yes)gmUiReloadHost();
+      }
+      return;
     }
     const r=await L.check();
-    if(['none','updated','skipped','later','changed'].includes(r))n.version='';
-    gmUiStatus(({none:'当前通道没有更新',offline:'检查失败，请检查网络',updated:'已下载，刷新后生效',skipped:'已跳过这个版本',later:'已暂缓提醒',failed:'更新未完成，请查看加载器提示',reload:'版本记录已变化，请刷新核对',changed:'通道或版本已变化，请重新检查'})[r]||'检查完成');
+    if(r==='downloaded')n.pendingReload=true;
+    if(['none','updated','downloaded','skipped','later','changed'].includes(r))n.version='';
+    gmUiStatus(({none:'当前通道没有更新',offline:'检查失败，请检查网络',updated:'已下载，刷新后生效',downloaded:'已下载，刷新页面后生效',skipped:'已跳过这个版本',later:'已暂缓提醒',failed:'更新未完成，请查看加载器提示',reload:'版本记录已变化，请刷新核对',changed:'通道或版本已变化，请重新检查'})[r]||'检查完成');
   }).catch(e=>gmUiStatus('检查失败：'+e.message)).finally(()=>{n.manual=null;gmVersionPaint()});
   gmVersionPaint();
   return n.manual;
